@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Plataforma de Entrenamiento de Ajedrez Licenciado Experto Provincial en Ajedrez Luis Leonel Rosabales</title>
+<title>Plataforma de Entrenamiento de Ajedrez</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -104,8 +104,8 @@ header h1{color:#667eea;font-size:1.5rem}
 .report-stats span{padding:0.2rem 0.5rem;background:#e0e0ff;border-radius:4px}
 .copy-btn{padding:0.5rem 1rem;background:#27ae60;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:0.5rem;font-size:0.9rem}
 .copy-btn:hover{background:#229954}
-.user-selector{margin-bottom:1rem}
-.user-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
+.user-selector,.theme-selector{margin-bottom:1rem}
+.user-selector select,.theme-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
 @media(max-width:1024px){.main-layout{grid-template-columns:1fr}.sidebar{max-height:none}}
 @media(max-width:768px){#chess-board{grid-template-columns:repeat(8,42px);grid-template-rows:repeat(8,42px)}.square{width:42px;height:42px}.square img{width:38px;height:38px}.coord{font-size:10px}header h1{font-size:1.1rem}#move-controls button{padding:0.6rem 0.9rem;font-size:0.9rem}}
 </style>
@@ -232,6 +232,12 @@ header h1{color:#667eea;font-size:1.5rem}
 <label for="user-select">Seleccionar usuario:</label>
 <select id="user-select"></select>
 </div>
+<div class="theme-selector">
+<label for="theme-select">Filtrar por tema:</label>
+<select id="theme-select">
+<option value="all">📁 Todos los temas</option>
+</select>
+</div>
 <div id="report-content" class="report-container"></div>
 <button id="copy-report-btn" class="copy-btn">📋 Copiar informe</button>
 </div>
@@ -338,6 +344,10 @@ document.getElementById('manual-modal').style.display='block';
 document.getElementById('reports-btn').addEventListener('click',()=>this.showReports());
 document.getElementById('copy-report-btn').addEventListener('click',()=>this.copyReport());
 document.getElementById('user-select').addEventListener('change',e=>this.loadUserReport(e.target.value));
+document.getElementById('theme-select').addEventListener('change',()=>{
+const userId=document.getElementById('user-select').value;
+if(userId)this.loadUserReport(userId);
+});
 
 document.getElementById('clear-data-btn').addEventListener('click',()=>{
 if(confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso? Esta acción no se puede deshacer.')){
@@ -608,9 +618,13 @@ document.querySelectorAll('.exercise-item').forEach(i=>i.classList.remove('activ
 const items=exercisesDiv.querySelectorAll('.exercise-item');
 if(items[targetIndex])items[targetIndex].classList.add('active');
 exercisesDiv.style.display='block';
+
+// Scroll automático SOLO para usuarios normales, NO para admin
+if(this.user.role!=='admin'){
 setTimeout(()=>{
 document.getElementById('board-section').scrollIntoView({behavior:'smooth',block:'start'});
 },100);
+}
 });
 section.appendChild(title);
 section.appendChild(exercisesDiv);
@@ -640,9 +654,13 @@ document.getElementById('reset-btn').style.display='inline-block';
 document.getElementById('retry-btn').style.display='none';
 document.getElementById('next-btn').style.display='none';
 if(autoStart){const feedback=document.getElementById('move-feedback');feedback.textContent='💡 Juegan '+(this.playerColor==='w'?'blancas':'negras')+'. Haz tu primera jugada.';feedback.className='info'}
+
+// Scroll automático SOLO para usuarios normales, NO para admin
+if(this.user.role!=='admin'){
 setTimeout(()=>{
 document.getElementById('board-section').scrollIntoView({behavior:'smooth',block:'start'});
 },150);
+}
 }
 
 loadStats(){
@@ -819,6 +837,9 @@ this.loadExercise(exercises.find(e=>e.id==editId),true);
 
 showReports(){
 const users=JSON.parse(localStorage.getItem('users')||'[]');
+const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
+
+// Llenar selector de usuarios
 const select=document.getElementById('user-select');
 select.innerHTML='<option value="">-- Seleccionar usuario --</option>';
 users.forEach(u=>{
@@ -827,6 +848,19 @@ opt.value=u.id;
 opt.textContent=u.username+(u.role==='admin'?' (Admin)':'');
 select.appendChild(opt);
 });
+
+// Llenar selector de temas
+const themeSelect=document.getElementById('theme-select');
+themeSelect.innerHTML='<option value="all">📁 Todos los temas</option>';
+const themes={};
+exercises.forEach(ex=>{const theme=ex.theme||'Sin tema';if(!themes[theme])themes[theme]=true});
+Object.keys(themes).sort().forEach(theme=>{
+const opt=document.createElement('option');
+opt.value=theme;
+opt.textContent='📁 '+theme;
+themeSelect.appendChild(opt);
+});
+
 document.getElementById('report-content').innerHTML='<p style="color:#999">Selecciona un usuario para ver su reporte.</p>';
 document.getElementById('copy-report-btn').style.display='none';
 document.getElementById('reports-modal').style.display='block';
@@ -834,6 +868,7 @@ document.getElementById('reports-modal').style.display='block';
 
 loadUserReport(userId){
 const container=document.getElementById('report-content');
+const selectedTheme=document.getElementById('theme-select').value;
 if(!userId){container.innerHTML='<p style="color:#999">Selecciona un usuario para ver su reporte.</p>';document.getElementById('copy-report-btn').style.display='none';return}
 const users=JSON.parse(localStorage.getItem('users')||'[]');
 const user=users.find(u=>u.id==userId);
@@ -841,10 +876,29 @@ if(!user){container.innerHTML='<p style="color:#e74c3c">Usuario no encontrado.</
 const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
 const themes={};
 exercises.forEach(ex=>{const theme=ex.theme||'Sin tema';if(!themes[theme])themes[theme]=[];themes[theme].push(ex)});
+
+// Filtrar temas según selección
+const themesToShow={};
+if(selectedTheme==='all'){
+Object.assign(themesToShow,themes);
+}else{
+if(themes[selectedTheme]){themesToShow[selectedTheme]=themes[selectedTheme]}
+}
+
+const themeNames=Object.keys(themesToShow);
+if(themeNames.length===0){
+container.innerHTML='<p style="color:#999">No hay ejercicios para el tema seleccionado.</p>';
+document.getElementById('copy-report-btn').style.display='none';
+return;
+}
+
 let html=`<h3 style="color:#667eea;margin-bottom:1rem">📊 Reporte de: ${user.username}</h3>`;
+if(selectedTheme!=='all'){
+html+=`<p style="color:#764ba2;margin-bottom:1rem">📁 Tema filtrado: <strong>${selectedTheme}</strong></p>`;
+}
 let grandTotalCorrect=0,grandTotalIncorrect=0,grandCompleted=0,grandTotal=0;
-Object.keys(themes).forEach(theme=>{
-const themeExercises=themes[theme];
+themeNames.forEach(theme=>{
+const themeExercises=themesToShow[theme];
 let themeCorrect=0,themeIncorrect=0,themeCompleted=0;
 themeExercises.forEach(ex=>{
 const key=`progress_${user.id}_${ex.id}`;
@@ -879,8 +933,8 @@ else if(grandAccNum>=50)evaluation='⚠️ Regular';
 else if(grandTotal>0)evaluation='❌ Necesita mejorar';
 else evaluation='⏳ Sin actividad';
 html+=`<div style="margin-top:1rem;padding:1rem;background:#667eea;color:white;border-radius:8px">
-<strong>Resumen General:</strong><br>
-📁 Temas: ${Object.keys(themes).length} | 
+<strong>Resumen General${selectedTheme!=='all'?' ('+selectedTheme+')':''}:</strong><br>
+📁 Temas: ${themeNames.length} | 
 ✅ Completados: ${grandCompleted}/${grandTotal} | 
 🎯 Correctas: ${grandTotalCorrect} | 
 ❌ Incorrectas: ${grandTotalIncorrect} | 
@@ -893,18 +947,27 @@ document.getElementById('copy-report-btn').style.display='inline-block';
 
 copyReport(){
 const userId=document.getElementById('user-select').value;
+const selectedTheme=document.getElementById('theme-select').value;
 if(!userId){alert('Selecciona un usuario primero');return}
 const users=JSON.parse(localStorage.getItem('users')||'[]');
 const user=users.find(u=>u.id==userId);
 const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
 const themes={};
 exercises.forEach(ex=>{const theme=ex.theme||'Sin tema';if(!themes[theme])themes[theme]=[];themes[theme].push(ex)});
+
+// Filtrar temas
+const themesToShow={};
+if(selectedTheme==='all'){Object.assign(themesToShow,themes)}
+else{if(themes[selectedTheme])themesToShow[selectedTheme]=themes[selectedTheme]}
+const themeNames=Object.keys(themesToShow);
+
 let text=`REPORTE DE USUARIO: ${user.username}\n`;
 text+=`Fecha: ${new Date().toLocaleDateString()}\n`;
+if(selectedTheme!=='all')text+=`Tema: ${selectedTheme}\n`;
 text+=`========================================\n\n`;
 let grandTotalCorrect=0,grandTotalIncorrect=0,grandCompleted=0,grandTotal=0;
-Object.keys(themes).forEach(theme=>{
-const themeExercises=themes[theme];
+themeNames.forEach(theme=>{
+const themeExercises=themesToShow[theme];
 let themeCorrect=0,themeIncorrect=0,themeCompleted=0;
 themeExercises.forEach(ex=>{
 const key=`progress_${user.id}_${ex.id}`;
@@ -934,9 +997,9 @@ else if(grandAccNum>=50)evaluation='Regular';
 else if(grandTotal>0)evaluation='Necesita mejorar';
 else evaluation='Sin actividad';
 text+=`========================================\n`;
-text+=`RESUMEN GENERAL\n`;
+text+=`RESUMEN GENERAL${selectedTheme!=='all'?' ('+selectedTheme+')':''}\n`;
 text+=`========================================\n`;
-text+=`Temas: ${Object.keys(themes).length}\n`;
+text+=`Temas incluidos: ${themeNames.length}\n`;
 text+=`Ejercicios completados: ${grandCompleted}/${grandTotal}\n`;
 text+=`Total correctas: ${grandTotalCorrect}\n`;
 text+=`Total incorrectas: ${grandTotalIncorrect}\n`;
