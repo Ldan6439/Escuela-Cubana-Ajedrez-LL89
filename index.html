@@ -3,63 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Plataforma de Entrenamiento de Ajedrez Academia 19 y 66 Lic. Cultura Física y Deportes. Experto Provincial. Luis Leonel Rosabales González</title>
+<title>Academia 19 y 66 - Entrenamiento de Ajedrez</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Lora',Georgia,serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#2d2d2d;position:relative;overflow-x:hidden}
-.bg-stickers{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.bg-stickers img{position:absolute;opacity:0.18;filter:drop-shadow(3px 5px 4px rgba(0,0,0,0.35)) drop-shadow(0 0 2px rgba(255,255,255,0.6));}
-.s1{top:8%;left:3%;width:90px;transform:rotate(-15deg)}
-.s2{top:15%;right:5%;width:110px;transform:rotate(12deg)}
-.s3{top:45%;left:2%;width:80px;transform:rotate(25deg)}
-.s4{top:55%;right:3%;width:100px;transform:rotate(-20deg)}
-.s5{bottom:10%;left:8%;width:95px;transform:rotate(8deg)}
-.s6{bottom:5%;right:10%;width:85px;transform:rotate(-30deg)}
-.s7{top:30%;left:12%;width:70px;transform:rotate(40deg)}
-.s8{top:70%;right:15%;width:75px;transform:rotate(-10deg)}
-#app{min-height:100vh;position:relative;z-index:1}
-header{background:rgba(255,255,255,0.96);padding:1rem 2rem;box-shadow:0 4px 20px rgba(0,0,0,0.25);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:3px solid #c9a227}
-header h1{color:#5a3e8e;font-family:'Cinzel',serif;font-size:1.15rem;font-weight:700;letter-spacing:0.5px;line-height:1.3;text-shadow:1px 1px 2px rgba(0,0,0,0.1)}
-header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600}
+body{font-family:'Playfair Display',serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333;position:relative;overflow-x:hidden}
+body::before{content:'♔ ♕ ♖ ♗ ♘ ♙ ♚ ♛ ♜ ♝ ♞ ♟';position:fixed;top:10%;left:-5%;font-size:18rem;color:rgba(255,255,255,0.04);pointer-events:none;transform:rotate(-15deg);z-index:0;letter-spacing:2rem}
+body::after{content:'♟ ♞ ♝ ♜ ♛ ♚ ♙ ♘ ♗ ♖ ♕ ♔';position:fixed;bottom:5%;right:-5%;font-size:16rem;color:rgba(255,255,255,0.04);pointer-events:none;transform:rotate(20deg);z-index:0;letter-spacing:2rem}
+header{background:rgba(255,255,255,0.97);padding:1.2rem 2rem;box-shadow:0 4px 20px rgba(0,0,0,0.15);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:relative;z-index:1;border-bottom:3px solid #d4af37}
+header h1{font-family:'Cinzel',serif;color:#4a2c6e;font-size:1.3rem;font-weight:700;text-shadow:1px 1px 2px rgba(212,175,55,0.3);letter-spacing:0.5px}
+header h1 .accent{color:#d4af37}
 #user-info{display:flex;align-items:center;gap:1rem}
-#username-display{font-weight:bold;color:#764ba2;font-family:'Playfair Display',serif;font-size:1.05rem}
-#logout-btn{padding:0.5rem 1rem;background:#8b1e1e;color:white;border:none;border-radius:5px;cursor:pointer;font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:1px}
-#logout-btn:hover{background:#a52a2a}
-#auth-section{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 80px);padding:2rem}
-.auth-container{background:white;padding:2rem;border-radius:15px;box-shadow:0 15px 50px rgba(0,0,0,0.35);width:100%;max-width:420px;border:2px solid #c9a227}
+#username-display{font-family:'Cinzel',serif;font-weight:bold;color:#764ba2}
+#logout-btn{padding:0.5rem 1rem;background:#e74c3c;color:white;border:none;border-radius:5px;cursor:pointer;font-family:'Playfair Display',serif}
+#auth-section{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 80px);padding:2rem;position:relative;z-index:1}
+.auth-container{background:white;padding:2.5rem;border-radius:15px;box-shadow:0 15px 50px rgba(0,0,0,0.3);width:100%;max-width:420px;border:2px solid #d4af37}
+.auth-container h2{font-family:'Cinzel',serif;color:#4a2c6e}
 .auth-tabs{display:flex;margin-bottom:2rem;border-bottom:2px solid #eee}
-.tab-btn{flex:1;padding:1rem;background:none;border:none;cursor:pointer;font-size:1rem;color:#999;font-family:'Cinzel',serif;letter-spacing:1px}
-.tab-btn.active{color:#667eea;border-bottom:2px solid #667eea;margin-bottom:-2px}
-.auth-form h2{margin-bottom:1.5rem;color:#5a3e8e;font-family:'Playfair Display',serif}
-.auth-form input{width:100%;padding:0.8rem;margin-bottom:1rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Lora',serif}
-.auth-form input:focus{outline:none;border-color:#667eea}
-.auth-form button{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:1px}
+.tab-btn{flex:1;padding:1rem;background:none;border:none;cursor:pointer;font-family:'Cinzel',serif;font-size:1rem;color:#999;font-weight:600}
+.tab-btn.active{color:#667eea;border-bottom:3px solid #d4af37;margin-bottom:-2px}
+.auth-form h2{margin-bottom:1.5rem;color:#333}
+.auth-form input{width:100%;padding:0.8rem;margin-bottom:1rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Playfair Display',serif}
+.auth-form input:focus{outline:none;border-color:#d4af37}
+.auth-form button{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;font-family:'Cinzel',serif;font-weight:600;letter-spacing:1px}
 .error-message{color:#e74c3c;margin-top:1rem;text-align:center;min-height:20px}
-#main-content{padding:2rem}
-.main-layout{display:grid;grid-template-columns:340px 1fr;gap:2rem;max-width:1500px;margin:0 auto}
-.sidebar{background:white;padding:1.5rem;border-radius:15px;box-shadow:0 8px 30px rgba(0,0,0,0.2);height:fit-content;max-height:88vh;overflow-y:auto;border:1px solid #e8d9a0}
-.stats-panel{margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:2px solid #eee}
-.stats-panel h3,.exercises-list h3,#admin-panel h3,.group-section h3{margin-bottom:1rem;color:#5a3e8e;font-family:'Playfair Display',serif;font-size:1.1rem}
-.stat-item{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.95rem}
-.progress-bar{width:100%;height:10px;background:#eee;border-radius:10px;overflow:hidden;margin-top:1rem;border:1px solid #ddd}
-.progress-fill{height:100%;background:linear-gradient(90deg,#c9a227,#764ba2);width:0%;transition:width 0.5s}
-.group-section{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:2px solid #eee}
-.group-buttons{display:flex;gap:0.6rem}
-.group-btn{flex:1;padding:0.9rem 0.5rem;background:#f0f0ff;color:#5a3e8e;border:2px solid #c9a227;border-radius:10px;cursor:pointer;font-family:'Cinzel',serif;font-size:0.85rem;font-weight:600;letter-spacing:0.5px;transition:all 0.3s}
-.group-btn:hover{background:#e8d9a0;transform:translateY(-2px)}
-.group-btn.active{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-color:#764ba2;box-shadow:0 4px 12px rgba(102,126,234,0.4)}
+#main-content{padding:2rem;position:relative;z-index:1}
+.main-layout{display:grid;grid-template-columns:320px 1fr;gap:2rem;max-width:1500px;margin:0 auto}
+.sidebar{background:white;padding:1.5rem;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);height:fit-content;max-height:85vh;overflow-y:auto;border:2px solid #d4af37}
+.stats-panel{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid #eee}
+.stats-panel h3,.exercises-list h3,#admin-panel h3{font-family:'Cinzel',serif;margin-bottom:1rem;color:#4a2c6e;font-weight:700}
+.stat-item{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+.progress-bar{width:100%;height:8px;background:#eee;border-radius:10px;overflow:hidden;margin-top:1rem}
+.progress-fill{height:100%;background:linear-gradient(90deg,#d4af37 0%,#667eea 50%,#764ba2 100%);width:0%;transition:width 0.5s}
+.category-buttons{display:flex;gap:0.5rem;margin-bottom:1rem}
+.category-btn{flex:1;padding:0.7rem;background:linear-gradient(135deg,#4a2c6e 0%,#764ba2 100%);color:white;border:2px solid #d4af37;border-radius:8px;cursor:pointer;font-family:'Cinzel',serif;font-weight:600;font-size:0.85rem;transition:all 0.3s}
+.category-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(212,175,55,0.4)}
+.category-btn.active{background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#4a2c6e}
 .theme-section{margin-bottom:1rem}
-.theme-title{font-weight:bold;color:#5a3e8e;padding:0.7rem;background:#f7f3e9;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background 0.2s;font-family:'Playfair Display',serif;border-left:4px solid #c9a227}
-.theme-title:hover{background:#efe6cf}
-.theme-title .theme-progress{font-size:0.8rem;color:#764ba2;font-family:'Lora',serif}
+.theme-title{font-family:'Cinzel',serif;font-weight:bold;color:#764ba2;padding:0.7rem;background:linear-gradient(90deg,#f0f0ff 0%,#e8e0f0 100%);border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;border-left:4px solid #d4af37}
+.theme-title:hover{background:linear-gradient(90deg,#e0e0ff 0%,#d8d0e8 100%);transform:translateX(3px)}
+.theme-title .theme-progress{font-size:0.8rem;color:#667eea;font-family:'Playfair Display',serif}
 .theme-exercises{margin-left:10px;margin-top:5px}
-.exercise-item{padding:0.6rem;margin-bottom:0.3rem;background:#f8f9fa;border-radius:6px;cursor:pointer;transition:all 0.3s;border-left:4px solid transparent;font-size:0.9rem;display:flex;justify-content:space-between;align-items:center;gap:5px}
+.exercise-item{padding:0.6rem;margin-bottom:0.3rem;background:#f8f9fa;border-radius:6px;cursor:pointer;transition:all 0.3s;border-left:4px solid transparent;font-size:0.85rem;display:flex;justify-content:space-between;align-items:center;gap:5px}
 .exercise-item:hover{background:#e9ecef;transform:translateX(3px)}
-.exercise-item.active{background:#667eea;color:white;border-left-color:#c9a227}
+.exercise-item.active{background:#667eea;color:white;border-left-color:#d4af37}
 .exercise-item.completed{border-left-color:#2ecc71}
 .exercise-item.failed{border-left-color:#e74c3c}
 .exercise-item-info{flex:1}
@@ -67,73 +55,70 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 .exercise-item-status{font-size:0.75rem;opacity:0.8}
 .exercise-item-actions{display:flex;gap:3px}
 .exercise-item-actions button{padding:3px 6px;font-size:0.7rem;border:none;border-radius:3px;cursor:pointer;color:white}
-.btn-edit-ex{background:#b8860b}
-.btn-edit-ex:hover{background:#c9a227}
+.btn-edit-ex{background:#f39c12}
+.btn-edit-ex:hover{background:#e67e22}
 #admin-panel{margin-top:2rem;padding-top:1.5rem;border-top:2px solid #eee}
-#admin-panel button,#new-exercise-btn{width:100%;padding:0.8rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.95rem;margin-bottom:0.5rem;font-family:'Cinzel',serif;letter-spacing:0.5px}
-#admin-panel button:hover,#new-exercise-btn:hover{opacity:0.9;transform:translateY(-1px)}
-.board-section{background:white;padding:2rem;border-radius:15px;box-shadow:0 8px 30px rgba(0,0,0,0.2);border:1px solid #e8d9a0}
+#admin-panel button{width:100%;padding:0.8rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;margin-bottom:0.5rem;font-family:'Cinzel',serif;font-weight:600}
+#admin-panel button:hover{opacity:0.9;transform:translateY(-1px)}
+.board-section{background:white;padding:2rem;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);border:2px solid #d4af37}
 #board-container{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
-#chess-board{display:grid;grid-template-columns:repeat(8,65px);grid-template-rows:repeat(8,65px);border:4px solid #3a2a1a;box-shadow:0 12px 35px rgba(0,0,0,0.4);position:relative;border-radius:4px}
+#chess-board{display:grid;grid-template-columns:repeat(8,65px);grid-template-rows:repeat(8,65px);border:3px solid #333;box-shadow:0 10px 30px rgba(0,0,0,0.3);position:relative}
 .square{width:65px;height:65px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;position:relative}
 .square.light{background:#ffffff}
 .square.dark{background:#7ba4d4}
 .square.selected{background:#7fc97f !important}
 .square.valid-move::after{content:'';position:absolute;width:22px;height:22px;background:rgba(0,0,0,0.25);border-radius:50%;pointer-events:none}
 .square.valid-capture::after{content:'';position:absolute;width:55px;height:55px;background:transparent;border:4px solid rgba(200,0,0,0.5);border-radius:50%;pointer-events:none}
-.square img{width:58px;height:58px;pointer-events:none;filter:drop-shadow(1px 2px 2px rgba(0,0,0,0.45)) drop-shadow(0 0 1px rgba(255,255,255,0.5))}
+.square img{width:58px;height:58px;pointer-events:none}
 .coord{position:absolute;font-size:13px;font-weight:bold;color:#cc0000;pointer-events:none;z-index:2;font-family:'Cinzel',serif}
 .coord-rank{top:2px;left:4px}
 .coord-file{bottom:2px;right:4px}
 #exercise-info{text-align:center;max-width:650px}
-#exercise-title{color:#5a3e8e;margin-bottom:0.5rem;font-size:1.5rem;font-family:'Playfair Display',serif}
-#exercise-theme{color:#764ba2;font-size:1rem;margin-bottom:0.3rem;font-style:italic;font-family:'Playfair Display',serif}
-#exercise-group{color:#c9a227;font-size:0.9rem;margin-bottom:0.6rem;font-family:'Cinzel',serif;letter-spacing:1px}
-#exercise-description{color:#555;margin-bottom:1rem;font-size:1.02rem;line-height:1.5}
-#move-counter{color:#555;font-size:0.95rem;margin-bottom:1rem}
+#exercise-title{font-family:'Cinzel',serif;color:#4a2c6e;margin-bottom:0.5rem;font-size:1.6rem;font-weight:700}
+#exercise-theme{color:#764ba2;font-size:0.95rem;margin-bottom:0.5rem;font-style:italic;font-family:'Playfair Display',serif}
+#exercise-description{color:#555;margin-bottom:1rem;font-family:'Playfair Display',serif;font-style:italic;padding:0.8rem;background:#f8f4ff;border-left:3px solid #d4af37;border-radius:4px}
+#move-counter{color:#555;font-size:0.9rem;margin-bottom:1rem;font-family:'Cinzel',serif}
 #move-controls{display:flex;gap:0.8rem;justify-content:center;margin-bottom:1rem;flex-wrap:wrap}
-#move-controls button{padding:0.8rem 1.3rem;background:#667eea;color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;transition:all 0.3s;font-family:'Cinzel',serif;letter-spacing:0.5px}
-#move-controls button:hover:not(:disabled){background:#764ba2;transform:translateY(-2px)}
-#move-controls button.retry-btn{background:#b8860b}
-#move-controls button.retry-btn:hover:not(:disabled){background:#c9a227}
-#move-controls button.next-btn{background:#1e7a3c}
-#move-controls button.next-btn:hover:not(:disabled){background:#27ae60}
-#move-feedback{padding:1rem;border-radius:8px;font-weight:bold;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-family:'Playfair Display',serif}
+#move-controls button{padding:0.8rem 1.3rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;transition:all 0.3s;font-family:'Cinzel',serif;font-weight:600}
+#move-controls button:hover:not(:disabled){background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#4a2c6e;transform:translateY(-2px)}
+#move-controls button:disabled{background:#ccc;cursor:not-allowed}
+#move-controls button.retry-btn{background:linear-gradient(135deg,#f39c12 0%,#e67e22 100%)}
+#move-controls button.next-btn{background:linear-gradient(135deg,#27ae60 0%,#229954 100%)}
+#move-feedback{padding:1rem;border-radius:8px;font-weight:bold;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-family:'Cinzel',serif}
 #move-feedback.correct{background:#d4edda;color:#155724}
 #move-feedback.incorrect{background:#f8d7da;color:#721c24}
 #move-feedback.info{background:#d1ecf1;color:#0c5460}
-#move-feedback.theme-complete{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;font-size:1.2rem}
+#move-feedback.theme-complete{background:linear-gradient(135deg,#d4af37 0%,#667eea 50%,#764ba2 100%);color:white;font-size:1.2rem}
 .modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6)}
-.modal-content{background:white;margin:3% auto;padding:2rem;border-radius:15px;width:90%;max-width:700px;max-height:90vh;overflow-y:auto;border:2px solid #c9a227}
+.modal-content{background:white;margin:3% auto;padding:2rem;border-radius:15px;width:90%;max-width:700px;max-height:90vh;overflow-y:auto;border:3px solid #d4af37}
+.modal-content h2{font-family:'Cinzel',serif;color:#4a2c6e}
 .close{color:#aaa;float:right;font-size:2rem;font-weight:bold;cursor:pointer}
-.close:hover{color:#000}
-.modal-content h2{margin-bottom:1.5rem;color:#5a3e8e;font-family:'Playfair Display',serif}
-.modal-content label{display:block;margin-bottom:0.5rem;font-weight:bold;color:#333;margin-top:12px;font-family:'Playfair Display',serif}
-.modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:0.8rem;margin-bottom:0.5rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Lora',serif}
-.modal-content input:focus,.modal-content textarea:focus{outline:none;border-color:#667eea}
-.modal-content button[type="submit"]{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:15px;font-family:'Cinzel',serif;letter-spacing:1px}
-.modal-content small{color:#666;display:block;margin-bottom:10px}
-.pgn-preview{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem;max-height:300px;overflow-y:auto;font-family:monospace;font-size:0.85rem}
-.pgn-exercise-item{padding:0.5rem;margin-bottom:0.3rem;background:white;border-radius:4px;border-left:3px solid #667eea}
+.close:hover{color:#e74c3c}
+.modal-content label{display:block;margin-bottom:0.5rem;font-weight:bold;color:#333;margin-top:12px;font-family:'Cinzel',serif}
+.modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:0.8rem;margin-bottom:0.5rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Playfair Display',serif}
+.modal-content input:focus,.modal-content textarea:focus{outline:none;border-color:#d4af37}
+.modal-content button[type="submit"]{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:15px;font-family:'Cinzel',serif;font-weight:600}
+.modal-content small{color:#666;display:block;margin-bottom:10px;font-family:'Playfair Display',serif}
+.pgn-preview{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem;max-height:300px;overflow-y:auto;font-family:'Playfair Display',serif;font-size:0.85rem}
+.pgn-exercise-item{padding:0.5rem;margin-bottom:0.3rem;background:white;border-radius:4px;border-left:3px solid #d4af37}
 .pgn-error{background:#f8d7da;color:#721c24;padding:0.5rem;border-radius:4px;margin-top:10px}
 .report-container{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem}
-.report-theme{margin:0.5rem 0;padding:0.7rem;background:#f7f3e9;border-radius:4px;border-left:3px solid #c9a227}
-.report-theme-name{font-weight:bold;color:#5a3e8e;font-family:'Playfair Display',serif}
+.report-theme{margin:0.5rem 0;padding:0.5rem;background:#f0f0ff;border-radius:4px}
+.report-theme-name{font-weight:bold;color:#764ba2;font-family:'Cinzel',serif}
 .report-stats{display:flex;gap:1rem;margin-top:0.3rem;font-size:0.9rem;flex-wrap:wrap}
 .report-stats span{padding:0.2rem 0.5rem;background:#e0e0ff;border-radius:4px}
-.copy-btn{padding:0.6rem 1.2rem;background:#1e7a3c;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:0.8rem;font-size:0.9rem;font-family:'Cinzel',serif}
-.copy-btn:hover{background:#27ae60}
+.copy-btn{padding:0.5rem 1rem;background:#27ae60;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:0.5rem;font-size:0.9rem;font-family:'Cinzel',serif}
+.copy-btn:hover{background:#229954}
 .user-selector,.theme-selector{margin-bottom:1rem}
-.user-selector select,.theme-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Lora',serif}
+.user-selector select,.theme-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Playfair Display',serif}
 @media(max-width:1024px){.main-layout{grid-template-columns:1fr}.sidebar{max-height:none}}
-@media(max-width:768px){#chess-board{grid-template-columns:repeat(8,42px);grid-template-rows:repeat(8,42px)}.square{width:42px;height:42px}.square img{width:38px;height:38px}.coord{font-size:10px}header h1{font-size:0.95rem}#move-controls button{padding:0.6rem 0.9rem;font-size:0.9rem}.bg-stickers img{opacity:0.1}}
+@media(max-width:768px){#chess-board{grid-template-columns:repeat(8,42px);grid-template-rows:repeat(8,42px)}.square{width:42px;height:42px}.square img{width:38px;height:38px}.coord{font-size:10px}header h1{font-size:0.95rem}#move-controls button{padding:0.6rem 0.9rem;font-size:0.9rem}body::before,body::after{font-size:8rem}}
 </style>
 </head>
 <body>
-<div class="bg-stickers" id="bg-stickers"></div>
 <div id="app">
 <header>
-<h1>♛ Plataforma de Entrenamiento de Ajedrez<span class="academy">Academia 19 y 66 · Lic. Cultura Física y Deportes · Experto Provincial · Luis Leonel Rosabales González</span></h1>
+<h1>♟ <span class="accent">Academia 19 y 66</span> — Lic. Cultura Física y Deportes<br><small style="font-size:0.75rem;font-weight:400">Experto Provincial: Luis Leonel Rosabales González</small></h1>
 <div id="user-info" style="display:none">
 <span id="username-display"></span>
 <button id="logout-btn">Cerrar Sesión</button>
@@ -147,14 +132,14 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 <button class="tab-btn" data-tab="register">Registrarse</button>
 </div>
 <form id="login-form" class="auth-form">
-<h2>Iniciar Sesión</h2>
+<h2>Bienvenido</h2>
 <input type="text" id="login-username" placeholder="Usuario" required>
 <input type="password" id="login-password" placeholder="Contraseña" required>
 <button type="submit">Entrar</button>
 <p class="error-message" id="login-error"></p>
 </form>
 <form id="register-form" class="auth-form" style="display:none">
-<h2>Registrarse</h2>
+<h2>Crear Cuenta</h2>
 <input type="text" id="register-username" placeholder="Usuario" required>
 <input type="password" id="register-password" placeholder="Contraseña" required>
 <button type="submit">Registrarse</button>
@@ -173,15 +158,12 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 <div class="stat-item"><span>Temas dominados:</span><strong id="themes-count">0</strong></div>
 <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
 </div>
-<div class="group-section">
-<h3>🎓 Grupos de Entrenamiento</h3>
-<div class="group-buttons">
-<button id="group-sub12" class="group-btn active">🏆 Sub 12</button>
-<button id="group-primera" class="group-btn">⭐ Primera Categoría</button>
-</div>
-</div>
 <div class="exercises-list">
 <h3>📚 Ejercicios por Tema</h3>
+<div class="category-buttons">
+<button class="category-btn active" data-category="sub12">🏆 Sub 12</button>
+<button class="category-btn" data-category="primera">⭐ Primera Categoría</button>
+</div>
 <div id="exercises-container"></div>
 </div>
 <div id="admin-panel" style="display:none">
@@ -189,7 +171,7 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 <button id="upload-pgn-btn">📤 Cargar archivo PGN</button>
 <button id="manual-exercise-btn">➕ Ejercicio manual</button>
 <button id="reports-btn">📋 Ver reportes de usuarios</button>
-<button id="clear-data-btn" style="background:#8b1e1e">🗑️ Borrar todos los datos</button>
+<button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar todos los datos</button>
 </div>
 </aside>
 <main class="board-section" id="board-section">
@@ -198,8 +180,7 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 <div id="exercise-info">
 <h2 id="exercise-title">Bienvenido</h2>
 <p id="exercise-theme"></p>
-<p id="exercise-group"></p>
-<p id="exercise-description">Selecciona un grupo y luego un tema del panel izquierdo para comenzar. El sistema te llevará al primer ejercicio pendiente.</p>
+<p id="exercise-description">Selecciona una categoría y un tema del panel izquierdo para comenzar.</p>
 <div id="move-counter"></div>
 <div id="move-controls">
 <button id="reset-btn" style="display:none">🔄 Reiniciar</button>
@@ -217,16 +198,16 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 <div class="modal-content">
 <span class="close" data-modal="pgn-modal">&times;</span>
 <h2>📤 Cargar archivo PGN</h2>
-<p style="color:#666;margin-bottom:1rem">Sube un archivo PGN con múltiples ejercicios. Cada partida será un ejercicio. <strong>Importante:</strong> el campo <code>[Site "Tema"]</code> es obligatorio para agrupar por tema; las partidas sin tema válido se descartan.</p>
-<label for="pgn-group-select">Grupo de entrenamiento:</label>
-<select id="pgn-group-select">
-<option value="Sub 12">🏆 Sub 12</option>
-<option value="Primera Categoría">⭐ Primera Categoría</option>
+<p style="color:#666;margin-bottom:1rem">Sube un archivo PGN con múltiples ejercicios. Usa [Site "Tema"] para agrupar.</p>
+<label for="pgn-category">Categoría:</label>
+<select id="pgn-category">
+<option value="sub12">🏆 Sub 12</option>
+<option value="primera">⭐ Primera Categoría</option>
 </select>
 <label for="pgn-file-input">Seleccionar archivo PGN:</label>
 <input type="file" id="pgn-file-input" accept=".pgn,.txt">
 <div id="pgn-preview" class="pgn-preview" style="display:none"></div>
-<button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;font-family:'Cinzel',serif">✅ Confirmar y guardar ejercicios</button>
+<button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer">✅ Confirmar y guardar ejercicios</button>
 </div>
 </div>
 
@@ -236,17 +217,17 @@ header h1 .academy{display:block;color:#c9a227;font-size:0.95rem;font-weight:600
 <h2 id="manual-modal-title">➕ Crear ejercicio manual</h2>
 <form id="manual-form">
 <input type="hidden" id="edit-exercise-id" value="">
+<label for="m-category">Categoría:</label>
+<select id="m-category">
+<option value="sub12">🏆 Sub 12</option>
+<option value="primera">⭐ Primera Categoría</option>
+</select>
 <label for="m-title">Título:</label>
 <input type="text" id="m-title" required>
-<label for="m-group">Grupo:</label>
-<select id="m-group">
-<option value="Sub 12">🏆 Sub 12</option>
-<option value="Primera Categoría">⭐ Primera Categoría</option>
-</select>
 <label for="m-theme">Tema:</label>
-<input type="text" id="m-theme" required placeholder="Ej: Finales de peón, Apertura Italiana...">
-<label for="m-description">Descripción (opcional):</label>
-<textarea id="m-description" rows="2"></textarea>
+<input type="text" id="m-theme" required placeholder="Ej: Finales de torre, Apertura italiana...">
+<label for="m-description">Descripción del tema (se aplicará a todos los ejercicios del mismo tema):</label>
+<textarea id="m-description" rows="2" placeholder="Esta descripción será compartida por todos los ejercicios de este tema"></textarea>
 <label for="m-fen">Posición inicial FEN (opcional):</label>
 <input type="text" id="m-fen" placeholder="Dejar vacío para posición inicial">
 <label for="m-color">Juegan:</label>
@@ -287,13 +268,16 @@ const PIECE_IMAGES={
 'b':{'k':'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg','q':'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg','r':'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg','b':'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg','n':'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg','p':'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg'}
 };
 
+const VALID_CATEGORIES=['sub12','primera'];
+const CATEGORY_LABELS={'sub12':'🏆 Sub 12','primera':'⭐ Primera Categoría'};
+
 class ChessApp{
 constructor(){
 this.chess=new Chess();
 this.currentExercise=null;
 this.currentTheme=null;
 this.currentThemeExercises=[];
-this.currentGroup='Sub 12';
+this.currentCategory='sub12';
 this.themeIndex=0;
 this.currentMoveIndex=0;
 this.exerciseMoves=[];
@@ -303,53 +287,7 @@ this.incorrectMoves=0;
 this.selectedSquare=null;
 this.lastError=false;
 this.user=JSON.parse(localStorage.getItem('currentUser')||'null');
-this.sanitizeData();
-this.renderStickers();
 this.init();
-}
-
-renderStickers(){
-const c=document.getElementById('bg-stickers');
-const pieces=['b','n','r','q','w','k','p','b','n','r','q','p'];
-const colors=['b','w','b','w','b','w','b','w','b','w','b','w'];
-const classes=['s1','s2','s3','s4','s5','s6','s7','s8','s1','s2','s3','s4'];
-for(let i=0;i<pieces.length;i++){
-const img=document.createElement('img');
-img.src=PIECE_IMAGES[colors[i]][pieces[i]];
-img.className=classes[i];
-img.alt='';
-c.appendChild(img);
-}
-}
-
-// Elimina ejercicios sin tema válido y asigna grupo por defecto
-sanitizeData(){
-let exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
-const before=exercises.length;
-exercises=exercises.filter(e=>e.theme&&e.theme.trim()&&e.theme!=='?'&&e.theme!=='Sin tema');
-let changed=exercises.length!==before;
-exercises.forEach(e=>{
-if(!e.group){e.group='Sub 12';changed=true}
-});
-if(changed)localStorage.setItem('exercises',JSON.stringify(exercises));
-this.applyThemeDescriptions();
-}
-
-// La descripción del primer ejercicio del tema se aplica a todos los del mismo tema
-applyThemeDescriptions(){
-const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
-const firstDescByTheme={};
-exercises.forEach(ex=>{
-const t=ex.theme||'';
-if(!t)return;
-if(!(t in firstDescByTheme))firstDescByTheme[t]=ex.description||'';
-});
-let changed=false;
-exercises.forEach(ex=>{
-const t=ex.theme||'';
-if(t&&ex.description!==firstDescByTheme[t]){ex.description=firstDescByTheme[t];changed=true}
-});
-if(changed)localStorage.setItem('exercises',JSON.stringify(exercises));
 }
 
 init(){
@@ -411,9 +349,6 @@ localStorage.removeItem('currentUser');
 location.reload();
 });
 
-document.getElementById('group-sub12').addEventListener('click',()=>this.switchGroup('Sub 12'));
-document.getElementById('group-primera').addEventListener('click',()=>this.switchGroup('Primera Categoría'));
-
 document.getElementById('upload-pgn-btn').addEventListener('click',()=>{
 document.getElementById('pgn-modal').style.display='block';
 document.getElementById('pgn-file-input').value='';
@@ -426,7 +361,7 @@ document.getElementById('manual-exercise-btn').addEventListener('click',()=>{
 document.getElementById('manual-modal-title').textContent='➕ Crear ejercicio manual';
 document.getElementById('edit-exercise-id').value='';
 document.getElementById('manual-form').reset();
-document.getElementById('m-group').value=this.currentGroup;
+document.getElementById('m-category').value=this.currentCategory;
 document.getElementById('manual-modal').style.display='block';
 });
 
@@ -439,7 +374,7 @@ if(userId)this.loadUserReport(userId);
 });
 
 document.getElementById('clear-data-btn').addEventListener('click',()=>{
-if(confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso? Esta acción no se puede deshacer.')){
+if(confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso?')){
 localStorage.removeItem('exercises');
 const keys=Object.keys(localStorage);
 keys.forEach(k=>{if(k.startsWith('progress_'))localStorage.removeItem(k)});
@@ -461,15 +396,16 @@ document.getElementById('reset-btn').addEventListener('click',()=>this.resetExer
 document.getElementById('retry-btn').addEventListener('click',()=>this.retryExercise());
 document.getElementById('next-btn').addEventListener('click',()=>this.nextExercise());
 
-window.addEventListener('click',e=>{if(e.target.classList.contains('modal')){e.target.style.display='none'}});
-}
-
-switchGroup(group){
-this.currentGroup=group;
-document.getElementById('group-sub12').classList.toggle('active',group==='Sub 12');
-document.getElementById('group-primera').classList.toggle('active',group==='Primera Categoría');
+document.querySelectorAll('.category-btn').forEach(btn=>{
+btn.addEventListener('click',e=>{
+document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('active'));
+e.target.classList.add('active');
+this.currentCategory=e.target.dataset.category;
 this.loadExercises();
-this.loadStats();
+});
+});
+
+window.addEventListener('click',e=>{if(e.target.classList.contains('modal')){e.target.style.display='none'}});
 }
 
 showAuthSection(){
@@ -615,7 +551,7 @@ totalIncorrect+=p.incorrect||0;
 });
 const total=totalCorrect+totalIncorrect;
 const accuracy=total>0?((totalCorrect/total)*100).toFixed(1):0;
-feedback.innerHTML=`🏆 ¡Tema "${this.currentTheme}" completado!<br>✅ Ejercicios resueltos: ${completed}/${exercises.length}<br>📊 Precisión: ${accuracy}% (${totalCorrect} correctas, ${totalIncorrect} incorrectas)`;
+feedback.innerHTML=`🏆 ¡Tema "${this.currentTheme}" completado!<br>✅ Ejercicios resueltos: ${completed}/${exercises.length}<br>📊 Precisión: ${accuracy}%`;
 feedback.className='theme-complete';
 document.getElementById('next-btn').style.display='none';
 document.getElementById('reset-btn').style.display='none';
@@ -637,23 +573,38 @@ attempts:existing.attempts+1
 localStorage.setItem(key,JSON.stringify(data));
 }
 
+// Obtener la descripción compartida de un tema (la del primer ejercicio)
+getThemeDescription(theme,category){
+const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
+const themeExercises=exercises.filter(e=>e.theme===theme&&e.category===category);
+if(themeExercises.length===0)return'Practica los ejercicios de este tema.';
+const first=themeExercises[0];
+return first.description||'Practica los ejercicios de este tema.';
+}
+
 loadExercises(){
 const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
-const themes={};
-exercises.forEach(ex=>{
-if(!ex.theme||ex.theme==='Sin tema')return;
-if(ex.group!==this.currentGroup)return;
-if(!themes[ex.theme])themes[ex.theme]=[];
-themes[ex.theme].push(ex);
+// Filtrar: solo ejercicios de la categoría actual y con tema válido (no "Sin tema")
+const filtered=exercises.filter(e=>{
+const cat=e.category||'sub12';
+const theme=(e.theme||'').trim();
+if(cat!==this.currentCategory)return false;
+if(!theme||theme==='Sin tema'||theme==='?'||theme==='%')return false;
+return true;
 });
+const themes={};
+filtered.forEach(ex=>{const theme=ex.theme;if(!themes[theme])themes[theme]=[];themes[theme].push(ex)});
 this.renderThemes(themes);
 }
 
 renderThemes(themes){
 const c=document.getElementById('exercises-container');
 c.innerHTML='';
-const themeNames=Object.keys(themes);
-if(themeNames.length===0){c.innerHTML=`<p style="color:#999;text-align:center;padding:1rem">No hay ejercicios en el grupo "${this.currentGroup}". El administrador debe cargar un archivo PGN.</p>`;return}
+const themeNames=Object.keys(themes).sort();
+if(themeNames.length===0){
+c.innerHTML=`<p style="color:#999;text-align:center;padding:1rem">No hay ejercicios en ${CATEGORY_LABELS[this.currentCategory]}. El administrador debe cargar ejercicios.</p>`;
+return;
+}
 themeNames.forEach(theme=>{
 const section=document.createElement('div');
 section.className='theme-section';
@@ -665,7 +616,7 @@ title.innerHTML=`<span>📁 ${theme}</span><span class="theme-progress">${comple
 const exercisesDiv=document.createElement('div');
 exercisesDiv.className='theme-exercises';
 exercisesDiv.style.display='none';
-themes[theme].forEach(ex=>{
+themes[theme].forEach((ex,idx)=>{
 const item=document.createElement('div');
 item.className='exercise-item';
 const key=`progress_${this.user.id}_${ex.id}`;
@@ -720,8 +671,11 @@ document.querySelectorAll('.exercise-item').forEach(i=>i.classList.remove('activ
 const items=exercisesDiv.querySelectorAll('.exercise-item');
 if(items[targetIndex])items[targetIndex].classList.add('active');
 exercisesDiv.style.display='block';
+
 if(this.user.role!=='admin'){
-setTimeout(()=>{document.getElementById('board-section').scrollIntoView({behavior:'smooth',block:'start'})},100);
+setTimeout(()=>{
+document.getElementById('board-section').scrollIntoView({behavior:'smooth',block:'start'});
+},100);
 }
 });
 section.appendChild(title);
@@ -738,9 +692,12 @@ this.incorrectMoves=0;
 this.selectedSquare=null;
 this.lastError=false;
 document.getElementById('exercise-title').textContent=ex.title;
-document.getElementById('exercise-theme').textContent='📁 Tema: '+(ex.theme||'');
-document.getElementById('exercise-group').textContent='🎓 Grupo: '+(ex.group||'Sub 12');
-document.getElementById('exercise-description').textContent=ex.description||'Resuelve la secuencia de movimientos.';
+document.getElementById('exercise-theme').textContent=`📁 Tema: ${ex.theme} | ${CATEGORY_LABELS[ex.category]||'Sin categoría'}`;
+
+// Usar la descripción del primer ejercicio del tema (compartida)
+const sharedDescription=this.getThemeDescription(ex.theme,ex.category);
+document.getElementById('exercise-description').textContent=sharedDescription;
+
 this.exerciseMoves=ex.moves.trim().split(/\s+/).filter(m=>m);
 this.playerColor=ex.color||'w';
 if(ex.fen&&ex.fen.trim()){try{this.chess.load(ex.fen)}catch(e){this.chess.reset()}}
@@ -753,20 +710,25 @@ document.getElementById('reset-btn').style.display='inline-block';
 document.getElementById('retry-btn').style.display='none';
 document.getElementById('next-btn').style.display='none';
 if(autoStart){const feedback=document.getElementById('move-feedback');feedback.textContent='💡 Juegan '+(this.playerColor==='w'?'blancas':'negras')+'. Haz tu primera jugada.';feedback.className='info'}
+
 if(this.user.role!=='admin'){
-setTimeout(()=>{document.getElementById('board-section').scrollIntoView({behavior:'smooth',block:'start'})},150);
+setTimeout(()=>{
+document.getElementById('board-section').scrollIntoView({behavior:'smooth',block:'start'});
+},150);
 }
 }
 
 loadStats(){
-const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
+const exercises=JSON.parse(localStorage.getItem('exercises')||'[]').filter(e=>{
+const theme=(e.theme||'').trim();
+return theme&&theme!=='Sin tema'&&theme!=='?'&&theme!=='%';
+});
 let completed=0,totalCorrect=0,totalIncorrect=0;
 const themesCompleted={};
 exercises.forEach(ex=>{
-if(ex.group!==this.currentGroup)return;
 const key=`progress_${this.user.id}_${ex.id}`;
 const p=JSON.parse(localStorage.getItem(key)||'{}');
-if(p.completed){completed++;themesCompleted[ex.theme]=true}
+if(p.completed){completed++;const theme=ex.theme;themesCompleted[theme]=true}
 totalCorrect+=p.correct||0;
 totalIncorrect+=p.incorrect||0;
 });
@@ -774,8 +736,7 @@ const acc=totalCorrect+totalIncorrect>0?((totalCorrect/(totalCorrect+totalIncorr
 document.getElementById('completed-count').textContent=completed;
 document.getElementById('accuracy-percent').textContent=acc+'%';
 document.getElementById('themes-count').textContent=Object.keys(themesCompleted).length;
-const groupEx=exercises.filter(e=>e.group===this.currentGroup);
-const pct=groupEx.length>0?(completed/groupEx.length*100):0;
+const pct=exercises.length>0?(completed/exercises.length*100):0;
 document.getElementById('progress-fill').style.width=pct+'%';
 }
 
@@ -789,18 +750,20 @@ const content=ev.target.result;
 const exercises=this.parsePgn(content);
 if(exercises.length===0){
 document.getElementById('pgn-preview').style.display='block';
-document.getElementById('pgn-preview').innerHTML='<div class="pgn-error">❌ No se encontraron ejercicios válidos. Recuerda que el campo [Site "Tema"] es obligatorio; las partidas sin tema se descartan.</div>';
+document.getElementById('pgn-preview').innerHTML='<div class="pgn-error">❌ No se encontraron ejercicios válidos.</div>';
 return;
 }
+const category=document.getElementById('pgn-category').value;
+exercises.forEach(ex=>{ex.category=category});
 const preview=document.getElementById('pgn-preview');
 preview.style.display='block';
-preview.innerHTML='<strong style="color:#27ae60">✅ Ejercicios encontrados: '+exercises.length+'</strong><br><br>'+
-exercises.map((ex,i)=>`<div class="pgn-exercise-item"><strong>${i+1}. ${ex.title}</strong><br>📁 Tema: ${ex.theme}<br>♟️ Juegan: ${ex.color==='w'?'Blancas':'Negras'}<br>🎯 Movimientos (${ex.moves.split(' ').length}): ${ex.moves}</div>`).join('');
+preview.innerHTML='<strong style="color:#27ae60">✅ Ejercicios encontrados: '+exercises.length+'</strong> | Categoría: '+CATEGORY_LABELS[category]+'<br><br>'+
+exercises.map((ex,i)=>`<div class="pgn-exercise-item"><strong>${i+1}. ${ex.title}</strong><br>📁 Tema: ${ex.theme}<br>♟️ Juegan: ${ex.color==='w'?'Blancas':'Negras'}<br>🎯 Movimientos: ${ex.moves}</div>`).join('');
 document.getElementById('confirm-pgn-btn').style.display='block';
 document.getElementById('confirm-pgn-btn').dataset.exercises=JSON.stringify(exercises);
 }catch(err){
 document.getElementById('pgn-preview').style.display='block';
-document.getElementById('pgn-preview').innerHTML='<div class="pgn-error">❌ Error al procesar el archivo: '+err.message+'</div>';
+document.getElementById('pgn-preview').innerHTML='<div class="pgn-error">❌ Error: '+err.message+'</div>';
 }
 };
 reader.readAsText(file);
@@ -832,14 +795,11 @@ const moves=cleaned.split(/\s+/).filter(m=>{
 return m&&m.length>0&&m!=='*'&&m!=='1-0'&&m!=='0-1'&&m!=='1/2-1/2'&&!m.match(/^\d+$/);
 });
 if(moves.length===0){currentHeaders={};currentMoveLines=[];return}
-
-// Tema obligatorio: se descarta si no hay tema válido
-let theme=currentHeaders.Site||'';
-if(!theme||theme==='?'||theme==='%'){currentHeaders={};currentMoveLines=[];return}
-
 exerciseCounter++;
 let title=currentHeaders.Event||'';
 if(!title||title==='?'||title==='%'){title='Ejercicio '+exerciseCounter}
+let theme=currentHeaders.Site||'';
+if(!theme||theme==='?'||theme==='%'){theme=''}
 const fen=currentHeaders.FEN||'';
 let color='w';
 if(fen){const fenParts=fen.split(' ');color=fenParts[1]||'w'}
@@ -874,16 +834,12 @@ return exercises;
 confirmPgnImport(){
 const btn=document.getElementById('confirm-pgn-btn');
 const exercises=JSON.parse(btn.dataset.exercises);
-const group=document.getElementById('pgn-group-select').value;
 const existing=JSON.parse(localStorage.getItem('exercises')||'[]');
-exercises.forEach(ex=>{ex.group=group;ex.createdBy=this.user.id;ex.createdAt=new Date().toISOString()});
+exercises.forEach(ex=>{ex.createdBy=this.user.id;ex.createdAt=new Date().toISOString()});
 const all=[...existing,...exercises];
 localStorage.setItem('exercises',JSON.stringify(all));
-this.applyThemeDescriptions();
 document.getElementById('pgn-modal').style.display='none';
-this.currentGroup=group;
-this.switchGroup(group);
-alert('✅ '+exercises.length+' ejercicios importados en el grupo "'+group+'".');
+alert('✅ '+exercises.length+' ejercicios importados correctamente.');
 this.loadExercises();
 this.loadStats();
 }
@@ -891,8 +847,8 @@ this.loadStats();
 openEditExercise(ex){
 document.getElementById('manual-modal-title').textContent='✏️ Editar ejercicio';
 document.getElementById('edit-exercise-id').value=ex.id;
+document.getElementById('m-category').value=ex.category||'sub12';
 document.getElementById('m-title').value=ex.title;
-document.getElementById('m-group').value=ex.group||'Sub 12';
 document.getElementById('m-theme').value=ex.theme||'';
 document.getElementById('m-description').value=ex.description||'';
 document.getElementById('m-fen').value=ex.fen||'';
@@ -905,8 +861,8 @@ saveManualExercise(){
 const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
 const editId=document.getElementById('edit-exercise-id').value;
 const exerciseData={
+category:document.getElementById('m-category').value,
 title:document.getElementById('m-title').value.trim(),
-group:document.getElementById('m-group').value,
 theme:document.getElementById('m-theme').value.trim(),
 description:document.getElementById('m-description').value.trim(),
 fen:document.getElementById('m-fen').value.trim(),
@@ -914,8 +870,8 @@ color:document.getElementById('m-color').value,
 moves:document.getElementById('m-moves').value.trim()
 };
 
-if(!exerciseData.theme||exerciseData.theme==='?'){
-alert('❌ El tema es obligatorio.');
+if(!exerciseData.theme||exerciseData.theme==='Sin tema'){
+alert('❌ El tema no puede estar vacío ni ser "Sin tema".');
 return;
 }
 
@@ -924,7 +880,10 @@ const idx=exercises.findIndex(e=>e.id==editId);
 if(idx>=0){
 exercises[idx]={...exercises[idx],...exerciseData,editedAt:new Date().toISOString()};
 alert('✅ Ejercicio actualizado correctamente.');
-}else{alert('❌ Error: ejercicio no encontrado.');return}
+}else{
+alert('❌ Error: ejercicio no encontrado.');
+return;
+}
 }else{
 exerciseData.id=Date.now();
 exerciseData.createdBy=this.user.id;
@@ -934,20 +893,26 @@ alert('✅ Ejercicio creado correctamente.');
 }
 
 localStorage.setItem('exercises',JSON.stringify(exercises));
-this.applyThemeDescriptions();
 document.getElementById('manual-modal').style.display='none';
+this.currentCategory=exerciseData.category;
+document.querySelectorAll('.category-btn').forEach(b=>{
+b.classList.toggle('active',b.dataset.category===exerciseData.category);
+});
 this.loadExercises();
 this.loadStats();
 
 if(this.currentExercise&&this.currentExercise.id==editId){
-const updated=JSON.parse(localStorage.getItem('exercises')||'[]').find(e=>e.id==editId);
-if(updated)this.loadExercise(updated,true);
+this.loadExercise(exercises.find(e=>e.id==editId),true);
 }
 }
 
 showReports(){
 const users=JSON.parse(localStorage.getItem('users')||'[]');
-const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
+const exercises=JSON.parse(localStorage.getItem('exercises')||'[]').filter(e=>{
+const theme=(e.theme||'').trim();
+return theme&&theme!=='Sin tema'&&theme!=='?'&&theme!=='%';
+});
+
 const select=document.getElementById('user-select');
 select.innerHTML='<option value="">-- Seleccionar usuario --</option>';
 users.forEach(u=>{
@@ -956,16 +921,18 @@ opt.value=u.id;
 opt.textContent=u.username+(u.role==='admin'?' (Admin)':'');
 select.appendChild(opt);
 });
+
 const themeSelect=document.getElementById('theme-select');
 themeSelect.innerHTML='<option value="all">📁 Todos los temas</option>';
 const themes={};
-exercises.forEach(ex=>{if(ex.theme&&ex.theme!=='Sin tema')themes[ex.theme]=true});
+exercises.forEach(ex=>{const theme=ex.theme;if(!themes[theme])themes[theme]=true});
 Object.keys(themes).sort().forEach(theme=>{
 const opt=document.createElement('option');
 opt.value=theme;
 opt.textContent='📁 '+theme;
 themeSelect.appendChild(opt);
 });
+
 document.getElementById('report-content').innerHTML='<p style="color:#999">Selecciona un usuario para ver su reporte.</p>';
 document.getElementById('copy-report-btn').style.display='none';
 document.getElementById('reports-modal').style.display='block';
@@ -974,24 +941,30 @@ document.getElementById('reports-modal').style.display='block';
 loadUserReport(userId){
 const container=document.getElementById('report-content');
 const selectedTheme=document.getElementById('theme-select').value;
-if(!userId){container.innerHTML='<p style="color:#999">Selecciona un usuario para ver su reporte.</p>';document.getElementById('copy-report-btn').style.display='none';return}
+if(!userId){container.innerHTML='<p style="color:#999">Selecciona un usuario.</p>';document.getElementById('copy-report-btn').style.display='none';return}
 const users=JSON.parse(localStorage.getItem('users')||'[]');
 const user=users.find(u=>u.id==userId);
 if(!user){container.innerHTML='<p style="color:#e74c3c">Usuario no encontrado.</p>';return}
-const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
-const themes={};
-exercises.forEach(ex=>{
-if(!ex.theme||ex.theme==='Sin tema')return;
-if(!themes[ex.theme])themes[ex.theme]=[];
-themes[ex.theme].push(ex);
+const exercises=JSON.parse(localStorage.getItem('exercises')||'[]').filter(e=>{
+const theme=(e.theme||'').trim();
+return theme&&theme!=='Sin tema'&&theme!=='?'&&theme!=='%';
 });
+const themes={};
+exercises.forEach(ex=>{const theme=ex.theme;if(!themes[theme])themes[theme]=[];themes[theme].push(ex)});
+
 const themesToShow={};
 if(selectedTheme==='all'){Object.assign(themesToShow,themes)}
 else{if(themes[selectedTheme])themesToShow[selectedTheme]=themes[selectedTheme]}
+
 const themeNames=Object.keys(themesToShow);
-if(themeNames.length===0){container.innerHTML='<p style="color:#999">No hay ejercicios para el tema seleccionado.</p>';document.getElementById('copy-report-btn').style.display='none';return}
-let html=`<h3 style="color:#5a3e8e;margin-bottom:1rem;font-family:'Playfair Display',serif">📊 Reporte de: ${user.username}</h3>`;
-if(selectedTheme!=='all')html+=`<p style="color:#764ba2;margin-bottom:1rem">📁 Tema filtrado: <strong>${selectedTheme}</strong></p>`;
+if(themeNames.length===0){
+container.innerHTML='<p style="color:#999">No hay ejercicios para el tema seleccionado.</p>';
+document.getElementById('copy-report-btn').style.display='none';
+return;
+}
+
+let html=`<h3 style="color:#4a2c6e;margin-bottom:1rem;font-family:Cinzel,serif">📊 Reporte de: ${user.username}</h3>`;
+if(selectedTheme!=='all'){html+=`<p style="color:#764ba2;margin-bottom:1rem">📁 Tema filtrado: <strong>${selectedTheme}</strong></p>`}
 let grandTotalCorrect=0,grandTotalIncorrect=0,grandCompleted=0,grandTotal=0;
 themeNames.forEach(theme=>{
 const themeExercises=themesToShow[theme];
@@ -1006,7 +979,10 @@ themeIncorrect+=p.incorrect||0;
 const themeTotal=themeCorrect+themeIncorrect;
 const themeAcc=themeTotal>0?((themeCorrect/themeTotal)*100).toFixed(1):0;
 const themeStatus=themeCompleted===themeExercises.length?'✅ Completado':(themeCompleted>0?'🔄 En progreso':'⏳ No iniciado');
-grandTotalCorrect+=themeCorrect;grandTotalIncorrect+=themeIncorrect;grandCompleted+=themeCompleted;grandTotal+=themeExercises.length;
+grandTotalCorrect+=themeCorrect;
+grandTotalIncorrect+=themeIncorrect;
+grandCompleted+=themeCompleted;
+grandTotal+=themeExercises.length;
 html+=`<div class="report-theme">
 <div class="report-theme-name">📁 ${theme} - ${themeStatus}</div>
 <div class="report-stats">
@@ -1019,11 +995,20 @@ html+=`<div class="report-theme">
 });
 const grandAcc=grandTotalCorrect+grandTotalIncorrect>0?((grandTotalCorrect/(grandTotalCorrect+grandTotalIncorrect))*100).toFixed(1):0;
 let evaluation='';
-const g=parseFloat(grandAcc);
-if(g>=90)evaluation='🏆 Excelente';else if(g>=70)evaluation='✅ Bueno';else if(g>=50)evaluation='⚠️ Regular';else if(grandTotal>0)evaluation='❌ Necesita mejorar';else evaluation='⏳ Sin actividad';
-html+=`<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px">
+const grandAccNum=parseFloat(grandAcc);
+if(grandAccNum>=90)evaluation='🏆 Excelente';
+else if(grandAccNum>=70)evaluation='✅ Bueno';
+else if(grandAccNum>=50)evaluation='⚠️ Regular';
+else if(grandTotal>0)evaluation='❌ Necesita mejorar';
+else evaluation='⏳ Sin actividad';
+html+=`<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px;font-family:Cinzel,serif">
 <strong>Resumen General${selectedTheme!=='all'?' ('+selectedTheme+')':''}:</strong><br>
-📁 Temas: ${themeNames.length} | ✅ Completados: ${grandCompleted}/${grandTotal} | 🎯 Correctas: ${grandTotalCorrect} | ❌ Incorrectas: ${grandTotalIncorrect} | 📊 Precisión: ${grandAcc}% | ${evaluation}
+📁 Temas: ${themeNames.length} | 
+✅ Completados: ${grandCompleted}/${grandTotal} | 
+🎯 Correctas: ${grandTotalCorrect} | 
+❌ Incorrectas: ${grandTotalIncorrect} | 
+📊 Precisión: ${grandAcc}% | 
+🏆 ${evaluation}
 </div>`;
 container.innerHTML=html;
 document.getElementById('copy-report-btn').style.display='inline-block';
@@ -1035,18 +1020,23 @@ const selectedTheme=document.getElementById('theme-select').value;
 if(!userId){alert('Selecciona un usuario primero');return}
 const users=JSON.parse(localStorage.getItem('users')||'[]');
 const user=users.find(u=>u.id==userId);
-const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
-const themes={};
-exercises.forEach(ex=>{
-if(!ex.theme||ex.theme==='Sin tema')return;
-if(!themes[ex.theme])themes[ex.theme]=[];
-themes[ex.theme].push(ex);
+const exercises=JSON.parse(localStorage.getItem('exercises')||'[]').filter(e=>{
+const theme=(e.theme||'').trim();
+return theme&&theme!=='Sin tema'&&theme!=='?'&&theme!=='%';
 });
+const themes={};
+exercises.forEach(ex=>{const theme=ex.theme;if(!themes[theme])themes[theme]=[];themes[theme].push(ex)});
+
 const themesToShow={};
-if(selectedTheme==='all')Object.assign(themesToShow,themes);
+if(selectedTheme==='all'){Object.assign(themesToShow,themes)}
 else{if(themes[selectedTheme])themesToShow[selectedTheme]=themes[selectedTheme]}
 const themeNames=Object.keys(themesToShow);
-let text=`REPORTE - Academia 19 y 66\nUSUARIO: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n`;
+
+let text=`ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\n`;
+text+=`Experto Provincial: Luis Leonel Rosabales González\n`;
+text+=`========================================\n`;
+text+=`REPORTE DE USUARIO: ${user.username}\n`;
+text+=`Fecha: ${new Date().toLocaleDateString()}\n`;
 if(selectedTheme!=='all')text+=`Tema: ${selectedTheme}\n`;
 text+=`========================================\n\n`;
 let grandTotalCorrect=0,grandTotalIncorrect=0,grandCompleted=0,grandTotal=0;
@@ -1057,22 +1047,48 @@ themeExercises.forEach(ex=>{
 const key=`progress_${user.id}_${ex.id}`;
 const p=JSON.parse(localStorage.getItem(key)||'{}');
 if(p.completed)themeCompleted++;
-themeCorrect+=p.correct||0;themeIncorrect+=p.incorrect||0;
+themeCorrect+=p.correct||0;
+themeIncorrect+=p.incorrect||0;
 });
 const themeTotal=themeCorrect+themeIncorrect;
 const themeAcc=themeTotal>0?((themeCorrect/themeTotal)*100).toFixed(1):0;
 const themeStatus=themeCompleted===themeExercises.length?'Completado':(themeCompleted>0?'En progreso':'No iniciado');
-grandTotalCorrect+=themeCorrect;grandTotalIncorrect+=themeIncorrect;grandCompleted+=themeCompleted;grandTotal+=themeExercises.length;
-text+=`TEMA: ${theme} [${themeStatus}]\n  Ejercicios: ${themeCompleted}/${themeExercises.length}\n  Correctas: ${themeCorrect} | Incorrectas: ${themeIncorrect}\n  Precisión: ${themeAcc}%\n\n`;
+grandTotalCorrect+=themeCorrect;
+grandTotalIncorrect+=themeIncorrect;
+grandCompleted+=themeCompleted;
+grandTotal+=themeExercises.length;
+text+=`TEMA: ${theme} [${themeStatus}]\n`;
+text+=`  Ejercicios: ${themeCompleted}/${themeExercises.length}\n`;
+text+=`  Correctas: ${themeCorrect} | Incorrectas: ${themeIncorrect}\n`;
+text+=`  Precisión: ${themeAcc}%\n\n`;
 });
 const grandAcc=grandTotalCorrect+grandTotalIncorrect>0?((grandTotalCorrect/(grandTotalCorrect+grandTotalIncorrect))*100).toFixed(1):0;
-const g=parseFloat(grandAcc);
 let evaluation='';
-if(g>=90)evaluation='Excelente';else if(g>=70)evaluation='Bueno';else if(g>=50)evaluation='Regular';else if(grandTotal>0)evaluation='Necesita mejorar';else evaluation='Sin actividad';
-text+=`========================================\nRESUMEN GENERAL${selectedTheme!=='all'?' ('+selectedTheme+')':''}\n========================================\n`;
-text+=`Temas incluidos: ${themeNames.length}\nEjercicios completados: ${grandCompleted}/${grandTotal}\nTotal correctas: ${grandTotalCorrect}\nTotal incorrectas: ${grandTotalIncorrect}\nPrecisión total: ${grandAcc}%\nEvaluación: ${evaluation}\n`;
-navigator.clipboard.writeText(text).then(()=>{alert('✅ Informe copiado al portapapeles.')}).catch(()=>{
-const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ Informe copiado.');
+const grandAccNum=parseFloat(grandAcc);
+if(grandAccNum>=90)evaluation='Excelente';
+else if(grandAccNum>=70)evaluation='Bueno';
+else if(grandAccNum>=50)evaluation='Regular';
+else if(grandTotal>0)evaluation='Necesita mejorar';
+else evaluation='Sin actividad';
+text+=`========================================\n`;
+text+=`RESUMEN GENERAL${selectedTheme!=='all'?' ('+selectedTheme+')':''}\n`;
+text+=`========================================\n`;
+text+=`Temas incluidos: ${themeNames.length}\n`;
+text+=`Ejercicios completados: ${grandCompleted}/${grandTotal}\n`;
+text+=`Total correctas: ${grandTotalCorrect}\n`;
+text+=`Total incorrectas: ${grandTotalIncorrect}\n`;
+text+=`Precisión total: ${grandAcc}%\n`;
+text+=`Evaluación: ${evaluation}\n`;
+navigator.clipboard.writeText(text).then(()=>{
+alert('✅ Informe copiado al portapapeles.');
+}).catch(()=>{
+const ta=document.createElement('textarea');
+ta.value=text;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+document.body.removeChild(ta);
+alert('✅ Informe copiado al portapapeles.');
 });
 }
 }
