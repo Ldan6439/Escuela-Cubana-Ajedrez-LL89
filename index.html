@@ -4,46 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Academia 19 y 66 - Entrenamiento de Ajedrez</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Playfair Display',serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333;position:relative;overflow-x:hidden}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333;position:relative;overflow-x:hidden}
 body::before{content:'♔ ♕ ♖ ♗ ♘ ♙ ♚ ♛ ♜ ♝ ♞ ♟';position:fixed;top:10%;left:-5%;font-size:18rem;color:rgba(255,255,255,0.04);pointer-events:none;transform:rotate(-15deg);z-index:0;letter-spacing:2rem}
 body::after{content:'♟ ♞ ♝ ♜ ♛ ♚ ♙ ♘ ♗ ♖ ♕ ♔';position:fixed;bottom:5%;right:-5%;font-size:16rem;color:rgba(255,255,255,0.04);pointer-events:none;transform:rotate(20deg);z-index:0;letter-spacing:2rem}
 header{background:rgba(255,255,255,0.97);padding:1.2rem 2rem;box-shadow:0 4px 20px rgba(0,0,0,0.15);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:relative;z-index:1;border-bottom:3px solid #d4af37}
-header h1{font-family:'Cinzel',serif;color:#4a2c6e;font-size:1.3rem;font-weight:700;text-shadow:1px 1px 2px rgba(212,175,55,0.3);letter-spacing:0.5px}
+header h1{color:#4a2c6e;font-size:1.3rem;font-weight:700;text-shadow:1px 1px 2px rgba(212,175,55,0.3);letter-spacing:0.5px}
 header h1 .accent{color:#d4af37}
 #user-info{display:flex;align-items:center;gap:1rem}
-#username-display{font-family:'Cinzel',serif;font-weight:bold;color:#764ba2}
-#logout-btn{padding:0.5rem 1rem;background:#e74c3c;color:white;border:none;border-radius:5px;cursor:pointer;font-family:'Playfair Display',serif}
+#username-display{font-weight:bold;color:#764ba2}
+#logout-btn{padding:0.5rem 1rem;background:#e74c3c;color:white;border:none;border-radius:5px;cursor:pointer}
 #auth-section{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 80px);padding:2rem;position:relative;z-index:1}
 .auth-container{background:white;padding:2.5rem;border-radius:15px;box-shadow:0 15px 50px rgba(0,0,0,0.3);width:100%;max-width:420px;border:2px solid #d4af37}
-.auth-container h2{font-family:'Cinzel',serif;color:#4a2c6e}
+.auth-container h2{color:#4a2c6e}
 .auth-tabs{display:flex;margin-bottom:2rem;border-bottom:2px solid #eee}
-.tab-btn{flex:1;padding:1rem;background:none;border:none;cursor:pointer;font-family:'Cinzel',serif;font-size:1rem;color:#999;font-weight:600}
+.tab-btn{flex:1;padding:1rem;background:none;border:none;cursor:pointer;font-size:1rem;color:#999;font-weight:600}
 .tab-btn.active{color:#667eea;border-bottom:3px solid #d4af37;margin-bottom:-2px}
 .auth-form h2{margin-bottom:1.5rem;color:#333}
-.auth-form input{width:100%;padding:0.8rem;margin-bottom:1rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Playfair Display',serif}
+.auth-form input{width:100%;padding:0.8rem;margin-bottom:1rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
 .auth-form input:focus{outline:none;border-color:#d4af37}
-.auth-form button{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;font-family:'Cinzel',serif;font-weight:600;letter-spacing:1px}
+.auth-form button{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;font-weight:600;letter-spacing:1px}
 .error-message{color:#e74c3c;margin-top:1rem;text-align:center;min-height:20px}
 #main-content{padding:2rem;position:relative;z-index:1}
 .main-layout{display:grid;grid-template-columns:320px 1fr;gap:2rem;max-width:1500px;margin:0 auto}
 .sidebar{background:white;padding:1.5rem;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);height:fit-content;max-height:85vh;overflow-y:auto;border:2px solid #d4af37}
 .stats-panel{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid #eee}
-.stats-panel h3,.exercises-list h3,#admin-panel h3{font-family:'Cinzel',serif;margin-bottom:1rem;color:#4a2c6e;font-weight:700}
+.stats-panel h3,.exercises-list h3,#admin-panel h3{margin-bottom:1rem;color:#4a2c6e;font-weight:700}
 .stat-item{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
 .progress-bar{width:100%;height:8px;background:#eee;border-radius:10px;overflow:hidden;margin-top:1rem}
 .progress-fill{height:100%;background:linear-gradient(90deg,#d4af37 0%,#667eea 50%,#764ba2 100%);width:0%;transition:width 0.5s}
 .category-buttons{display:flex;gap:0.5rem;margin-bottom:1rem}
-.category-btn{flex:1;padding:0.7rem;background:linear-gradient(135deg,#4a2c6e 0%,#764ba2 100%);color:white;border:2px solid #d4af37;border-radius:8px;cursor:pointer;font-family:'Cinzel',serif;font-weight:600;font-size:0.85rem;transition:all 0.3s}
+.category-btn{flex:1;padding:0.7rem;background:linear-gradient(135deg,#4a2c6e 0%,#764ba2 100%);color:white;border:2px solid #d4af37;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.85rem;transition:all 0.3s}
 .category-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(212,175,55,0.4)}
 .category-btn.active{background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#4a2c6e}
 .theme-section{margin-bottom:1rem}
-.theme-title{font-family:'Cinzel',serif;font-weight:bold;color:#764ba2;padding:0.7rem;background:linear-gradient(90deg,#f0f0ff 0%,#e8e0f0 100%);border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;border-left:4px solid #d4af37}
+.theme-title{font-weight:bold;color:#764ba2;padding:0.7rem;background:linear-gradient(90deg,#f0f0ff 0%,#e8e0f0 100%);border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;border-left:4px solid #d4af37}
 .theme-title:hover{background:linear-gradient(90deg,#e0e0ff 0%,#d8d0e8 100%);transform:translateX(3px)}
-.theme-title .theme-progress{font-size:0.8rem;color:#667eea;font-family:'Playfair Display',serif}
+.theme-title .theme-progress{font-size:0.8rem;color:#667eea}
 .theme-exercises{margin-left:10px;margin-top:5px}
 .exercise-item{padding:0.6rem;margin-bottom:0.3rem;background:#f8f9fa;border-radius:6px;cursor:pointer;transition:all 0.3s;border-left:4px solid transparent;font-size:0.85rem;display:flex;justify-content:space-between;align-items:center;gap:5px}
 .exercise-item:hover{background:#e9ecef;transform:translateX(3px)}
@@ -51,14 +50,14 @@ header h1 .accent{color:#d4af37}
 .exercise-item.completed{border-left-color:#2ecc71}
 .exercise-item.failed{border-left-color:#e74c3c}
 .exercise-item-info{flex:1}
-.exercise-item-title{font-weight:bold;font-family:'Playfair Display',serif}
+.exercise-item-title{font-weight:bold}
 .exercise-item-status{font-size:0.75rem;opacity:0.8}
 .exercise-item-actions{display:flex;gap:3px}
 .exercise-item-actions button{padding:3px 6px;font-size:0.7rem;border:none;border-radius:3px;cursor:pointer;color:white}
 .btn-edit-ex{background:#f39c12}
 .btn-edit-ex:hover{background:#e67e22}
 #admin-panel{margin-top:2rem;padding-top:1.5rem;border-top:2px solid #eee}
-#admin-panel button{width:100%;padding:0.8rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;margin-bottom:0.5rem;font-family:'Cinzel',serif;font-weight:600}
+#admin-panel button{width:100%;padding:0.8rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;margin-bottom:0.5rem;font-weight:600}
 #admin-panel button:hover{opacity:0.9;transform:translateY(-1px)}
 .board-section{background:white;padding:2rem;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);border:2px solid #d4af37}
 #board-container{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
@@ -70,47 +69,47 @@ header h1 .accent{color:#d4af37}
 .square.valid-move::after{content:'';position:absolute;width:22px;height:22px;background:rgba(0,0,0,0.25);border-radius:50%;pointer-events:none}
 .square.valid-capture::after{content:'';position:absolute;width:55px;height:55px;background:transparent;border:4px solid rgba(200,0,0,0.5);border-radius:50%;pointer-events:none}
 .square img{width:58px;height:58px;pointer-events:none}
-.coord{position:absolute;font-size:13px;font-weight:bold;color:#cc0000;pointer-events:none;z-index:2;font-family:'Cinzel',serif}
+.coord{position:absolute;font-size:13px;font-weight:bold;color:#cc0000;pointer-events:none;z-index:2}
 .coord-rank{top:2px;left:4px}
 .coord-file{bottom:2px;right:4px}
 #exercise-info{text-align:center;max-width:650px}
-#exercise-title{font-family:'Cinzel',serif;color:#4a2c6e;margin-bottom:0.5rem;font-size:1.6rem;font-weight:700}
-#exercise-theme{color:#764ba2;font-size:0.95rem;margin-bottom:0.5rem;font-style:italic;font-family:'Playfair Display',serif}
-#exercise-description{color:#555;margin-bottom:1rem;font-family:'Playfair Display',serif;font-style:italic;padding:0.8rem;background:#f8f4ff;border-left:3px solid #d4af37;border-radius:4px}
-#move-counter{color:#555;font-size:0.9rem;margin-bottom:1rem;font-family:'Cinzel',serif}
+#exercise-title{color:#4a2c6e;margin-bottom:0.5rem;font-size:1.6rem;font-weight:700}
+#exercise-theme{color:#764ba2;font-size:0.95rem;margin-bottom:0.5rem;font-style:italic}
+#exercise-description{color:#555;margin-bottom:1rem;font-style:italic;padding:0.8rem;background:#f8f4ff;border-left:3px solid #d4af37;border-radius:4px}
+#move-counter{color:#555;font-size:0.9rem;margin-bottom:1rem}
 #move-controls{display:flex;gap:0.8rem;justify-content:center;margin-bottom:1rem;flex-wrap:wrap}
-#move-controls button{padding:0.8rem 1.3rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;transition:all 0.3s;font-family:'Cinzel',serif;font-weight:600}
+#move-controls button{padding:0.8rem 1.3rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;transition:all 0.3s;font-weight:600}
 #move-controls button:hover:not(:disabled){background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#4a2c6e;transform:translateY(-2px)}
 #move-controls button:disabled{background:#ccc;cursor:not-allowed}
 #move-controls button.retry-btn{background:linear-gradient(135deg,#f39c12 0%,#e67e22 100%)}
 #move-controls button.next-btn{background:linear-gradient(135deg,#27ae60 0%,#229954 100%)}
-#move-feedback{padding:1rem;border-radius:8px;font-weight:bold;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-family:'Cinzel',serif}
+#move-feedback{padding:1rem;border-radius:8px;font-weight:bold;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
 #move-feedback.correct{background:#d4edda;color:#155724}
 #move-feedback.incorrect{background:#f8d7da;color:#721c24}
 #move-feedback.info{background:#d1ecf1;color:#0c5460}
 #move-feedback.theme-complete{background:linear-gradient(135deg,#d4af37 0%,#667eea 50%,#764ba2 100%);color:white;font-size:1.2rem}
 .modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6)}
 .modal-content{background:white;margin:3% auto;padding:2rem;border-radius:15px;width:90%;max-width:700px;max-height:90vh;overflow-y:auto;border:3px solid #d4af37}
-.modal-content h2{font-family:'Cinzel',serif;color:#4a2c6e}
+.modal-content h2{color:#4a2c6e}
 .close{color:#aaa;float:right;font-size:2rem;font-weight:bold;cursor:pointer}
 .close:hover{color:#e74c3c}
-.modal-content label{display:block;margin-bottom:0.5rem;font-weight:bold;color:#333;margin-top:12px;font-family:'Cinzel',serif}
-.modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:0.8rem;margin-bottom:0.5rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Playfair Display',serif}
+.modal-content label{display:block;margin-bottom:0.5rem;font-weight:bold;color:#333;margin-top:12px}
+.modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:0.8rem;margin-bottom:0.5rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
 .modal-content input:focus,.modal-content textarea:focus{outline:none;border-color:#d4af37}
-.modal-content button[type="submit"]{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:15px;font-family:'Cinzel',serif;font-weight:600}
-.modal-content small{color:#666;display:block;margin-bottom:10px;font-family:'Playfair Display',serif}
-.pgn-preview{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem;max-height:300px;overflow-y:auto;font-family:'Playfair Display',serif;font-size:0.85rem}
+.modal-content button[type="submit"]{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:15px;font-weight:600}
+.modal-content small{color:#666;display:block;margin-bottom:10px}
+.pgn-preview{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem;max-height:300px;overflow-y:auto;font-size:0.85rem}
 .pgn-exercise-item{padding:0.5rem;margin-bottom:0.3rem;background:white;border-radius:4px;border-left:3px solid #d4af37}
 .pgn-error{background:#f8d7da;color:#721c24;padding:0.5rem;border-radius:4px;margin-top:10px}
 .report-container{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem}
 .report-theme{margin:0.5rem 0;padding:0.5rem;background:#f0f0ff;border-radius:4px}
-.report-theme-name{font-weight:bold;color:#764ba2;font-family:'Cinzel',serif}
+.report-theme-name{font-weight:bold;color:#764ba2}
 .report-stats{display:flex;gap:1rem;margin-top:0.3rem;font-size:0.9rem;flex-wrap:wrap}
 .report-stats span{padding:0.2rem 0.5rem;background:#e0e0ff;border-radius:4px}
-.copy-btn{padding:0.5rem 1rem;background:#27ae60;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:0.5rem;font-size:0.9rem;font-family:'Cinzel',serif}
+.copy-btn{padding:0.5rem 1rem;background:#27ae60;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:0.5rem;font-size:0.9rem}
 .copy-btn:hover{background:#229954}
 .user-selector,.theme-selector{margin-bottom:1rem}
-.user-selector select,.theme-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem;font-family:'Playfair Display',serif}
+.user-selector select,.theme-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
 @media(max-width:1024px){.main-layout{grid-template-columns:1fr}.sidebar{max-height:none}}
 @media(max-width:768px){#chess-board{grid-template-columns:repeat(8,42px);grid-template-rows:repeat(8,42px)}.square{width:42px;height:42px}.square img{width:38px;height:38px}.coord{font-size:10px}header h1{font-size:0.95rem}#move-controls button{padding:0.6rem 0.9rem;font-size:0.9rem}body::before,body::after{font-size:8rem}}
 </style>
@@ -118,7 +117,7 @@ header h1 .accent{color:#d4af37}
 <body>
 <div id="app">
 <header>
-<h1>♟ <span class="accent">Academia 19 y 66</span> — Lic. Cultura Física y Deportes<br><small style="font-size:0.75rem;font-weight:400">Experto Provincial: Luis Leonel Rosabales González</small></h1>
+<h1>♔ <span class="accent">Academia 19 y 66</span> — Lic. Cultura Física y Deportes<br><small style="font-size:0.75rem;font-weight:400">Experto Provincial: Luis Leonel Rosabales González</small></h1>
 <div id="user-info" style="display:none">
 <span id="username-display"></span>
 <button id="logout-btn">Cerrar Sesión</button>
@@ -573,7 +572,6 @@ attempts:existing.attempts+1
 localStorage.setItem(key,JSON.stringify(data));
 }
 
-// Obtener la descripción compartida de un tema (la del primer ejercicio)
 getThemeDescription(theme,category){
 const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
 const themeExercises=exercises.filter(e=>e.theme===theme&&e.category===category);
@@ -584,7 +582,6 @@ return first.description||'Practica los ejercicios de este tema.';
 
 loadExercises(){
 const exercises=JSON.parse(localStorage.getItem('exercises')||'[]');
-// Filtrar: solo ejercicios de la categoría actual y con tema válido (no "Sin tema")
 const filtered=exercises.filter(e=>{
 const cat=e.category||'sub12';
 const theme=(e.theme||'').trim();
@@ -694,7 +691,6 @@ this.lastError=false;
 document.getElementById('exercise-title').textContent=ex.title;
 document.getElementById('exercise-theme').textContent=`📁 Tema: ${ex.theme} | ${CATEGORY_LABELS[ex.category]||'Sin categoría'}`;
 
-// Usar la descripción del primer ejercicio del tema (compartida)
 const sharedDescription=this.getThemeDescription(ex.theme,ex.category);
 document.getElementById('exercise-description').textContent=sharedDescription;
 
@@ -963,7 +959,7 @@ document.getElementById('copy-report-btn').style.display='none';
 return;
 }
 
-let html=`<h3 style="color:#4a2c6e;margin-bottom:1rem;font-family:Cinzel,serif">📊 Reporte de: ${user.username}</h3>`;
+let html=`<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Reporte de: ${user.username}</h3>`;
 if(selectedTheme!=='all'){html+=`<p style="color:#764ba2;margin-bottom:1rem">📁 Tema filtrado: <strong>${selectedTheme}</strong></p>`}
 let grandTotalCorrect=0,grandTotalIncorrect=0,grandCompleted=0,grandTotal=0;
 themeNames.forEach(theme=>{
@@ -1001,7 +997,7 @@ else if(grandAccNum>=70)evaluation='✅ Bueno';
 else if(grandAccNum>=50)evaluation='⚠️ Regular';
 else if(grandTotal>0)evaluation='❌ Necesita mejorar';
 else evaluation='⏳ Sin actividad';
-html+=`<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px;font-family:Cinzel,serif">
+html+=`<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px">
 <strong>Resumen General${selectedTheme!=='all'?' ('+selectedTheme+')':''}:</strong><br>
 📁 Temas: ${themeNames.length} | 
 ✅ Completados: ${grandCompleted}/${grandTotal} | 
