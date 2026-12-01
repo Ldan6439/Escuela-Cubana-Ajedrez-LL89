@@ -451,7 +451,6 @@ class ChessApp {
     if (users.length === 0) {
       this.showSetup();
     } else if (this.user) {
-      const users = JSON.parse(localStorage.getItem('users') || '[]');
       const freshUser = users.find(u => u.id === this.user.id);
       if (!freshUser) {
         localStorage.removeItem('currentUser');
@@ -706,8 +705,11 @@ class ChessApp {
     status.textContent = '⏳ Cargando desde GitHub...';
     
     try {
-      await this.loadExercisesFromGitHub();
+      // 1. Cargar usuarios desde GitHub
       await this.loadUsersFromGitHub();
+      
+      // 2. Cargar ejercicios desde GitHub y combinar con locales
+      await this.loadExercisesFromGitHub();
       
       status.className = 'sync-status ok';
       status.textContent = `✅ ${this.allExercises.length} ejercicios | ${this.allUsers.length} usuarios`;
@@ -719,32 +721,37 @@ class ChessApp {
   }
 
   async loadExercisesFromGitHub() {
+    let githubExercises = [];
+    
     try {
       const response = await fetch('./ejercicios.json?t=' + Date.now());
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {
-          this.allExercises = data;
-        } else {
-          this.allExercises = [];
+          githubExercises = data;
         }
       }
     } catch (e) {
       console.log('No se pudo cargar ejercicios.json:', e.message);
-      this.allExercises = [];
     }
     
+    // Cargar ejercicios locales
     const localExercises = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    const existingIds = new Set(this.allExercises.map(e => e.id));
+    
+    // Combinar: GitHub + locales (sin duplicados)
+    const merged = [...githubExercises];
+    const existingIds = new Set(githubExercises.map(e => e.id));
     localExercises.forEach(ex => {
       if (!existingIds.has(ex.id)) {
-        this.allExercises.push(ex);
+        merged.push(ex);
       } else {
-        const idx = this.allExercises.findIndex(e => e.id === ex.id);
-        this.allExercises[idx] = ex;
+        // Reemplazar con versión local (más reciente)
+        const idx = merged.findIndex(e => e.id === ex.id);
+        merged[idx] = ex;
       }
     });
     
+    this.allExercises = merged;
     this.renderExercises();
   }
 
@@ -777,6 +784,8 @@ class ChessApp {
 
   async publishFile(config, path, data, label) {
     const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${path}?ref=${config.branch}`;
+    
+    // Obtener SHA actual
     const getResp = await fetch(url, {
       headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
     });
@@ -786,6 +795,7 @@ class ChessApp {
       sha = getData.sha;
     }
     
+    // Codificar contenido
     const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
     const body = {
       message: `Actualizar ${label} (${data.length} ${label}) - ${new Date().toLocaleString()}`,
@@ -794,6 +804,7 @@ class ChessApp {
     };
     if (sha) body.sha = sha;
     
+    // Publicar
     const putResp = await fetch(url, {
       method: 'PUT',
       headers: {
@@ -805,8 +816,11 @@ class ChessApp {
     });
     
     if (!putResp.ok) {
-      throw new Error(`Error al publicar ${label}: ${putResp.status}`);
+      const errData = await putResp.json().catch(() => ({}));
+      throw new Error(`Error al publicar ${label}: ${putResp.status} - ${errData.message || 'desconocido'}`);
     }
+    
+    return true;
   }
 
   async saveUsersToGitHub(users) {
@@ -890,12 +904,18 @@ class ChessApp {
     status.textContent = '🚀 Publicando...';
     
     try {
+      // Publicar ejercicios
       await this.publishFile(config, config.path, this.allExercises, 'ejercicios');
+      
+      // Publicar usuarios
       await this.publishFile(config, 'usuarios.json', this.allUsers, 'usuarios');
+      
+      // Limpiar ejercicios locales (ya están en GitHub)
+      localStorage.removeItem('exercises_local');
       
       status.className = 'sync-status ok';
       status.textContent = `✅ ${this.allExercises.length} ejercicios | ${this.allUsers.length} usuarios`;
-      alert(`✅ Publicado:\n• ${this.allExercises.length} ejercicios\n• ${this.allUsers.length} usuarios`);
+      alert(`✅ Publicado exitosamente:\n• ${this.allExercises.length} ejercicios\n• ${this.allUsers.length} usuarios\n\nLos usuarios verán los ejercicios al recargar la página.`);
     } catch (e) {
       status.className = 'sync-status error';
       status.textContent = '❌ Error';
@@ -1461,6 +1481,7 @@ class ChessApp {
     });
     localStorage.setItem('exercises_local', JSON.stringify([...local, ...exercises]));
     
+    // ✅ ACTUALIZAR DIRECTAMENTE en memoria
     this.allExercises = [...this.allExercises, ...exercises];
     
     document.getElementById('pgn-modal').style.display = 'none';
