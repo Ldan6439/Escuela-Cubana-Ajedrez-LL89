@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Academia 19 y 66 - Entrenamiento de Ajedrez</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333;position:relative;overflow-x:hidden}
@@ -90,7 +90,6 @@ header h1 .accent{color:#d4af37}
 #move-feedback.correct{background:#d4edda;color:#155724}
 #move-feedback.incorrect{background:#f8d7da;color:#721c24}
 #move-feedback.info{background:#d1ecf1;color:#0c5460}
-#move-feedback.warning{background:#fff3cd;color:#856404}
 #move-feedback.theme-complete{background:linear-gradient(135deg,#d4af37 0%,#667eea 50%,#764ba2 100%);color:white;font-size:1.2rem}
 .modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6)}
 .modal-content{background:white;margin:3% auto;padding:2rem;border-radius:15px;width:90%;max-width:700px;max-height:90vh;overflow-y:auto;border:3px solid #d4af37}
@@ -129,6 +128,7 @@ header h1 .accent{color:#d4af37}
 </div>
 </header>
 
+<!-- SETUP INICIAL (solo primera vez) -->
 <div id="setup-section" style="display:none">
 <div class="auth-container">
 <h2>🔐 Configuración Inicial</h2>
@@ -149,6 +149,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 </div>
 </div>
 
+<!-- LOGIN / REGISTRO -->
 <div id="auth-section" style="display:none">
 <div class="auth-container">
 <div class="auth-tabs">
@@ -286,6 +287,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 </div>
 </div>
 
+<!-- MODAL CAMBIAR CONTRASEÑA -->
 <div id="password-modal" class="modal">
 <div class="modal-content" style="max-width:450px">
 <span class="close" data-modal="password-modal">&times;</span>
@@ -312,6 +314,7 @@ const PIECE_IMAGES={
 
 const CATEGORY_LABELS={'sub12':'🏆 Sub 12','primera':'⭐ Primera Categoría'};
 
+// ============ FUNCIONES DE SEGURIDAD ============
 async function hashPassword(password) {
   const encoder = new TextEncoder();
   const data = encoder.encode(password);
@@ -325,6 +328,7 @@ async function verifyPassword(password, hash) {
   return hashed === hash;
 }
 
+// ============ APLICACIÓN PRINCIPAL ============
 class ChessApp {
   constructor() {
     this.chess = new Chess();
@@ -346,14 +350,20 @@ class ChessApp {
 
   async init() {
     this.setupEventListeners();
+    
+    // Verificar si es la primera vez (no hay usuarios creados)
     const users = JSON.parse(localStorage.getItem('users') || '[]');
+    
     if (users.length === 0) {
+      // Primera vez: mostrar setup
       this.showSetup();
     } else if (this.user) {
+      // Usuario ya logueado
       this.showMainContent();
       this.loadExercises();
       this.loadStats();
     } else {
+      // Mostrar login
       this.showAuthSection();
     }
   }
@@ -378,72 +388,145 @@ class ChessApp {
     document.getElementById('main-content').style.display = 'block';
     document.getElementById('user-info').style.display = 'flex';
     document.getElementById('username-display').textContent = this.user.username + (this.user.role === 'admin' ? ' 👑' : '');
+    
+    // Mostrar botón de cambiar contraseña solo para admin
     if (this.user.role === 'admin') {
       document.getElementById('admin-panel').style.display = 'block';
       document.getElementById('change-pass-btn').style.display = 'inline-block';
     } else {
       document.getElementById('change-pass-btn').style.display = 'none';
     }
+    
     this.renderBoard();
   }
 
   setupEventListeners() {
+    // ===== SETUP INICIAL =====
     document.getElementById('setup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('setup-username').value.trim();
       const password = document.getElementById('setup-password').value;
       const password2 = document.getElementById('setup-password2').value;
       const errorEl = document.getElementById('setup-error');
-      if (username.length < 3) { errorEl.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
-      if (password.length < 6) { errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
-      if (password !== password2) { errorEl.textContent = 'Las contraseñas no coinciden'; return; }
+      
+      if (username.length < 3) {
+        errorEl.textContent = 'El usuario debe tener al menos 3 caracteres';
+        return;
+      }
+      if (password.length < 6) {
+        errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres';
+        return;
+      }
+      if (password !== password2) {
+        errorEl.textContent = 'Las contraseñas no coinciden';
+        return;
+      }
+      
       const users = JSON.parse(localStorage.getItem('users') || '[]');
-      if (users.find(u => u.username === username)) { errorEl.textContent = 'Este usuario ya existe'; return; }
+      if (users.find(u => u.username === username)) {
+        errorEl.textContent = 'Este usuario ya existe';
+        return;
+      }
+      
+      // Hashear contraseña
       const hashedPassword = await hashPassword(password);
-      const adminUser = { id: Date.now(), username: username, passwordHash: hashedPassword, role: 'admin', createdAt: new Date().toISOString() };
+      
+      const adminUser = {
+        id: Date.now(),
+        username: username,
+        passwordHash: hashedPassword,
+        role: 'admin',
+        createdAt: new Date().toISOString()
+      };
+      
       users.push(adminUser);
       localStorage.setItem('users', JSON.stringify(users));
+      
       this.user = { id: adminUser.id, username: adminUser.username, role: 'admin' };
       localStorage.setItem('currentUser', JSON.stringify(this.user));
-      alert('✅ Cuenta de administrador creada exitosamente.\n\n⚠️ IMPORTANTE: Guarda tu contraseña en un lugar seguro.');
+      
+      alert('✅ Cuenta de administrador creada exitosamente.\n\n⚠️ IMPORTANTE: Guarda tu contraseña en un lugar seguro. No hay forma de recuperarla si la olvidas.');
+      
       this.showMainContent();
       this.loadExercises();
       this.loadStats();
     });
 
+    // ===== LOGIN =====
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
       const errorEl = document.getElementById('login-error');
+      
       const users = JSON.parse(localStorage.getItem('users') || '[]');
       const user = users.find(u => u.username === username);
-      if (!user) { errorEl.textContent = 'Usuario no encontrado'; return; }
+      
+      if (!user) {
+        errorEl.textContent = 'Usuario no encontrado';
+        return;
+      }
+      
+      // Verificar con hash (soporta tanto passwordHash como password antiguo)
       let valid = false;
-      if (user.passwordHash) { valid = await verifyPassword(password, user.passwordHash); }
-      else if (user.password) { valid = (password === user.password); if (valid) { user.passwordHash = await hashPassword(password); delete user.password; localStorage.setItem('users', JSON.stringify(users)); } }
+      if (user.passwordHash) {
+        valid = await verifyPassword(password, user.passwordHash);
+      } else if (user.password) {
+        // Migración: usuario con contraseña en texto plano (versiones antiguas)
+        valid = (password === user.password);
+        if (valid) {
+          // Actualizar a hash
+          user.passwordHash = await hashPassword(password);
+          delete user.password;
+          localStorage.setItem('users', JSON.stringify(users));
+        }
+      }
+      
       if (valid) {
         this.user = { id: user.id, username: user.username, role: user.role };
         localStorage.setItem('currentUser', JSON.stringify(this.user));
         this.showMainContent();
         this.loadExercises();
         this.loadStats();
-      } else { errorEl.textContent = 'Contraseña incorrecta'; }
+      } else {
+        errorEl.textContent = 'Contraseña incorrecta';
+      }
     });
 
+    // ===== REGISTRO =====
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('register-username').value.trim();
       const password = document.getElementById('register-password').value;
       const errorEl = document.getElementById('register-error');
-      if (username.length < 3) { errorEl.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
-      if (password.length < 6) { errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
+      
+      if (username.length < 3) {
+        errorEl.textContent = 'El usuario debe tener al menos 3 caracteres';
+        return;
+      }
+      if (password.length < 6) {
+        errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres';
+        return;
+      }
+      
       const users = JSON.parse(localStorage.getItem('users') || '[]');
-      if (users.find(u => u.username === username)) { errorEl.textContent = 'El usuario ya existe'; return; }
+      if (users.find(u => u.username === username)) {
+        errorEl.textContent = 'El usuario ya existe';
+        return;
+      }
+      
       const hashedPassword = await hashPassword(password);
-      const newUser = { id: Date.now(), username: username, passwordHash: hashedPassword, role: 'user', createdAt: new Date().toISOString() };
+      const newUser = {
+        id: Date.now(),
+        username: username,
+        passwordHash: hashedPassword,
+        role: 'user',
+        createdAt: new Date().toISOString()
+      };
+      
       users.push(newUser);
       localStorage.setItem('users', JSON.stringify(users));
+      
       this.user = { id: newUser.id, username: newUser.username, role: 'user' };
       localStorage.setItem('currentUser', JSON.stringify(this.user));
       this.showMainContent();
@@ -451,6 +534,7 @@ class ChessApp {
       this.loadStats();
     });
 
+    // ===== CAMBIAR CONTRASEÑA =====
     document.getElementById('change-pass-btn').addEventListener('click', () => {
       document.getElementById('password-modal').style.display = 'block';
       document.getElementById('change-password-form').reset();
@@ -465,27 +549,59 @@ class ChessApp {
       const newPass2 = document.getElementById('new-password2').value;
       const errorEl = document.getElementById('password-error');
       const successEl = document.getElementById('password-success');
+      
       errorEl.textContent = '';
       successEl.textContent = '';
-      if (newPass.length < 6) { errorEl.textContent = 'La nueva contraseña debe tener al menos 6 caracteres'; return; }
-      if (newPass !== newPass2) { errorEl.textContent = 'Las contraseñas nuevas no coinciden'; return; }
+      
+      if (newPass.length < 6) {
+        errorEl.textContent = 'La nueva contraseña debe tener al menos 6 caracteres';
+        return;
+      }
+      if (newPass !== newPass2) {
+        errorEl.textContent = 'Las contraseñas nuevas no coinciden';
+        return;
+      }
+      
       const users = JSON.parse(localStorage.getItem('users') || '[]');
       const userIndex = users.findIndex(u => u.id === this.user.id);
-      if (userIndex === -1) { errorEl.textContent = 'Error: usuario no encontrado'; return; }
+      
+      if (userIndex === -1) {
+        errorEl.textContent = 'Error: usuario no encontrado';
+        return;
+      }
+      
       const user = users[userIndex];
       let currentValid = false;
-      if (user.passwordHash) { currentValid = await verifyPassword(currentPass, user.passwordHash); }
-      else if (user.password) { currentValid = (currentPass === user.password); }
-      if (!currentValid) { errorEl.textContent = 'La contraseña actual es incorrecta'; return; }
+      
+      if (user.passwordHash) {
+        currentValid = await verifyPassword(currentPass, user.passwordHash);
+      } else if (user.password) {
+        currentValid = (currentPass === user.password);
+      }
+      
+      if (!currentValid) {
+        errorEl.textContent = 'La contraseña actual es incorrecta';
+        return;
+      }
+      
+      // Actualizar con hash
       users[userIndex].passwordHash = await hashPassword(newPass);
       delete users[userIndex].password;
       localStorage.setItem('users', JSON.stringify(users));
+      
       successEl.textContent = '✅ Contraseña actualizada correctamente';
-      setTimeout(() => { document.getElementById('password-modal').style.display = 'none'; }, 1500);
+      setTimeout(() => {
+        document.getElementById('password-modal').style.display = 'none';
+      }, 1500);
     });
 
-    document.getElementById('logout-btn').addEventListener('click', () => { localStorage.removeItem('currentUser'); location.reload(); });
+    // ===== LOGOUT =====
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      location.reload();
+    });
 
+    // ===== TABS LOGIN/REGISTER =====
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', e => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -496,6 +612,7 @@ class ChessApp {
       });
     });
 
+    // ===== ADMIN PANEL =====
     document.getElementById('upload-pgn-btn').addEventListener('click', () => {
       document.getElementById('pgn-modal').style.display = 'block';
       document.getElementById('pgn-file-input').value = '';
@@ -515,7 +632,10 @@ class ChessApp {
     document.getElementById('reports-btn').addEventListener('click', () => this.showReports());
     document.getElementById('copy-report-btn').addEventListener('click', () => this.copyReport());
     document.getElementById('user-select').addEventListener('change', e => this.loadUserReport(e.target.value));
-    document.getElementById('theme-select').addEventListener('change', () => { const userId = document.getElementById('user-select').value; if (userId) this.loadUserReport(userId); });
+    document.getElementById('theme-select').addEventListener('change', () => {
+      const userId = document.getElementById('user-select').value;
+      if (userId) this.loadUserReport(userId);
+    });
 
     document.getElementById('clear-data-btn').addEventListener('click', () => {
       if (confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso?')) {
@@ -532,7 +652,9 @@ class ChessApp {
     document.getElementById('confirm-pgn-btn').addEventListener('click', () => this.confirmPgnImport());
     document.getElementById('manual-form').addEventListener('submit', e => { e.preventDefault(); this.saveManualExercise() });
 
-    document.querySelectorAll('.close').forEach(btn => { btn.addEventListener('click', () => { document.getElementById(btn.dataset.modal).style.display = 'none' }); });
+    document.querySelectorAll('.close').forEach(btn => {
+      btn.addEventListener('click', () => { document.getElementById(btn.dataset.modal).style.display = 'none' });
+    });
 
     document.getElementById('reset-btn').addEventListener('click', () => this.resetExercise());
     document.getElementById('retry-btn').addEventListener('click', () => this.retryExercise());
@@ -581,30 +703,15 @@ class ChessApp {
     const board = this.chess.board();
     const piece = board[row][col];
     const sqName = this.coordsToSquare(row, col);
-    const feedback = document.getElementById('move-feedback');
-    
     if (this.selectedSquare) {
       const fromSq = this.selectedSquare;
       try {
         const moveObj = { from: fromSq, to: sqName };
         if (piece && piece.type === 'p' && ((piece.color === 'w' && row === 0) || (piece.color === 'b' && row === 7))) { moveObj.promotion = 'q' }
         const result = this.chess.move(moveObj);
-        if (result) {
-          this.checkMove(result);
-          this.selectedSquare = null;
-          this.renderBoard();
-        } else {
-          feedback.textContent = '⚠️ Movimiento ilegal. Intenta otra jugada.';
-          feedback.className = 'warning';
-          this.selectedSquare = null;
-          this.renderBoard();
-        }
-      } catch (e) {
-        feedback.textContent = '⚠️ Error: ' + e.message;
-        feedback.className = 'warning';
-        this.selectedSquare = null;
-        this.renderBoard();
-      }
+        if (result) { this.checkMove(result); this.selectedSquare = null; this.renderBoard() }
+        else { this.selectedSquare = null; this.renderBoard() }
+      } catch (e) { this.selectedSquare = null; this.renderBoard() }
     } else if (piece && piece.color === this.chess.turn() && piece.color === this.playerColor) {
       this.selectedSquare = sqName;
       this.renderBoard();
@@ -839,22 +946,8 @@ class ChessApp {
 
     this.exerciseMoves = ex.moves.trim().split(/\s+/).filter(m => m);
     this.playerColor = ex.color || 'w';
-    
-    // Validación robusta del FEN
-    if (ex.fen && ex.fen.trim()) {
-      try {
-        const testChess = new Chess(ex.fen.trim());
-        this.chess.load(ex.fen.trim());
-      } catch (e) {
-        const feedback = document.getElementById('move-feedback');
-        feedback.textContent = '⚠️ FEN inválido: ' + ex.fen + '. Usando posición inicial.';
-        feedback.className = 'warning';
-        this.chess.reset();
-      }
-    } else {
-      this.chess.reset();
-    }
-    
+    if (ex.fen && ex.fen.trim()) { try { this.chess.load(ex.fen) } catch (e) { this.chess.reset() } }
+    else { this.chess.reset() }
     this.renderBoard();
     document.getElementById('move-feedback').textContent = '';
     document.getElementById('move-feedback').className = '';
@@ -862,11 +955,7 @@ class ChessApp {
     document.getElementById('reset-btn').style.display = 'inline-block';
     document.getElementById('retry-btn').style.display = 'none';
     document.getElementById('next-btn').style.display = 'none';
-    if (autoStart) { 
-      const feedback = document.getElementById('move-feedback'); 
-      feedback.textContent = '💡 Juegan ' + (this.playerColor === 'w' ? 'blancas' : 'negras') + '. Haz tu primera jugada.'; 
-      feedback.className = 'info';
-    }
+    if (autoStart) { const feedback = document.getElementById('move-feedback'); feedback.textContent = '💡 Juegan ' + (this.playerColor === 'w' ? 'blancas' : 'negras') + '. Haz tu primera jugada.'; feedback.className = 'info' }
 
     if (this.user.role !== 'admin') {
       setTimeout(() => {
