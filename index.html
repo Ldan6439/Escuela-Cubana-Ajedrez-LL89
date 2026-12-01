@@ -138,14 +138,13 @@ header h1 .accent{color:#d4af37}
 .users-summary strong{font-size:1.3rem}
 .search-users{width:100%;padding:0.7rem;border:2px solid #eee;border-radius:8px;font-size:1rem;margin-bottom:1rem}
 .search-users:focus{outline:none;border-color:#d4af37}
-.import-export-info{background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:1rem;border-radius:8px;margin:1rem 0;font-size:0.9rem}
+.github-config-info{background:#e7f3ff;border:1px solid #b3d9ff;color:#004085;padding:1rem;border-radius:8px;margin:1rem 0;font-size:0.85rem}
+.github-config-info a{color:#0056b3;font-weight:bold}
 .sync-status{padding:0.5rem 1rem;border-radius:5px;font-size:0.85rem;margin-bottom:1rem;text-align:center;font-weight:600}
 .sync-status.ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
 .sync-status.pending{background:#fff3cd;color:#856404;border:1px solid #ffc107}
 .sync-status.error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
 .sync-status.loading{background:#d1ecf1;color:#0c5460;border:1px solid #bee5eb}
-.github-config-info{background:#e7f3ff;border:1px solid #b3d9ff;color:#004085;padding:1rem;border-radius:8px;margin:1rem 0;font-size:0.85rem}
-.github-config-info a{color:#0056b3;font-weight:bold}
 @media(max-width:1024px){.main-layout{grid-template-columns:1fr}.sidebar{max-height:none}}
 @media(max-width:768px){#chess-board{grid-template-columns:repeat(8,42px);grid-template-rows:repeat(8,42px)}.square{width:42px;height:42px}.square img,.square .piece-emoji{width:38px;height:38px;font-size:2rem}.coord{font-size:10px}header h1{font-size:0.95rem}#move-controls button{padding:0.6rem 0.9rem;font-size:0.9rem}body::before,body::after{font-size:8rem}}
 </style>
@@ -166,7 +165,7 @@ header h1 .accent{color:#d4af37}
 <h2>🔐 Configuración Inicial</h2>
 <div class="setup-warning">
 <strong>⚠️ Primera vez usando la plataforma</strong><br>
-Crea las credenciales de administrador. Estas se guardarán solo en este navegador.
+Crea las credenciales de administrador.
 </div>
 <form id="setup-form">
 <label style="font-weight:bold;color:#333">Usuario administrador:</label>
@@ -200,6 +199,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <input type="password" id="register-password" placeholder="Contraseña" required>
 <button type="submit">Registrarse</button>
 <p class="error-message" id="register-error"></p>
+<p class="success-message" id="register-success"></p>
 </form>
 </div>
 </div>
@@ -216,7 +216,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 </div>
 <div class="exercises-list">
 <h3>📚 Ejercicios por Tema</h3>
-<div id="sync-status" class="sync-status loading">⏳ Cargando ejercicios...</div>
+<div id="sync-status" class="sync-status loading">⏳ Cargando...</div>
 <div class="category-buttons">
 <button class="category-btn active" data-category="sub12">🏆 Sub 12</button>
 <button class="category-btn" data-category="primera">⭐ Primera Categoría</button>
@@ -229,10 +229,10 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <button id="upload-pgn-btn">📤 Cargar archivo PGN</button>
 <button id="manual-exercise-btn">➕ Ejercicio manual</button>
 <button id="github-config-btn" style="background:#24292e">⚙️ Configurar GitHub</button>
-<button id="publish-github-btn" style="background:#27ae60">🚀 Publicar a GitHub</button>
-<button id="sync-github-btn" style="background:#3498db">🔄 Sincronizar desde GitHub</button>
-<button id="reports-btn">📋 Ver reportes de usuarios</button>
-<button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar todos los datos</button>
+<button id="publish-github-btn" style="background:#27ae60">🚀 Publicar ejercicios</button>
+<button id="sync-github-btn" style="background:#3498db">🔄 Sincronizar</button>
+<button id="reports-btn">📋 Ver reportes</button>
+<button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar datos</button>
 </div>
 </aside>
 <main class="board-section" id="board-section">
@@ -241,7 +241,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <div id="exercise-info">
 <h2 id="exercise-title">Bienvenido</h2>
 <p id="exercise-theme"></p>
-<p id="exercise-description">Selecciona una categoría y un tema del panel izquierdo para comenzar.</p>
+<p id="exercise-description">Selecciona una categoría y un tema para comenzar.</p>
 <div id="move-counter"></div>
 <div id="move-controls">
 <button id="reset-btn" style="display:none">🔄 Reiniciar</button>
@@ -259,7 +259,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <div class="modal-content">
 <span class="close" data-modal="pgn-modal">&times;</span>
 <h2>📤 Cargar archivo PGN</h2>
-<p style="color:#666;margin-bottom:1rem">Sube un archivo PGN con múltiples ejercicios. Usa [Site "Tema"] para agrupar.</p>
+<p style="color:#666;margin-bottom:1rem">Sube un archivo PGN con múltiples ejercicios.</p>
 <label for="pgn-category">Categoría:</label>
 <select id="pgn-category">
 <option value="sub12">🏆 Sub 12</option>
@@ -268,7 +268,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <label for="pgn-file-input">Seleccionar archivo PGN:</label>
 <input type="file" id="pgn-file-input" accept=".pgn,.txt">
 <div id="pgn-preview" class="pgn-preview" style="display:none"></div>
-<button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer">✅ Confirmar y guardar ejercicios</button>
+<button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer">✅ Confirmar y guardar</button>
 </div>
 </div>
 
@@ -286,7 +286,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <label for="m-title">Título:</label>
 <input type="text" id="m-title" required>
 <label for="m-theme">Tema:</label>
-<input type="text" id="m-theme" required placeholder="Ej: Finales de torre, Apertura italiana...">
+<input type="text" id="m-theme" required>
 <label for="m-description">Descripción del tema:</label>
 <textarea id="m-description" rows="2"></textarea>
 <label for="m-fen">Posición inicial FEN (opcional):</label>
@@ -328,7 +328,7 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <span class="close" data-modal="users-modal">&times;</span>
 <h2>👥 Usuarios Registrados</h2>
 <div class="users-summary" id="users-summary"></div>
-<input type="text" id="search-users" class="search-users" placeholder="🔍 Buscar usuario por nombre...">
+<input type="text" id="search-users" class="search-users" placeholder="🔍 Buscar usuario...">
 <div id="users-list" class="users-list-container"></div>
 </div>
 </div>
@@ -350,11 +350,11 @@ Crea las credenciales de administrador. Estas se guardarán solo en este navegad
 <strong>📌 ¿Cómo obtener el Token?</strong><br>
 1. Ve a <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a><br>
 2. "Generate new token (classic)"<br>
-3. Dale permiso <strong>repo</strong> (full control)<br>
+3. Permiso: <strong>repo</strong> (full control)<br>
 4. Copia el token y pégalo aquí<br><br>
-<strong>⚠️ El token se guarda SOLO en tu navegador (localStorage).</strong> Nunca se comparte con otros usuarios.
+<strong>⚠️ El token se guarda SOLO en tu navegador.</strong>
 </div>
-<label>Token de GitHub (Personal Access Token):</label>
+<label>Token de GitHub:</label>
 <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
 <label>Usuario u Organización:</label>
 <input type="text" id="gh-owner" placeholder="Ej: miusuario" required>
@@ -432,13 +432,13 @@ class ChessApp {
     this.lastError = false;
     this.selectedUserForProgress = null;
     this.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    this.allExercises = [];
+    this.allUsers = [];
     this.init();
   }
 
-  // ✅ CORRECCIÓN: Verificación estricta del rol de admin
   isAdmin() {
     if (!this.user) return false;
-    // Leer el rol actualizado desde la lista de usuarios (no confiar solo en currentUser)
     const users = JSON.parse(localStorage.getItem('users') || '[]');
     const freshUser = users.find(u => u.id === this.user.id);
     if (!freshUser) return false;
@@ -451,11 +451,9 @@ class ChessApp {
     if (users.length === 0) {
       this.showSetup();
     } else if (this.user) {
-      // Validar que el usuario actual aún existe y obtener rol fresco
       const users = JSON.parse(localStorage.getItem('users') || '[]');
       const freshUser = users.find(u => u.id === this.user.id);
       if (!freshUser) {
-        // El usuario fue eliminado, cerrar sesión
         localStorage.removeItem('currentUser');
         this.user = null;
         this.showAuthSection();
@@ -463,7 +461,7 @@ class ChessApp {
       }
       this.user.role = freshUser.role;
       this.showMainContent();
-      await this.loadExercisesFromGitHub();
+      await this.loadFromGitHub();
       this.loadStats();
     } else {
       this.showAuthSection();
@@ -491,11 +489,9 @@ class ChessApp {
     document.getElementById('user-info').style.display = 'flex';
     document.getElementById('username-display').textContent = this.user.username + (this.isAdmin() ? ' 👑' : '');
     
-    // ✅ OCULTAR SIEMPRE el panel de admin al inicio
     document.getElementById('admin-panel').style.display = 'none';
     document.getElementById('change-pass-btn').style.display = 'none';
     
-    // Solo mostrar si el usuario es realmente admin
     if (this.isAdmin()) {
       document.getElementById('admin-panel').style.display = 'block';
       document.getElementById('change-pass-btn').style.display = 'inline-block';
@@ -522,9 +518,9 @@ class ChessApp {
       localStorage.setItem('users', JSON.stringify(users));
       this.user = { id: adminUser.id, username: adminUser.username, role: 'admin' };
       localStorage.setItem('currentUser', JSON.stringify(this.user));
-      alert('✅ Cuenta de administrador creada exitosamente.\n\n⚠️ IMPORTANTE: Guarda tu contraseña en un lugar seguro.');
+      alert('✅ Cuenta de administrador creada exitosamente.');
       this.showMainContent();
-      await this.loadExercisesFromGitHub();
+      await this.loadFromGitHub();
       this.loadStats();
     });
 
@@ -543,7 +539,7 @@ class ChessApp {
         this.user = { id: user.id, username: user.username, role: user.role };
         localStorage.setItem('currentUser', JSON.stringify(this.user));
         this.showMainContent();
-        await this.loadExercisesFromGitHub();
+        await this.loadFromGitHub();
         this.loadStats();
       } else { errorEl.textContent = 'Contraseña incorrecta'; }
     });
@@ -553,19 +549,44 @@ class ChessApp {
       const username = document.getElementById('register-username').value.trim();
       const password = document.getElementById('register-password').value;
       const errorEl = document.getElementById('register-error');
+      const successEl = document.getElementById('register-success');
+      errorEl.textContent = '';
+      successEl.textContent = '';
       if (username.length < 3) { errorEl.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
       if (password.length < 6) { errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
-      const users = JSON.parse(localStorage.getItem('users') || '[]');
-      if (users.find(u => u.username === username)) { errorEl.textContent = 'El usuario ya existe'; return; }
+      
+      // Verificar si el usuario ya existe en GitHub
+      await this.loadUsersFromGitHub();
+      if (this.allUsers.find(u => u.username === username)) { 
+        errorEl.textContent = 'El usuario ya existe'; 
+        return; 
+      }
+      
       const hashedPassword = await hashPassword(password);
-      const newUser = { id: Date.now(), username: username, passwordHash: hashedPassword, role: 'user', createdAt: new Date().toISOString() };
+      const newUser = { 
+        id: Date.now(), 
+        username: username, 
+        passwordHash: hashedPassword, 
+        role: 'user', 
+        createdAt: new Date().toISOString() 
+      };
+      
+      // Agregar usuario localmente
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
       users.push(newUser);
       localStorage.setItem('users', JSON.stringify(users));
+      
+      // Actualizar en GitHub
+      await this.saveUsersToGitHub(users);
+      
       this.user = { id: newUser.id, username: newUser.username, role: 'user' };
       localStorage.setItem('currentUser', JSON.stringify(this.user));
-      this.showMainContent();
-      await this.loadExercisesFromGitHub();
-      this.loadStats();
+      successEl.textContent = '✅ Registro exitoso. Iniciando sesión...';
+      setTimeout(() => {
+        this.showMainContent();
+        this.loadFromGitHub();
+        this.loadStats();
+      }, 1500);
     });
 
     document.getElementById('change-pass-btn').addEventListener('click', () => {
@@ -597,7 +618,8 @@ class ChessApp {
       users[userIndex].passwordHash = await hashPassword(newPass);
       delete users[userIndex].password;
       localStorage.setItem('users', JSON.stringify(users));
-      successEl.textContent = '✅ Contraseña actualizada correctamente';
+      await this.saveUsersToGitHub(users);
+      successEl.textContent = '✅ Contraseña actualizada';
       setTimeout(() => { document.getElementById('password-modal').style.display = 'none'; }, 1500);
     });
 
@@ -633,12 +655,11 @@ class ChessApp {
       document.getElementById('manual-modal').style.display = 'block';
     });
 
-    // GitHub Config
     document.getElementById('github-config-btn').addEventListener('click', () => this.showGithubConfig());
     document.getElementById('save-github-config-btn').addEventListener('click', () => this.saveGithubConfig());
     document.getElementById('test-github-config-btn').addEventListener('click', () => this.testGithubConnection());
     document.getElementById('publish-github-btn').addEventListener('click', () => this.publishToGithub());
-    document.getElementById('sync-github-btn').addEventListener('click', () => this.loadExercisesFromGitHub());
+    document.getElementById('sync-github-btn').addEventListener('click', () => this.loadFromGitHub());
 
     document.getElementById('reports-btn').addEventListener('click', () => this.showReports());
     document.getElementById('copy-report-btn').addEventListener('click', () => this.copyReport());
@@ -646,13 +667,13 @@ class ChessApp {
     document.getElementById('theme-select').addEventListener('change', () => { const userId = document.getElementById('user-select').value; if (userId) this.loadUserReport(userId); });
 
     document.getElementById('clear-data-btn').addEventListener('click', () => {
-      if (confirm('¿Seguro que quieres borrar TODOS los ejercicios locales y progreso? (Los usuarios se mantendrán)')) {
+      if (confirm('¿Seguro que quieres borrar TODOS los ejercicios locales y progreso?')) {
         localStorage.removeItem('exercises_local');
         const keys = Object.keys(localStorage);
         keys.forEach(k => { if (k.startsWith('progress_')) localStorage.removeItem(k) });
-        this.loadExercisesFromGitHub();
+        this.loadFromGitHub();
         this.loadStats();
-        alert('Datos locales borrados. Los usuarios se mantienen.');
+        alert('Datos locales borrados.');
       }
     });
 
@@ -678,76 +699,122 @@ class ChessApp {
     window.addEventListener('click', e => { if (e.target.classList.contains('modal')) { e.target.style.display = 'none' } });
   }
 
-  // ============ CARGA DESDE GITHUB ============
+  // ============ GITHUB API ============
   getGithubConfig() {
     return JSON.parse(localStorage.getItem('github_config') || 'null');
   }
 
-  async loadExercisesFromGitHub() {
+  async loadFromGitHub() {
     const status = document.getElementById('sync-status');
     status.className = 'sync-status loading';
-    status.textContent = '⏳ Cargando ejercicios...';
+    status.textContent = '⏳ Cargando desde GitHub...';
     
-    let repoExercises = [];
-    let source = 'local';
-    
-    // Intentar cargar desde el archivo ejercicios.json del repositorio
+    try {
+      // Cargar ejercicios
+      await this.loadExercisesFromGitHub();
+      // Cargar usuarios
+      await this.loadUsersFromGitHub();
+      
+      status.className = 'sync-status ok';
+      status.textContent = `✅ ${this.allExercises.length} ejercicios | ${this.allUsers.length} usuarios`;
+    } catch (e) {
+      status.className = 'sync-status error';
+      status.textContent = '❌ Error al cargar';
+      console.error(e);
+    }
+  }
+
+  async loadExercisesFromGitHub() {
     try {
       const response = await fetch('./ejercicios.json', { cache: 'no-store' });
       if (response.ok) {
-        repoExercises = await response.json();
-        if (Array.isArray(repoExercises)) {
-          source = 'github';
+        const exercises = await response.json();
+        if (Array.isArray(exercises)) {
+          this.allExercises = exercises;
         }
       }
     } catch (e) {
       console.log('No se pudo cargar ejercicios.json:', e.message);
     }
     
-    // Combinar con ejercicios locales (solo para admin)
+    // Combinar con ejercicios locales
     const localExercises = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    const merged = [...repoExercises];
-    const existingIds = new Set(repoExercises.map(e => e.id));
+    const existingIds = new Set(this.allExercises.map(e => e.id));
     localExercises.forEach(ex => {
-      if (!existingIds.has(ex.id)) merged.push(ex);
+      if (!existingIds.has(ex.id)) this.allExercises.push(ex);
     });
-    
-    this.allExercises = merged;
-    this.renderExercises();
-    
-    if (merged.length === 0) {
-      status.className = 'sync-status pending';
-      status.textContent = '⚠️ No hay ejercicios disponibles';
-    } else if (source === 'github') {
-      status.className = 'sync-status ok';
-      const lastSync = localStorage.getItem('last_sync') || 'ahora';
-      status.textContent = `✅ ${merged.length} ejercicios cargados`;
-    } else {
-      status.className = 'sync-status pending';
-      status.textContent = `📂 ${merged.length} ejercicios (local)`;
+  }
+
+  async loadUsersFromGitHub() {
+    try {
+      const response = await fetch('./usuarios.json', { cache: 'no-store' });
+      if (response.ok) {
+        const users = await response.json();
+        if (Array.isArray(users)) {
+          this.allUsers = users;
+          // Sincronizar con localStorage
+          const localUsers = JSON.parse(localStorage.getItem('users') || '[]');
+          const existingIds = new Set(users.map(u => u.id));
+          users.forEach(u => {
+            if (!localUsers.find(lu => lu.id === u.id)) {
+              localUsers.push(u);
+            }
+          });
+          localStorage.setItem('users', JSON.stringify(localUsers));
+        }
+      }
+    } catch (e) {
+      console.log('No se pudo cargar usuarios.json:', e.message);
+      this.allUsers = JSON.parse(localStorage.getItem('users') || '[]');
+    }
+  }
+
+  async saveUsersToGitHub(users) {
+    const config = this.getGithubConfig();
+    if (!config || !config.token) {
+      console.log('No hay configuración de GitHub, usuarios solo en localStorage');
+      return;
     }
     
-    localStorage.setItem('last_sync', new Date().toLocaleString());
+    try {
+      const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/usuarios.json?ref=${config.branch}`;
+      const getResp = await fetch(url, {
+        headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
+      });
+      let sha = null;
+      if (getResp.ok) {
+        const data = await getResp.json();
+        sha = data.sha;
+      }
+      
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(users, null, 2))));
+      const body = {
+        message: `Actualizar usuarios (${users.length} usuarios) - ${new Date().toLocaleString()}`,
+        content: content,
+        branch: config.branch
+      };
+      if (sha) body.sha = sha;
+      
+      const putResp = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + config.token,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      
+      if (putResp.ok) {
+        console.log('Usuarios actualizados en GitHub');
+      } else {
+        console.error('Error al actualizar usuarios en GitHub');
+      }
+    } catch (e) {
+      console.error('Error al guardar usuarios en GitHub:', e);
+    }
   }
 
-  renderExercises() {
-    const exercises = (this.allExercises || []).filter(e => {
-      const cat = e.category || 'sub12';
-      const theme = (e.theme || '').trim();
-      if (cat !== this.currentCategory) return false;
-      if (!theme || theme === 'Sin tema' || theme === '?' || theme === '%') return false;
-      return true;
-    });
-    const themes = {};
-    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex) });
-    this.renderThemes(themes);
-  }
-
-  loadExercises() {
-    this.renderExercises();
-  }
-
-  // ============ CONFIGURACIÓN DE GITHUB ============
   showGithubConfig() {
     const config = this.getGithubConfig();
     document.getElementById('gh-token').value = config ? config.token : '';
@@ -768,8 +835,8 @@ class ChessApp {
       branch: document.getElementById('gh-branch').value.trim() || 'main',
       path: document.getElementById('gh-path').value.trim() || 'ejercicios.json'
     };
-    if (!config.owner || !config.repo) {
-      document.getElementById('gh-config-error').textContent = 'Usuario y repositorio son obligatorios';
+    if (!config.owner || !config.repo || !config.token) {
+      document.getElementById('gh-config-error').textContent = 'Todos los campos son obligatorios';
       return;
     }
     localStorage.setItem('github_config', JSON.stringify(config));
@@ -789,10 +856,10 @@ class ChessApp {
         headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
       });
       if (response.ok || response.status === 404) {
-        document.getElementById('gh-config-success').textContent = '✅ Conexión exitosa' + (response.status === 404 ? ' (archivo no existe aún, se creará al publicar)' : '');
+        document.getElementById('gh-config-success').textContent = '✅ Conexión exitosa' + (response.status === 404 ? ' (archivo no existe aún)' : '');
         document.getElementById('gh-config-error').textContent = '';
       } else {
-        document.getElementById('gh-config-error').textContent = '❌ Error ' + response.status + ': ' + (response.status === 401 ? 'Token inválido' : response.status === 403 ? 'Sin permisos' : response.status === 404 ? 'Repositorio no encontrado' : 'Revisa los datos');
+        document.getElementById('gh-config-error').textContent = '❌ Error ' + response.status;
         document.getElementById('gh-config-success').textContent = '';
       }
     } catch (e) {
@@ -804,19 +871,18 @@ class ChessApp {
     if (!this.isAdmin()) { alert('Solo el administrador puede publicar'); return; }
     const config = this.getGithubConfig();
     if (!config || !config.token) {
-      alert('⚠️ Configura primero GitHub. Ve a "⚙️ Configurar GitHub"');
+      alert('⚠️ Configura primero GitHub');
       this.showGithubConfig();
       return;
     }
     
     const status = document.getElementById('sync-status');
     status.className = 'sync-status loading';
-    status.textContent = '🚀 Publicando a GitHub...';
+    status.textContent = '🚀 Publicando...';
     
     try {
-      // Obtener SHA del archivo actual (si existe)
-      const getUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${config.path}?ref=${config.branch}`;
-      const getResp = await fetch(getUrl, {
+      const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${config.path}?ref=${config.branch}`;
+      const getResp = await fetch(url, {
         headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
       });
       let sha = null;
@@ -825,19 +891,15 @@ class ChessApp {
         sha = data.sha;
       }
       
-      // Preparar contenido
-      const exercises = this.allExercises || [];
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(exercises, null, 2))));
-      
-      const putUrl = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${config.path}`;
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(this.allExercises, null, 2))));
       const body = {
-        message: `Actualizar ejercicios (${exercises.length} ejercicios) - ${new Date().toLocaleString()}`,
+        message: `Actualizar ejercicios (${this.allExercises.length} ejercicios) - ${new Date().toLocaleString()}`,
         content: content,
         branch: config.branch
       };
       if (sha) body.sha = sha;
       
-      const putResp = await fetch(putUrl, {
+      const putResp = await fetch(url, {
         method: 'PUT',
         headers: {
           'Authorization': 'Bearer ' + config.token,
@@ -848,35 +910,32 @@ class ChessApp {
       });
       
       if (putResp.ok) {
-        localStorage.removeItem('exercises_local'); // Ya está publicado, no necesita copia local
+        localStorage.removeItem('exercises_local');
         status.className = 'sync-status ok';
-        status.textContent = `✅ ${exercises.length} ejercicios publicados en GitHub`;
-        alert(`✅ Ejercicios publicados exitosamente en GitHub.\n\nTodos los usuarios verán los ejercicios actualizados al recargar la página.`);
+        status.textContent = `✅ ${this.allExercises.length} ejercicios publicados`;
+        alert(`✅ Ejercicios publicados en GitHub.`);
       } else {
-        const err = await putResp.json().catch(() => ({}));
         status.className = 'sync-status error';
         status.textContent = '❌ Error al publicar';
-        alert('❌ Error al publicar:\n' + (err.message || putResp.status));
+        alert('❌ Error al publicar');
       }
     } catch (e) {
       status.className = 'sync-status error';
-      status.textContent = '❌ Error de conexión';
+      status.textContent = '❌ Error';
       alert('❌ Error: ' + e.message);
     }
   }
 
   // ============ GESTIÓN DE USUARIOS ============
   showUsersList() {
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const exercises = this.allExercises || [];
-    const adminCount = users.filter(u => u.role === 'admin').length;
-    const userCount = users.filter(u => u.role === 'user').length;
+    const adminCount = this.allUsers.filter(u => u.role === 'admin').length;
+    const userCount = this.allUsers.filter(u => u.role === 'user').length;
     document.getElementById('users-summary').innerHTML = `
-      <strong>${users.length}</strong> usuarios registrados<br>
-      <small>👑 ${adminCount} admin | 👤 ${userCount} usuarios | 📚 ${exercises.length} ejercicios</small>
+      <strong>${this.allUsers.length}</strong> usuarios registrados<br>
+      <small>👑 ${adminCount} admin | 👤 ${userCount} usuarios | 📚 ${this.allExercises.length} ejercicios</small>
     `;
     document.getElementById('search-users').value = '';
-    this.renderUsersList(users);
+    this.renderUsersList(this.allUsers);
     document.getElementById('users-modal').style.display = 'block';
   }
 
@@ -911,31 +970,35 @@ class ChessApp {
 
   filterUsersList() {
     const search = document.getElementById('search-users').value.toLowerCase().trim();
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const filtered = search === '' ? users : users.filter(u => u.username.toLowerCase().includes(search));
+    const filtered = search === '' ? this.allUsers : this.allUsers.filter(u => u.username.toLowerCase().includes(search));
     this.renderUsersList(filtered);
   }
 
-  toggleUserRole(userId) {
+  async toggleUserRole(userId) {
     const users = JSON.parse(localStorage.getItem('users') || '[]');
     const userIndex = users.findIndex(u => u.id === userId);
     if (userIndex === -1) return;
     const user = users[userIndex];
     const newRole = user.role === 'admin' ? 'user' : 'admin';
-    if (confirm(`¿Seguro que quieres ${newRole === 'admin' ? 'promover a administrador' : 'quitar privilegios de administrador'} a "${user.username}"?`)) {
+    if (confirm(`¿Seguro que quieres ${newRole === 'admin' ? 'promover a administrador' : 'quitar privilegios'} a "${user.username}"?`)) {
       users[userIndex].role = newRole;
       localStorage.setItem('users', JSON.stringify(users));
+      await this.saveUsersToGitHub(users);
+      this.allUsers = users;
       this.showUsersList();
       alert(`✅ ${user.username} ahora es ${newRole}.`);
     }
   }
 
-  deleteUser(userId) {
+  async deleteUser(userId) {
     const users = JSON.parse(localStorage.getItem('users') || '[]');
     const user = users.find(u => u.id === userId);
     if (!user) return;
     if (confirm(`¿Seguro que quieres eliminar al usuario "${user.username}"?`)) {
-      localStorage.setItem('users', JSON.stringify(users.filter(u => u.id !== userId)));
+      const filtered = users.filter(u => u.id !== userId);
+      localStorage.setItem('users', JSON.stringify(filtered));
+      await this.saveUsersToGitHub(filtered);
+      this.allUsers = filtered;
       const keys = Object.keys(localStorage);
       keys.forEach(k => { if (k.startsWith(`progress_${userId}_`)) localStorage.removeItem(k); });
       this.showUsersList();
@@ -944,12 +1007,11 @@ class ChessApp {
   }
 
   viewUserProgress(userId) {
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const user = users.find(u => u.id === userId);
+    const user = this.allUsers.find(u => u.id === userId);
     if (!user) return;
     this.selectedUserForProgress = user;
     document.getElementById('user-progress-title').textContent = `📊 Progreso de: ${user.username}`;
-    const exercises = (this.allExercises || []).filter(e => {
+    const exercises = this.allExercises.filter(e => {
       const theme = (e.theme || '').trim();
       return theme && theme !== 'Sin tema' && theme !== '?' && theme !== '%';
     });
@@ -994,7 +1056,7 @@ class ChessApp {
   copyUserProgressReport() {
     if (!this.selectedUserForProgress) return;
     const user = this.selectedUserForProgress;
-    const exercises = (this.allExercises || []).filter(e => {
+    const exercises = this.allExercises.filter(e => {
       const theme = (e.theme || '').trim();
       return theme && theme !== 'Sin tema' && theme !== '?' && theme !== '%';
     });
@@ -1006,12 +1068,7 @@ class ChessApp {
     themeNames.forEach(theme => {
       const tEx = themes[theme];
       let tC = 0, tI = 0, tComp = 0;
-      tEx.forEach(ex => {
-        const key = `progress_${user.id}_${ex.id}`;
-        const p = JSON.parse(localStorage.getItem(key) || '{}');
-        if (p.completed) tComp++;
-        tC += p.correct || 0; tI += p.incorrect || 0;
-      });
+      tEx.forEach(ex => { const key = `progress_${user.id}_${ex.id}`; const p = JSON.parse(localStorage.getItem(key) || '{}'); if (p.completed) tComp++; tC += p.correct || 0; tI += p.incorrect || 0; });
       const tTot = tC + tI;
       const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
       const tStatus = tComp === tEx.length ? 'Completado' : (tComp > 0 ? 'En progreso' : 'No iniciado');
@@ -1027,7 +1084,7 @@ class ChessApp {
       else if (gAccNum >= 50) evalTxt = 'Regular';
       else evalTxt = 'Necesita mejorar';
     }
-    text += `========================================\nRESUMEN: ${gComp}/${gTot} completados | Precisión: ${gAcc}% | Evaluación: ${evalTxt}\n`;
+    text += `========================================\nRESUMEN: ${gComp}/${gTot} | Precisión: ${gAcc}% | ${evalTxt}\n`;
     navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
     });
@@ -1201,6 +1258,23 @@ class ChessApp {
     return themeExercises[0].description || 'Practica los ejercicios de este tema.';
   }
 
+  renderExercises() {
+    const exercises = this.allExercises.filter(e => {
+      const cat = e.category || 'sub12';
+      const theme = (e.theme || '').trim();
+      if (cat !== this.currentCategory) return false;
+      if (!theme || theme === 'Sin tema' || theme === '?' || theme === '%') return false;
+      return true;
+    });
+    const themes = {};
+    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex) });
+    this.renderThemes(themes);
+  }
+
+  loadExercises() {
+    this.renderExercises();
+  }
+
   renderThemes(themes) {
     const c = document.getElementById('exercises-container');
     c.innerHTML = '';
@@ -1316,7 +1390,7 @@ class ChessApp {
   }
 
   loadStats() {
-    const exercises = (this.allExercises || []).filter(e => {
+    const exercises = this.allExercises.filter(e => {
       const theme = (e.theme || '').trim();
       return theme && theme !== 'Sin tema' && theme !== '?' && theme !== '%';
     });
@@ -1409,8 +1483,8 @@ class ChessApp {
     exercises.forEach(ex => { ex.createdBy = this.user.id; ex.createdAt = new Date().toISOString() });
     localStorage.setItem('exercises_local', JSON.stringify([...local, ...exercises]));
     document.getElementById('pgn-modal').style.display = 'none';
-    alert(`✅ ${exercises.length} ejercicios agregados localmente.\n\nHaz clic en "🚀 Publicar a GitHub" para que todos los usuarios los vean.`);
-    this.loadExercisesFromGitHub();
+    alert(`✅ ${exercises.length} ejercicios agregados.\n\nHaz clic en "🚀 Publicar ejercicios" para que todos los usuarios los vean.`);
+    this.loadFromGitHub();
   }
 
   openEditExercise(ex) {
@@ -1429,12 +1503,9 @@ class ChessApp {
   deleteExercise(id) {
     if (!confirm('¿Eliminar este ejercicio?')) return;
     const local = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    const repoExercises = (this.allExercises || []).filter(e => e.id !== id);
     const filteredLocal = local.filter(e => e.id !== id);
     localStorage.setItem('exercises_local', JSON.stringify(filteredLocal));
-    // Marcar como eliminado
-    localStorage.setItem('deleted_ids', JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem('deleted_ids') || '[]')), id])]));
-    this.allExercises = repoExercises.filter(e => e.id !== id);
+    this.allExercises = this.allExercises.filter(e => e.id !== id);
     this.renderExercises();
     alert('✅ Ejercicio eliminado localmente.\nPublica a GitHub para eliminarlo del repositorio.');
   }
@@ -1455,10 +1526,7 @@ class ChessApp {
     if (editId) {
       const idx = local.findIndex(e => e.id == editId);
       if (idx >= 0) { local[idx] = { ...local[idx], ...exerciseData }; }
-      else {
-        // Editar ejercicio del repo → guardarlo como local (sobrescribe)
-        local.push({ id: Number(editId), ...exerciseData, editedAt: new Date().toISOString() });
-      }
+      else { local.push({ id: Number(editId), ...exerciseData }); }
       alert('✅ Ejercicio actualizado.\nRecuerda publicar a GitHub.');
     } else {
       exerciseData.id = Date.now();
@@ -1469,19 +1537,17 @@ class ChessApp {
     }
     localStorage.setItem('exercises_local', JSON.stringify(local));
     document.getElementById('manual-modal').style.display = 'none';
-    this.loadExercisesFromGitHub();
+    this.loadFromGitHub();
   }
 
   showReports() {
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const exercises = (this.allExercises || []).filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
     const select = document.getElementById('user-select');
     select.innerHTML = '<option value="">-- Seleccionar usuario --</option>';
-    users.forEach(u => { const opt = document.createElement('option'); opt.value = u.id; opt.textContent = u.username + (u.role === 'admin' ? ' (Admin)' : ''); select.appendChild(opt); });
+    this.allUsers.forEach(u => { const opt = document.createElement('option'); opt.value = u.id; opt.textContent = u.username + (u.role === 'admin' ? ' (Admin)' : ''); select.appendChild(opt); });
     const themeSelect = document.getElementById('theme-select');
     themeSelect.innerHTML = '<option value="all">📁 Todos los temas</option>';
     const themes = {};
-    exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = true });
+    this.allExercises.filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; }).forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = true });
     Object.keys(themes).sort().forEach(theme => { const opt = document.createElement('option'); opt.value = theme; opt.textContent = '📁 ' + theme; themeSelect.appendChild(opt); });
     document.getElementById('report-content').innerHTML = '<p style="color:#999">Selecciona un usuario.</p>';
     document.getElementById('copy-report-btn').style.display = 'none';
@@ -1492,10 +1558,9 @@ class ChessApp {
     const container = document.getElementById('report-content');
     const selectedTheme = document.getElementById('theme-select').value;
     if (!userId) { container.innerHTML = '<p style="color:#999">Selecciona un usuario.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return }
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const user = users.find(u => u.id == userId);
+    const user = this.allUsers.find(u => u.id == userId);
     if (!user) { container.innerHTML = '<p style="color:#e74c3c">Usuario no encontrado.</p>'; return }
-    const exercises = (this.allExercises || []).filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
+    const exercises = this.allExercises.filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
     const themes = {};
     exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex) });
     const themesToShow = selectedTheme === 'all' ? themes : (themes[selectedTheme] ? { [selectedTheme]: themes[selectedTheme] } : {});
@@ -1532,9 +1597,8 @@ class ChessApp {
     const userId = document.getElementById('user-select').value;
     const selectedTheme = document.getElementById('theme-select').value;
     if (!userId) { alert('Selecciona un usuario'); return }
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const user = users.find(u => u.id == userId);
-    const exercises = (this.allExercises || []).filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
+    const user = this.allUsers.find(u => u.id == userId);
+    const exercises = this.allExercises.filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
     const themes = {};
     exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex) });
     const themesToShow = selectedTheme === 'all' ? themes : (themes[selectedTheme] ? { [selectedTheme]: themes[selectedTheme] } : {});
