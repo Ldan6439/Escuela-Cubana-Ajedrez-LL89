@@ -555,8 +555,6 @@ class ChessApp {
       if (username.length < 3) { errorEl.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
       if (password.length < 6) { errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
       
-      // Verificar si el usuario ya existe en GitHub
-      await this.loadUsersFromGitHub();
       if (this.allUsers.find(u => u.username === username)) { 
         errorEl.textContent = 'El usuario ya existe'; 
         return; 
@@ -571,20 +569,19 @@ class ChessApp {
         createdAt: new Date().toISOString() 
       };
       
-      // Agregar usuario localmente
       const users = JSON.parse(localStorage.getItem('users') || '[]');
       users.push(newUser);
       localStorage.setItem('users', JSON.stringify(users));
       
-      // Actualizar en GitHub
-      await this.saveUsersToGitHub(users);
+      this.allUsers.push(newUser);
+      
+      this.saveUsersToGitHub(users).catch(e => console.log('No se pudo guardar en GitHub:', e));
       
       this.user = { id: newUser.id, username: newUser.username, role: 'user' };
       localStorage.setItem('currentUser', JSON.stringify(this.user));
       successEl.textContent = '✅ Registro exitoso. Iniciando sesión...';
       setTimeout(() => {
         this.showMainContent();
-        this.loadFromGitHub();
         this.loadStats();
       }, 1500);
     });
@@ -699,7 +696,6 @@ class ChessApp {
     window.addEventListener('click', e => { if (e.target.classList.contains('modal')) { e.target.style.display = 'none' } });
   }
 
-  // ============ GITHUB API ============
   getGithubConfig() {
     return JSON.parse(localStorage.getItem('github_config') || 'null');
   }
@@ -710,9 +706,7 @@ class ChessApp {
     status.textContent = '⏳ Cargando desde GitHub...';
     
     try {
-      // Cargar ejercicios
       await this.loadExercisesFromGitHub();
-      // Cargar usuarios
       await this.loadUsersFromGitHub();
       
       status.className = 'sync-status ok';
@@ -726,42 +720,54 @@ class ChessApp {
 
   async loadExercisesFromGitHub() {
     try {
-      const response = await fetch('./ejercicios.json', { cache: 'no-store' });
+      const response = await fetch('./ejercicios.json?t=' + Date.now());
       if (response.ok) {
-        const exercises = await response.json();
-        if (Array.isArray(exercises)) {
-          this.allExercises = exercises;
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          this.allExercises = data;
+        } else {
+          this.allExercises = [];
         }
       }
     } catch (e) {
       console.log('No se pudo cargar ejercicios.json:', e.message);
+      this.allExercises = [];
     }
     
-    // Combinar con ejercicios locales
     const localExercises = JSON.parse(localStorage.getItem('exercises_local') || '[]');
     const existingIds = new Set(this.allExercises.map(e => e.id));
     localExercises.forEach(ex => {
-      if (!existingIds.has(ex.id)) this.allExercises.push(ex);
+      if (!existingIds.has(ex.id)) {
+        this.allExercises.push(ex);
+      } else {
+        const idx = this.allExercises.findIndex(e => e.id === ex.id);
+        this.allExercises[idx] = ex;
+      }
     });
+    
+    this.renderExercises();
   }
 
   async loadUsersFromGitHub() {
     try {
-      const response = await fetch('./usuarios.json', { cache: 'no-store' });
+      const response = await fetch('./usuarios.json?t=' + Date.now());
       if (response.ok) {
-        const users = await response.json();
-        if (Array.isArray(users)) {
-          this.allUsers = users;
-          // Sincronizar con localStorage
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
           const localUsers = JSON.parse(localStorage.getItem('users') || '[]');
-          const existingIds = new Set(users.map(u => u.id));
-          users.forEach(u => {
-            if (!localUsers.find(lu => lu.id === u.id)) {
-              localUsers.push(u);
-            }
+          const ghIds = new Set(data.map(u => u.id));
+          
+          localUsers.forEach(u => {
+            if (!ghIds.has(u.id)) data.push(u);
           });
-          localStorage.setItem('users', JSON.stringify(localUsers));
+          
+          this.allUsers = data;
+          localStorage.setItem('users', JSON.stringify(data));
+        } else {
+          this.allUsers = JSON.parse(localStorage.getItem('users') || '[]');
         }
+      } else {
+        this.allUsers = JSON.parse(localStorage.getItem('users') || '[]');
       }
     } catch (e) {
       console.log('No se pudo cargar usuarios.json:', e.message);
@@ -769,47 +775,50 @@ class ChessApp {
     }
   }
 
+  async publishFile(config, path, data, label) {
+    const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${path}?ref=${config.branch}`;
+    const getResp = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    let sha = null;
+    if (getResp.ok) {
+      const getData = await getResp.json();
+      sha = getData.sha;
+    }
+    
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+    const body = {
+      message: `Actualizar ${label} (${data.length} ${label}) - ${new Date().toLocaleString()}`,
+      content: content,
+      branch: config.branch
+    };
+    if (sha) body.sha = sha;
+    
+    const putResp = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + config.token,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    
+    if (!putResp.ok) {
+      throw new Error(`Error al publicar ${label}: ${putResp.status}`);
+    }
+  }
+
   async saveUsersToGitHub(users) {
     const config = this.getGithubConfig();
     if (!config || !config.token) {
-      console.log('No hay configuración de GitHub, usuarios solo en localStorage');
+      console.log('Sin configuración de GitHub, usuarios solo en localStorage');
       return;
     }
     
     try {
-      const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/usuarios.json?ref=${config.branch}`;
-      const getResp = await fetch(url, {
-        headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
-      });
-      let sha = null;
-      if (getResp.ok) {
-        const data = await getResp.json();
-        sha = data.sha;
-      }
-      
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(users, null, 2))));
-      const body = {
-        message: `Actualizar usuarios (${users.length} usuarios) - ${new Date().toLocaleString()}`,
-        content: content,
-        branch: config.branch
-      };
-      if (sha) body.sha = sha;
-      
-      const putResp = await fetch(url, {
-        method: 'PUT',
-        headers: {
-          'Authorization': 'Bearer ' + config.token,
-          'Accept': 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      });
-      
-      if (putResp.ok) {
-        console.log('Usuarios actualizados en GitHub');
-      } else {
-        console.error('Error al actualizar usuarios en GitHub');
-      }
+      await this.publishFile(config, 'usuarios.json', users, 'usuarios');
+      console.log('Usuarios actualizados en GitHub');
     } catch (e) {
       console.error('Error al guardar usuarios en GitHub:', e);
     }
@@ -881,44 +890,12 @@ class ChessApp {
     status.textContent = '🚀 Publicando...';
     
     try {
-      const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${config.path}?ref=${config.branch}`;
-      const getResp = await fetch(url, {
-        headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
-      });
-      let sha = null;
-      if (getResp.ok) {
-        const data = await getResp.json();
-        sha = data.sha;
-      }
+      await this.publishFile(config, config.path, this.allExercises, 'ejercicios');
+      await this.publishFile(config, 'usuarios.json', this.allUsers, 'usuarios');
       
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(this.allExercises, null, 2))));
-      const body = {
-        message: `Actualizar ejercicios (${this.allExercises.length} ejercicios) - ${new Date().toLocaleString()}`,
-        content: content,
-        branch: config.branch
-      };
-      if (sha) body.sha = sha;
-      
-      const putResp = await fetch(url, {
-        method: 'PUT',
-        headers: {
-          'Authorization': 'Bearer ' + config.token,
-          'Accept': 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      });
-      
-      if (putResp.ok) {
-        localStorage.removeItem('exercises_local');
-        status.className = 'sync-status ok';
-        status.textContent = `✅ ${this.allExercises.length} ejercicios publicados`;
-        alert(`✅ Ejercicios publicados en GitHub.`);
-      } else {
-        status.className = 'sync-status error';
-        status.textContent = '❌ Error al publicar';
-        alert('❌ Error al publicar');
-      }
+      status.className = 'sync-status ok';
+      status.textContent = `✅ ${this.allExercises.length} ejercicios | ${this.allUsers.length} usuarios`;
+      alert(`✅ Publicado:\n• ${this.allExercises.length} ejercicios\n• ${this.allUsers.length} usuarios`);
     } catch (e) {
       status.className = 'sync-status error';
       status.textContent = '❌ Error';
@@ -926,7 +903,6 @@ class ChessApp {
     }
   }
 
-  // ============ GESTIÓN DE USUARIOS ============
   showUsersList() {
     const adminCount = this.allUsers.filter(u => u.role === 'admin').length;
     const userCount = this.allUsers.filter(u => u.role === 'user').length;
@@ -1090,7 +1066,6 @@ class ChessApp {
     });
   }
 
-  // ============ TABLERO Y LÓGICA ============
   renderBoard() {
     const boardEl = document.getElementById('chess-board');
     boardEl.innerHTML = '';
@@ -1480,11 +1455,18 @@ class ChessApp {
   confirmPgnImport() {
     const exercises = JSON.parse(document.getElementById('confirm-pgn-btn').dataset.exercises);
     const local = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    exercises.forEach(ex => { ex.createdBy = this.user.id; ex.createdAt = new Date().toISOString() });
+    exercises.forEach(ex => { 
+      ex.createdBy = this.user.id; 
+      ex.createdAt = new Date().toISOString(); 
+    });
     localStorage.setItem('exercises_local', JSON.stringify([...local, ...exercises]));
+    
+    this.allExercises = [...this.allExercises, ...exercises];
+    
     document.getElementById('pgn-modal').style.display = 'none';
     alert(`✅ ${exercises.length} ejercicios agregados.\n\nHaz clic en "🚀 Publicar ejercicios" para que todos los usuarios los vean.`);
-    this.loadFromGitHub();
+    this.renderExercises();
+    this.loadStats();
   }
 
   openEditExercise(ex) {
