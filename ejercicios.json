@@ -28,5 +28,17 @@
     "color": "w",
     "category": "primera",
     "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5"
+  },
+  {
+    "category": "sub12",
+    "title": "1",
+    "theme": "Defensa Mover a Casilla Segura A",
+    "description": "Tengo una pieza en peligro, debemos moverla a una casilla segura.",
+    "fen": "8/1b2k1p1/1p2p2p/1p6/4P1PP/P1P5/1N5K/8 w - - 0 1",
+    "color": "w",
+    "moves": "e5",
+    "id": 1796149107707,
+    "createdBy": 1,
+    "createdAt": "2026-12-01T18:18:27.708Z"
   }
 ]
