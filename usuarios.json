@@ -10,5 +10,12 @@
     "username": "LL89",
     "role": "user",
     "passwordHash": "9a56e1701452e4a2c20ce2990a15d96b446aba0da3bc1af3f3273f8fbbf72896"
+  },
+  {
+    "id": 1796155701723,
+    "username": "LL89",
+    "passwordHash": "9a56e1701452e4a2c20ce2990a15d96b446aba0da3bc1af3f3273f8fbbf72896",
+    "role": "user",
+    "createdAt": "2026-12-01T20:08:21.723Z"
   }
 ]
