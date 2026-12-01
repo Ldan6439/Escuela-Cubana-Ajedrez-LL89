@@ -178,5 +178,53 @@
     "category": "sub12",
     "createdBy": 1,
     "createdAt": "2026-12-01T19:55:30.942Z"
+  },
+  {
+    "id": 1796155678297.434,
+    "title": "Ejercicio 1",
+    "theme": "",
+    "description": "",
+    "fen": "8/3r3p/3k2n1/8/8/5P2/3B2K1/7R w - - 0 1",
+    "color": "w",
+    "moves": "Bb4+",
+    "category": "sub12",
+    "createdBy": 1,
+    "createdAt": "2026-12-01T20:07:50.033Z"
+  },
+  {
+    "id": 1796155670188.0435,
+    "title": "Ejercicio 2",
+    "theme": "",
+    "description": "",
+    "fen": "6k1/r4p2/1p2b3/8/8/B1R5/1P4KP/8 w - - 0 1",
+    "color": "w",
+    "moves": "Rg3+",
+    "category": "sub12",
+    "createdBy": 1,
+    "createdAt": "2026-12-01T20:07:50.033Z"
+  },
+  {
+    "id": 1796155673322.249,
+    "title": "Ejercicio 3",
+    "theme": "",
+    "description": "",
+    "fen": "r4k2/p5p1/1p2Bp2/4n3/7P/8/PP1R3K/8 b - - 0 1",
+    "color": "b",
+    "moves": "Nf3+",
+    "category": "sub12",
+    "createdBy": 1,
+    "createdAt": "2026-12-01T20:07:50.033Z"
+  },
+  {
+    "id": 1796155676254.643,
+    "title": "Ejercicio 4",
+    "theme": "",
+    "description": "",
+    "fen": "8/6k1/1p2p3/8/6q1/8/1KP5/4Q3 b - - 0 1",
+    "color": "b",
+    "moves": "Qd4+",
+    "category": "sub12",
+    "createdBy": 1,
+    "createdAt": "2026-12-01T20:07:50.033Z"
   }
 ]
