@@ -186,3 +186,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "<p>Inicia sesión para ver tu progreso.</p>";
   }
 });
+// Ocultar SIEMPRE al inicio
+document.getElementById('admin-panel').style.display = 'none';
+
+// Solo mostrar si el rol es admin (verificado del token)
+if (this.isAdmin()) {
+  document.getElementById('admin-panel').style.display = 'block';
+}
