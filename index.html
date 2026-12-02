@@ -409,7 +409,7 @@ const Api = {
     return {token, user:{id:u.id, username:u.username, role:u.role}};
   },
   userExercises(uid, pub) {
-    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, e.published, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ' + (pub ? 'WHERE e.published = 1 ' : '') + 'ORDER BY e.id', [uid]);
+    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, e.published, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ' + (pub === 'report' ? 'WHERE e.published = 1 OR p.exercise_id IS NOT NULL ' : pub ? 'WHERE e.published = 1 ' : '') + 'ORDER BY e.id', [uid]);
   },
   async handle(ep, method, body, token) {
     await this.init();
@@ -449,7 +449,7 @@ const Api = {
         themes_completed: Object.values(th).filter(a => a.every(Boolean)).length};
     }
     if ((m = ep.match(/^\/api\/progress\/(\d+)$/)) && method === 'POST') {
-      await db.q('INSERT INTO ac_progress(user_id, exercise_id, correct_moves, incorrect_moves, total_moves, completed) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id, exercise_id) DO UPDATE SET correct_moves = excluded.correct_moves, incorrect_moves = excluded.incorrect_moves, total_moves = excluded.total_moves, completed = MAX(progress.completed, excluded.completed)',
+      await db.q('INSERT INTO ac_progress(user_id, exercise_id, correct_moves, incorrect_moves, total_moves, completed) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id, exercise_id) DO UPDATE SET correct_moves = excluded.correct_moves, incorrect_moves = excluded.incorrect_moves, total_moves = excluded.total_moves, completed = MAX(ac_progress.completed, excluded.completed)',
         [me.id, +m[1], body.correct_moves || 0, body.incorrect_moves || 0, body.total_moves || 0, body.completed ? 1 : 0]);
       return {ok:true};
     }
@@ -487,7 +487,7 @@ const Api = {
       return {ok:true};
     }
     if (ep === '/api/users' && method === 'GET') return db.q('SELECT id, username, role, created_at FROM ac_users ORDER BY id');
-    if ((m = ep.match(/^\/api\/users\/(\d+)\/progress$/))) return {exercises: await this.userExercises(+m[1], true)};
+    if ((m = ep.match(/^\/api\/users\/(\d+)\/progress$/))) return {exercises: await this.userExercises(+m[1], 'report')};
     if ((m = ep.match(/^\/api\/users\/(\d+)\/role$/)) && method === 'PUT') {
       if (+m[1] === me.id) throw fail('No puedes cambiar tu propio rol');
       await db.q('UPDATE ac_users SET role = ? WHERE id = ?', [body.role === 'admin' ? 'admin' : 'user', +m[1]]);
@@ -976,16 +976,8 @@ class ChessApp {
       html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${themeStatus}</div><div class="report-stats"><span>✅ ${themeCompleted}/${themeExercises.length}</span><span>🎯 ${themeCorrect}</span><span>❌ ${themeIncorrect}</span><span>📊 ${themeAcc}%</span></div></div>`;
     });
     
-    const grandAcc = grandTotalCorrect + grandTotalIncorrect > 0 ? ((grandTotalCorrect / (grandTotalCorrect + grandTotalIncorrect)) * 100).toFixed(1) : 0;
-    let evaluation = '⏳ Sin actividad';
-    const grandAccNum = parseFloat(grandAcc);
-    if (grandTotal > 0) {
-      if (grandAccNum >= 90) evaluation = '🏆 Excelente';
-      else if (grandAccNum >= 70) evaluation = '✅ Bueno';
-      else if (grandAccNum >= 50) evaluation = '⚠️ Regular';
-      else evaluation = '❌ Necesita mejorar';
-    }
-    html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${grandCompleted}/${grandTotal} completados | Precisión: ${grandAcc}% | ${evaluation}</div>`;
+    const g = this.gradeSummary(grandCompleted, grandTotal, grandTotalCorrect, grandTotalIncorrect);
+    html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${grandCompleted}/${grandTotal} completados (${g.pct}%) | Precisión: ${g.acc}% | Nota: ${g.nota}/100 | ${g.label}</div>`;
     document.getElementById('user-progress-content').innerHTML = html;
   }
 
@@ -1065,16 +1057,8 @@ class ChessApp {
         gC += tC; gI += tI; gComp += tComp; gTot += tEx.length;
         html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${tStatus}</div><div class="report-stats"><span>✅ ${tComp}/${tEx.length}</span><span>🎯 ${tC}</span><span>❌ ${tI}</span><span>📊 ${tAcc}%</span></div></div>`;
       });
-      const gAcc = gC + gI > 0 ? ((gC / (gC + gI)) * 100).toFixed(1) : 0;
-      let evalTxt = '⏳ Sin actividad';
-      const gAccNum = parseFloat(gAcc);
-      if (gTot > 0) {
-        if (gAccNum >= 90) evalTxt = '🏆 Excelente';
-        else if (gAccNum >= 70) evalTxt = '✅ Bueno';
-        else if (gAccNum >= 50) evalTxt = '⚠️ Regular';
-        else evalTxt = '❌ Necesita mejorar';
-      }
-      html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${gComp}/${gTot} | Precisión: ${gAcc}% | ${evalTxt}</div>`;
+      const g = this.gradeSummary(gComp, gTot, gC, gI);
+      html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${gComp}/${gTot} completados (${g.pct}%) | Precisión: ${g.acc}% | Nota: ${g.nota}/100 | ${g.label}</div>`;
       container.innerHTML = html;
       document.getElementById('copy-report-btn').style.display = 'inline-block';
     } catch (err) {
@@ -1181,9 +1165,7 @@ class ChessApp {
         feedback.textContent = '🎉 ¡Ejercicio completado!';
         resetBtn.style.display = 'none';
         nextBtn.style.display = 'inline-block';
-        this.saveProgress(true);
-        this.loadStats();
-        this.renderExercises();
+        this.saveProgress(true).then(() => { this.loadStats(); this.keepOpen = this.themeKey(this.currentExercise); this.renderExercises(); });
       }
     } else {
       this.incorrectMoves++;
@@ -1194,8 +1176,7 @@ class ChessApp {
       retryBtn.style.display = 'inline-block';
       nextBtn.style.display = 'inline-block';
       resetBtn.style.display = 'none';
-      this.saveProgress(false);
-      this.loadStats();
+      this.saveProgress(false).then(() => this.loadStats());
     }
   }
 
@@ -1244,8 +1225,9 @@ class ChessApp {
 
   async saveProgress(completed) {
     if (!this.currentExercise) return;
+    const ex = this.currentExercise;
     try {
-      await this.apiRequest(`/api/progress/${this.currentExercise.id}`, {
+      await this.apiRequest(`/api/progress/${ex.id}`, {
         method: 'POST',
         body: JSON.stringify({
           correct_moves: this.correctMoves,
@@ -1254,8 +1236,12 @@ class ChessApp {
           completed: completed
         })
       });
+      ex.correct_moves = this.correctMoves;
+      ex.incorrect_moves = this.incorrectMoves;
+      if (completed) ex.completed = 1;
     } catch (err) {
       console.error('Error guardando progreso:', err);
+      alert('⚠️ No se pudo guardar tu progreso: ' + err.message);
     }
   }
 
@@ -1263,6 +1249,14 @@ class ChessApp {
     const themeExercises = this.allExercises.filter(e => e.theme === theme && e.category === category);
     if (themeExercises.length === 0) return 'Practica los ejercicios de este tema.';
     return themeExercises[0].description || 'Practica los ejercicios de este tema.';
+  }
+
+  gradeSummary(comp, tot, c, i) {
+    const acc = c + i > 0 ? Math.round(c / (c + i) * 1000) / 10 : 0;
+    const pct = tot > 0 ? Math.round(comp / tot * 1000) / 10 : 0;
+    const nota = Math.round(pct * 0.5 + acc * 0.5);
+    const label = (comp === 0 && c + i === 0) ? '⏳ Sin actividad' : nota >= 90 ? '🏆 Excelente' : nota >= 70 ? '✅ Bueno' : nota >= 50 ? '⚠️ Regular' : '❌ Necesita mejorar';
+    return { acc, pct, nota, label };
   }
 
   themeKey(ex) {
