@@ -46,7 +46,7 @@ header h1 .accent{color:#d4af37}
 .theme-title{font-weight:bold;color:#764ba2;padding:0.7rem;background:linear-gradient(90deg,#f0f0ff 0%,#e8e0f0 100%);border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;border-left:4px solid #d4af37}
 .theme-title:hover{background:linear-gradient(90deg,#e0e0ff 0%,#d8d0e8 100%);transform:translateX(3px)}
 .theme-title .theme-progress{font-size:0.8rem;color:#667eea}
-.theme-exercises{margin-left:10px;margin-top:5px}
+.theme-exercises{margin-left:10px;margin-top:5px}.parent-section{margin-bottom:1rem}.parent-title{font-weight:bold;color:white;padding:0.8rem;background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.parent-body{margin-left:8px;margin-top:6px;padding-left:8px;border-left:3px solid #c9b8e8}
 .exercise-item{padding:0.6rem;margin-bottom:0.3rem;background:#f8f9fa;border-radius:6px;cursor:pointer;transition:all 0.3s;border-left:4px solid transparent;font-size:0.85rem;display:flex;justify-content:space-between;align-items:center;gap:5px}
 .exercise-item:hover{background:#e9ecef;transform:translateX(3px)}
 .exercise-item.active{background:#667eea;color:white;border-left-color:#d4af37}
@@ -242,7 +242,7 @@ header h1 .accent{color:#d4af37}
 <option value="sub12">🏆 Sub 12</option>
 <option value="primera">⭐ Primera Categoría</option>
 </select>
-<label for="pgn-file-input">Seleccionar archivo PGN:</label>
+<label for="pgn-parent">Categoría madre (ej: Defensa, Material, Mate en una):</label><input type="text" id="pgn-parent" list="parent-list" autocomplete="off" placeholder="Escribe una nueva o elige una existente"><datalist id="parent-list"></datalist><label for="pgn-file-input">Seleccionar archivo PGN:</label>
 <input type="file" id="pgn-file-input" accept=".pgn,.txt">
 <div id="pgn-preview" class="pgn-preview" style="display:none"></div>
 <button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer">✅ Confirmar y guardar</button>
@@ -260,7 +260,7 @@ header h1 .accent{color:#d4af37}
 <option value="sub12">🏆 Sub 12</option>
 <option value="primera">⭐ Primera Categoría</option>
 </select>
-<label for="m-title">Título:</label>
+<label for="m-parent">Categoría madre:</label><input type="text" id="m-parent" list="parent-list" autocomplete="off" placeholder="Ej: Defensa"><label for="m-title">Título:</label>
 <input type="text" id="m-title" required>
 <label for="m-theme">Tema:</label>
 <input type="text" id="m-theme" required>
@@ -392,9 +392,9 @@ const Api = {
     return this.ready ||= db.run([
       ["CREATE TABLE IF NOT EXISTS ac_users(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
       ["CREATE TABLE IF NOT EXISTS ac_sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
-      ["CREATE TABLE IF NOT EXISTS ac_exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT, published INTEGER DEFAULT 0)"],
+      ["CREATE TABLE IF NOT EXISTS ac_exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT, published INTEGER DEFAULT 0, parent TEXT)"],
       ["CREATE TABLE IF NOT EXISTS ac_progress(user_id INTEGER, exercise_id INTEGER, correct_moves INTEGER DEFAULT 0, incorrect_moves INTEGER DEFAULT 0, total_moves INTEGER DEFAULT 0, completed INTEGER DEFAULT 0, PRIMARY KEY(user_id, exercise_id))"]
-    ]).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN published INTEGER DEFAULT 0').catch(() => {})).catch(e => { this.ready = null; throw e; });
+    ]).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN published INTEGER DEFAULT 0').catch(() => {})).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN parent TEXT').catch(() => {})).catch(e => { this.ready = null; throw e; });
   },
   async auth(token) {
     if (!token) throw fail('Sesión expirada', 401);
@@ -409,7 +409,7 @@ const Api = {
     return {token, user:{id:u.id, username:u.username, role:u.role}};
   },
   userExercises(uid, pub) {
-    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, e.published, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ' + (pub === 'report' ? 'WHERE e.published = 1 OR p.exercise_id IS NOT NULL ' : pub ? 'WHERE e.published = 1 ' : '') + 'ORDER BY e.id', [uid]);
+    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, e.parent, e.published, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ' + (pub === 'report' ? 'WHERE e.published = 1 OR p.exercise_id IS NOT NULL ' : pub ? 'WHERE e.published = 1 ' : '') + 'ORDER BY e.id', [uid]);
   },
   async handle(ep, method, body, token) {
     await this.init();
@@ -455,8 +455,8 @@ const Api = {
     }
     // ---- Solo administrador ----
     this.admin(me);
-    const exArgs = e => [e.category || 'sub12', e.title || '', e.theme || '', e.description || '', e.fen || '', e.color || 'w', e.moves || ''];
-    const ins = 'INSERT INTO ac_exercises(category, title, theme, description, fen, color, moves) VALUES(?,?,?,?,?,?,?)';
+    const exArgs = e => [e.category || 'sub12', e.title || '', e.theme || '', e.description || '', e.fen || '', e.color || 'w', e.moves || '', (e.parent || '').trim()];
+    const ins = 'INSERT INTO ac_exercises(category, title, theme, description, fen, color, moves, parent) VALUES(?,?,?,?,?,?,?,?)';
     if (ep === '/api/exercises/dedupe' && method === 'POST') {
       const g = 'GROUP BY category, theme, title, fen, color, moves';
       const r = await db.run([
@@ -468,18 +468,32 @@ const Api = {
       ]);
       return {removed: r[0][0].n - r[4][0].n, left: r[4][0].n};
     }
+    const cat0 = body.category || 'sub12';
+    const thW = (theme, parent) => [(theme === 'Sin tema' ? "(theme IS NULL OR TRIM(theme) IN ('', '?', '%'))" : 'theme = ?') + " AND category = ? AND COALESCE(parent,'') = ?", [...(theme === 'Sin tema' ? [] : [theme]), cat0, parent || '']];
+    if (ep === '/api/exercises/publish-all' && method === 'POST') { await db.q('UPDATE ac_exercises SET published = 1'); return {ok:true}; }
+    if (ep === '/api/themes/publish' && method === 'PUT') {
+      const [w, a] = thW(body.theme || '', body.parent);
+      await db.q('UPDATE ac_exercises SET published = ? WHERE ' + w, [body.published ? 1 : 0, ...a]);
+      return {ok:true};
+    }
     if (ep === '/api/themes/rename' && method === 'PUT') {
       const to = (body.to || '').trim();
       if (!to) throw fail('El nombre del tema no puede estar vacío');
-      const cat = body.category || 'sub12';
-      if (body.from === 'Sin tema') await db.q("UPDATE ac_exercises SET theme = ? WHERE category = ? AND (theme IS NULL OR TRIM(theme) IN ('', '?', '%'))", [to, cat]);
-      else await db.q('UPDATE ac_exercises SET theme = ? WHERE category = ? AND theme = ?', [to, cat, body.from || '']);
+      const [w, a] = thW(body.from || '', body.parent);
+      await db.q('UPDATE ac_exercises SET theme = ? WHERE ' + w, [to, ...a]);
       return {ok:true};
     }
-    if (ep === '/api/exercises/publish-all' && method === 'POST') { await db.q('UPDATE ac_exercises SET published = 1'); return {ok:true}; }
-    if (ep === '/api/themes/publish' && method === 'PUT') {
-      if (body.theme === 'Sin tema') await db.q("UPDATE ac_exercises SET published = ? WHERE category = ? AND (theme IS NULL OR TRIM(theme) IN ('', '?', '%'))", [body.published ? 1 : 0, body.category || 'sub12']);
-      else await db.q('UPDATE ac_exercises SET published = ? WHERE category = ? AND theme = ?', [body.published ? 1 : 0, body.category || 'sub12', body.theme || '']);
+    if (ep === '/api/themes/parent' && method === 'PUT') {
+      const [w, a] = thW(body.theme || '', body.parent);
+      await db.q('UPDATE ac_exercises SET parent = ? WHERE ' + w, [(body.to || '').trim(), ...a]);
+      return {ok:true};
+    }
+    if (ep === '/api/parents/publish' && method === 'PUT') {
+      await db.q("UPDATE ac_exercises SET published = ? WHERE category = ? AND COALESCE(parent,'') = ?", [body.published ? 1 : 0, cat0, body.parent || '']);
+      return {ok:true};
+    }
+    if (ep === '/api/parents/rename' && method === 'PUT') {
+      await db.q("UPDATE ac_exercises SET parent = ? WHERE category = ? AND COALESCE(parent,'') = ?", [(body.to || '').trim(), cat0, body.from || '']);
       return {ok:true};
     }
     if ((m = ep.match(/^\/api\/exercises\/(\d+)\/publish$/)) && method === 'PUT') {
@@ -501,14 +515,14 @@ const Api = {
     if (ep === '/api/exercises/bulk' && method === 'POST') {
       const key = e => [e.category, e.theme || '', e.title || '', e.moves || ''].join('|');
       const have = new Set((await db.q('SELECT category, theme, title, moves FROM ac_exercises')).map(key));
-      const all = (body.exercises || []).map(e => ({...e, category: body.category || e.category || 'sub12'}));
+      const all = (body.exercises || []).map(e => ({...e, category: body.category || e.category || 'sub12', parent: body.parent || ''}));
       const list = all.filter(e => { const k = key(e); if (have.has(k)) return false; have.add(k); return true; });
       for (let k = 0; k < list.length; k += 200) await db.run(list.slice(k, k + 200).map(e => [ins, exArgs(e)]));
       return {added:list.length, skipped:all.length - list.length};
     }
     if (ep === '/api/exercises' && method === 'POST') { await db.q(ins, exArgs(body)); return {ok:true}; }
     if ((m = ep.match(/^\/api\/exercises\/(\d+)$/))) {
-      if (method === 'PUT') { await db.q('UPDATE ac_exercises SET category=?, title=?, theme=?, description=?, fen=?, color=?, moves=? WHERE id=?', [...exArgs(body), +m[1]]); return {ok:true}; }
+      if (method === 'PUT') { await db.q('UPDATE ac_exercises SET category=?, title=?, theme=?, description=?, fen=?, color=?, moves=?, parent=? WHERE id=?', [...exArgs(body), +m[1]]); return {ok:true}; }
       if (method === 'DELETE') { await db.run([['DELETE FROM ac_progress WHERE exercise_id = ?', [+m[1]]], ['DELETE FROM ac_exercises WHERE id = ?', [+m[1]]]]); return {ok:true}; }
     }
     if (ep === '/api/clear-all' && method === 'POST') { await db.run([['DELETE FROM ac_progress'], ['DELETE FROM ac_exercises']]); return {ok:true}; }
@@ -731,6 +745,7 @@ class ChessApp {
       document.getElementById('edit-exercise-id').value = '';
       document.getElementById('manual-form').reset();
       document.getElementById('m-category').value = this.currentCategory;
+      document.getElementById('m-parent').value = '';
       document.getElementById('manual-modal').style.display = 'block';
     });
 
@@ -1165,7 +1180,7 @@ class ChessApp {
         feedback.textContent = '🎉 ¡Ejercicio completado!';
         resetBtn.style.display = 'none';
         nextBtn.style.display = 'inline-block';
-        this.saveProgress(true).then(() => { this.loadStats(); this.keepOpen = this.themeKey(this.currentExercise); this.renderExercises(); });
+        this.saveProgress(true).then(() => { this.loadStats(); this.renderExercises(); });
       }
     } else {
       this.incorrectMoves++;
@@ -1274,13 +1289,48 @@ class ChessApp {
     } catch (err) { alert('Error: ' + err.message); }
   }
 
-  async renameTheme(theme, list) {
+  async renameTheme(theme, list, raw) {
     const to = (prompt(`Nuevo nombre para el tema "${theme}":`, theme === 'Sin tema' ? '' : theme) || '').trim();
     if (!to || to === theme) return;
     try {
-      await this.apiRequest('/api/themes/rename', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, from: theme, to }) });
+      await this.apiRequest('/api/themes/rename', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, parent: raw, from: theme, to }) });
       list.forEach(e => { e.theme = to; });
-      this.keepOpen = to;
+      if (this.openTheme === theme) this.openTheme = to;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  parentKey(ex) { return (ex.parent || '').trim() || 'Sin categoría madre'; }
+
+  async moveTheme(theme, list, raw) {
+    const to = prompt(`Mover el tema "${theme}" a la categoría madre (déjalo vacío para quitarlo de su madre):`, raw);
+    if (to === null) return;
+    const dest = to.trim();
+    try {
+      await this.apiRequest('/api/themes/parent', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, parent: raw, theme, to: dest }) });
+      list.forEach(e => { e.parent = dest; });
+      this.openParent = dest || 'Sin categoría madre';
+      this.openTheme = theme;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async setParentPublished(raw, list, value) {
+    try {
+      await this.apiRequest('/api/parents/publish', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, parent: raw, published: value }) });
+      list.forEach(e => { e.published = value ? 1 : 0; });
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async renameParent(pk, raw, list) {
+    const to = prompt(`Nuevo nombre para la categoría madre "${pk}" (vacío = quitar la madre):`, raw);
+    if (to === null) return;
+    const dest = to.trim();
+    try {
+      await this.apiRequest('/api/parents/rename', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, from: raw, to: dest }) });
+      list.forEach(e => { e.parent = dest; });
+      if (this.openParent === pk) this.openParent = dest || 'Sin categoría madre';
       this.renderExercises();
     } catch (err) { alert('Error: ' + err.message); }
   }
@@ -1299,16 +1349,14 @@ class ChessApp {
     try {
       await this.apiRequest(`/api/exercises/${ex.id}/publish`, { method: 'PUT', body: JSON.stringify({ published: value }) });
       ex.published = value ? 1 : 0;
-      this.keepOpen = this.themeKey(ex);
       this.renderExercises();
     } catch (err) { alert('Error: ' + err.message); }
   }
 
-  async setThemePublished(theme, list, value) {
+  async setThemePublished(theme, list, value, raw) {
     try {
-      await this.apiRequest('/api/themes/publish', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, theme, published: value }) });
+      await this.apiRequest('/api/themes/publish', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, parent: raw, theme, published: value }) });
       list.forEach(e => { e.published = value ? 1 : 0; });
-      this.keepOpen = theme;
       this.renderExercises();
     } catch (err) { alert('Error: ' + err.message); }
   }
@@ -1319,19 +1367,65 @@ class ChessApp {
       b.textContent = CATEGORY_LABELS[b.dataset.category] + (this.isAdmin() ? ` (${n})` : '');
     });
     const exercises = this.allExercises.filter(e => (e.category || 'sub12') === this.currentCategory && (this.isAdmin() || this.themeKey(e) !== 'Sin tema'));
-    const themes = {};
-    exercises.forEach(ex => { const theme = this.themeKey(ex); if (!themes[theme]) themes[theme] = []; themes[theme].push(ex); });
-    this.renderThemes(themes);
+    const parents = {};
+    exercises.forEach(ex => { const pk = this.parentKey(ex), tk = this.themeKey(ex); ((parents[pk] ||= {})[tk] ||= []).push(ex); });
+    document.getElementById('parent-list').innerHTML = [...new Set(this.allExercises.map(e => (e.parent || '').trim()).filter(Boolean))].sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+    this.renderThemes(parents);
   }
 
-  renderThemes(themes) {
+  renderThemes(parents) {
     const c = document.getElementById('exercises-container');
     c.innerHTML = '';
-    const themeNames = Object.keys(themes).sort();
-    if (themeNames.length === 0) {
+    const NOP = 'Sin categoría madre';
+    const names = Object.keys(parents).sort((x, y) => x === NOP ? 1 : y === NOP ? -1 : x.localeCompare(y));
+    if (names.length === 0) {
       c.innerHTML = `<p style="color:#999;text-align:center;padding:1rem">No hay ejercicios en ${CATEGORY_LABELS[this.currentCategory]}.</p>`;
       return;
     }
+    names.forEach(pk => {
+      const themes = parents[pk];
+      if (pk === NOP && !this.isAdmin()) { this.renderThemeList(c, themes, pk); return; }
+      const all = Object.values(themes).flat();
+      const raw = pk === NOP ? '' : pk;
+      const done = all.filter(e => e.completed).length;
+      const section = document.createElement('div');
+      section.className = 'parent-section';
+      const title = document.createElement('div');
+      title.className = 'parent-title';
+      title.innerHTML = `<span>📂 ${pk}</span><span style="font-size:0.8rem">${done}/${all.length}</span>`;
+      if (this.isAdmin()) {
+        const pubCount = all.filter(e => e.published).length;
+        const allPub = pubCount === all.length;
+        const mkBtn = (text, bg, fn) => {
+          const bt = document.createElement('button');
+          bt.textContent = text;
+          bt.style.cssText = 'padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:' + bg;
+          bt.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+          title.appendChild(bt);
+        };
+        mkBtn(allPub ? '🟢 Publicada · Ocultar' : (pubCount ? `🟡 ${pubCount}/${all.length} · Publicar` : '⚪ Borrador · Publicar'), allPub ? '#7f8c8d' : '#27ae60', () => this.setParentPublished(raw, all, !allPub));
+        mkBtn('✏️ Madre', '#f39c12', () => this.renameParent(pk, raw, all));
+      }
+      const body = document.createElement('div');
+      body.className = 'parent-body';
+      body.style.display = this.openParent === pk ? 'block' : 'none';
+      this.renderThemeList(body, themes, pk);
+      title.addEventListener('click', () => {
+        const wasOpen = body.style.display !== 'none';
+        c.querySelectorAll(':scope > .parent-section > .parent-body').forEach(x => { x.style.display = 'none'; });
+        body.querySelectorAll('.theme-exercises').forEach(x => { x.style.display = 'none'; });
+        this.openTheme = null;
+        if (wasOpen) { this.openParent = null; } else { body.style.display = 'block'; this.openParent = pk; }
+      });
+      section.appendChild(title);
+      section.appendChild(body);
+      c.appendChild(section);
+    });
+  }
+
+  renderThemeList(c, themes, pk) {
+    const raw = pk === 'Sin categoría madre' ? '' : pk;
+    const themeNames = Object.keys(themes).sort();
     themeNames.forEach(theme => {
       const section = document.createElement('div');
       section.className = 'theme-section';
@@ -1346,17 +1440,22 @@ class ChessApp {
         const tb = document.createElement('button');
         tb.textContent = allPub ? '🟢 Publicado · Ocultar' : (pubCount ? `🟡 ${pubCount}/${themes[theme].length} · Publicar tema` : '⚪ Borrador · Publicar tema');
         tb.style.cssText = 'margin-left:8px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:' + (allPub ? '#7f8c8d' : '#27ae60');
-        tb.addEventListener('click', (e) => { e.stopPropagation(); this.setThemePublished(theme, themes[theme], !allPub); });
+        tb.addEventListener('click', (e) => { e.stopPropagation(); this.setThemePublished(theme, themes[theme], !allPub, raw); });
         title.appendChild(tb);
         const rb = document.createElement('button');
         rb.textContent = '✏️ Tema';
         rb.style.cssText = 'margin-left:6px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:#f39c12';
-        rb.addEventListener('click', (e) => { e.stopPropagation(); this.renameTheme(theme, themes[theme]); });
+        rb.addEventListener('click', (e) => { e.stopPropagation(); this.renameTheme(theme, themes[theme], raw); });
         title.appendChild(rb);
+        const mv = document.createElement('button');
+        mv.textContent = '📂 Mover';
+        mv.style.cssText = 'margin-left:6px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:#8e44ad';
+        mv.addEventListener('click', (e) => { e.stopPropagation(); this.moveTheme(theme, themes[theme], raw); });
+        title.appendChild(mv);
       }
       const exercisesDiv = document.createElement('div');
       exercisesDiv.className = 'theme-exercises';
-      exercisesDiv.style.display = this.keepOpen === theme ? 'block' : 'none';
+      exercisesDiv.style.display = (this.openParent === pk && this.openTheme === theme) ? 'block' : 'none';
       themes[theme].forEach((ex) => {
         const item = document.createElement('div');
         item.className = 'exercise-item';
@@ -1400,6 +1499,9 @@ class ChessApp {
         exercisesDiv.appendChild(item);
       });
       title.addEventListener('click', () => {
+        const isOpen = exercisesDiv.style.display !== 'none';
+        c.querySelectorAll(':scope > .theme-section > .theme-exercises').forEach(d => { d.style.display = 'none'; });
+        if (isOpen) { this.openTheme = null; return; }
         this.currentTheme = theme;
         this.currentThemeExercises = themes[theme];
         const firstPending = this.currentThemeExercises.findIndex(ex => !ex.completed);
@@ -1410,6 +1512,8 @@ class ChessApp {
         const items = exercisesDiv.querySelectorAll('.exercise-item');
         if (items[targetIndex]) items[targetIndex].classList.add('active');
         exercisesDiv.style.display = 'block';
+        this.openParent = pk;
+        this.openTheme = theme;
         if (!this.isAdmin()) {
           setTimeout(() => { document.getElementById('board-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
         }
@@ -1418,7 +1522,6 @@ class ChessApp {
       section.appendChild(exercisesDiv);
       c.appendChild(section);
     });
-    this.keepOpen = null;
   }
 
   loadExercise(ex, autoStart) {
@@ -1528,7 +1631,7 @@ class ChessApp {
     try {
       const result = await this.apiRequest('/api/exercises/bulk', {
         method: 'POST',
-        body: JSON.stringify({ exercises, category })
+        body: JSON.stringify({ exercises, category, parent: document.getElementById('pgn-parent').value.trim() })
       });
       document.getElementById('pgn-modal').style.display = 'none';
       alert(`✅ ${result.added} ejercicios agregados.` + (result.skipped ? ` ${result.skipped} ya existían y se omitieron.` : ''));
@@ -1542,6 +1645,7 @@ class ChessApp {
     document.getElementById('manual-modal-title').textContent = '✏️ Editar ejercicio';
     document.getElementById('edit-exercise-id').value = ex.id;
     document.getElementById('m-category').value = ex.category || 'sub12';
+    document.getElementById('m-parent').value = ex.parent || '';
     document.getElementById('m-title').value = ex.title;
     document.getElementById('m-theme').value = ex.theme || '';
     document.getElementById('m-description').value = ex.description || '';
@@ -1572,7 +1676,8 @@ class ChessApp {
       description: document.getElementById('m-description').value.trim(),
       fen: document.getElementById('m-fen').value.trim(),
       color: document.getElementById('m-color').value,
-      moves: document.getElementById('m-moves').value.trim()
+      moves: document.getElementById('m-moves').value.trim(),
+      parent: document.getElementById('m-parent').value.trim()
     };
     if (!exerciseData.theme || exerciseData.theme === 'Sin tema') { alert('❌ El tema no puede estar vacío.'); return; }
     
