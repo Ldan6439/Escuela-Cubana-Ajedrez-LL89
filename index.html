@@ -353,8 +353,8 @@ const CATEGORY_LABELS = {'sub12': '🏆 Sub 12', 'primera': '⭐ Primera Categor
 // ============================================
 // BASE DE DATOS TURSO (conexión directa desde el navegador)
 // ============================================
-const TURSO_URL = 'libsql://ll89-ll89.aws-ap-northeast-1.turso.io'; // URL de tu base (también vale libsql://...)
-const TURSO_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTYxNjI3NDYsImlkIjoiMDFhMjMzYTQtMDAwMS03MDNiLTlkZTYtZWQ1MDc4YWY3NTVjIiwia2lkIjoibjNKTF9GWnlJd3hwS1VwZ3lIS3ZndXNva3hTZjh1QUxNMmlRYTBEaE1MMCIsInJpZCI6ImIwOTJkNTQzLTVkYTMtNDE1Mi1iMTg1LTE5NDExMWIxZDQ5OCJ9.z9wol3B_es4JxGNKgBsCnTmV2MRg2oGu4Yc0cb4sisbedcVLRt3WUIf5Oop4MDtwhyom-niZZ_u67pzHXUjXDQ';              // token de tu base Turso
+const TURSO_URL = 'https://TU-BASE-TU-ORG.turso.io'; // URL de tu base (también vale libsql://...)
+const TURSO_TOKEN = 'PEGA_AQUI_TU_TOKEN';              // token de tu base Turso
 
 const db = {
   async run(stmts) {
@@ -390,53 +390,53 @@ const Api = {
   ready: null,
   init() {
     return this.ready ||= db.run([
-      ["CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
-      ["CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
-      ["CREATE TABLE IF NOT EXISTS exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT)"],
-      ["CREATE TABLE IF NOT EXISTS progress(user_id INTEGER, exercise_id INTEGER, correct_moves INTEGER DEFAULT 0, incorrect_moves INTEGER DEFAULT 0, total_moves INTEGER DEFAULT 0, completed INTEGER DEFAULT 0, PRIMARY KEY(user_id, exercise_id))"]
+      ["CREATE TABLE IF NOT EXISTS ac_users(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
+      ["CREATE TABLE IF NOT EXISTS ac_sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
+      ["CREATE TABLE IF NOT EXISTS ac_exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT)"],
+      ["CREATE TABLE IF NOT EXISTS ac_progress(user_id INTEGER, exercise_id INTEGER, correct_moves INTEGER DEFAULT 0, incorrect_moves INTEGER DEFAULT 0, total_moves INTEGER DEFAULT 0, completed INTEGER DEFAULT 0, PRIMARY KEY(user_id, exercise_id))"]
     ]).catch(e => { this.ready = null; throw e; });
   },
   async auth(token) {
     if (!token) throw fail('Sesión expirada', 401);
-    const [u] = await db.q('SELECT u.id, u.username, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?', [token]);
+    const [u] = await db.q('SELECT u.id, u.username, u.role FROM ac_sessions s JOIN ac_users u ON u.id = s.user_id WHERE s.token = ?', [token]);
     if (!u) throw fail('Sesión expirada', 401);
     return u;
   },
   admin(u) { if (u.role !== 'admin') throw fail('Acceso denegado', 403); },
   async session(u) {
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
-    await db.q('INSERT INTO sessions(token, user_id) VALUES(?, ?)', [token, u.id]);
+    await db.q('INSERT INTO ac_sessions(token, user_id) VALUES(?, ?)', [token, u.id]);
     return {token, user:{id:u.id, username:u.username, role:u.role}};
   },
   userExercises(uid) {
-    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM exercises e LEFT JOIN progress p ON p.exercise_id = e.id AND p.user_id = ? ORDER BY e.id', [uid]);
+    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ORDER BY e.id', [uid]);
   },
   async handle(ep, method, body, token) {
     await this.init();
     body = body || {};
     let m;
     if (ep === '/api/login' && method === 'POST') {
-      const [u] = await db.q('SELECT * FROM users WHERE username = ?', [body.username || '']);
+      const [u] = await db.q('SELECT * FROM ac_users WHERE username = ?', [body.username || '']);
       if (!u || !(await checkPw(body.password || '', u.password))) throw fail('Usuario o contraseña incorrectos');
       return this.session(u);
     }
     if (ep === '/api/register' && method === 'POST') {
       const name = (body.username || '').trim();
       if (name.length < 3 || (body.password || '').length < 4) throw fail('Usuario (mín. 3) y contraseña (mín. 4) requeridos');
-      const [{n}] = await db.q('SELECT COUNT(*) AS n FROM users');
-      const [dup] = await db.q('SELECT id FROM users WHERE username = ?', [name]);
+      const [{n}] = await db.q('SELECT COUNT(*) AS n FROM ac_users');
+      const [dup] = await db.q('SELECT id FROM ac_users WHERE username = ?', [name]);
       if (dup) throw fail('Ese usuario ya existe');
       const role = n === 0 ? 'admin' : 'user'; // el primer usuario registrado es el administrador
-      await db.q('INSERT INTO users(username, password, role) VALUES(?, ?, ?)', [name, await hashPw(body.password), role]);
-      const [u] = await db.q('SELECT * FROM users WHERE username = ?', [name]);
+      await db.q('INSERT INTO ac_users(username, password, role) VALUES(?, ?, ?)', [name, await hashPw(body.password), role]);
+      const [u] = await db.q('SELECT * FROM ac_users WHERE username = ?', [name]);
       return this.session(u);
     }
     const me = await this.auth(token);
     if (ep === '/api/change-password' && method === 'POST') {
-      const [u] = await db.q('SELECT password FROM users WHERE id = ?', [me.id]);
+      const [u] = await db.q('SELECT password FROM ac_users WHERE id = ?', [me.id]);
       if (!(await checkPw(body.currentPassword || '', u.password))) throw fail('Contraseña actual incorrecta');
       if ((body.newPassword || '').length < 4) throw fail('La nueva contraseña es muy corta');
-      await db.q('UPDATE users SET password = ? WHERE id = ?', [await hashPw(body.newPassword), me.id]);
+      await db.q('UPDATE ac_users SET password = ? WHERE id = ?', [await hashPw(body.newPassword), me.id]);
       return {ok:true};
     }
     if (ep === '/api/exercises' && method === 'GET') return this.userExercises(me.id);
@@ -449,24 +449,24 @@ const Api = {
         themes_completed: Object.values(th).filter(a => a.every(Boolean)).length};
     }
     if ((m = ep.match(/^\/api\/progress\/(\d+)$/)) && method === 'POST') {
-      await db.q('INSERT INTO progress(user_id, exercise_id, correct_moves, incorrect_moves, total_moves, completed) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id, exercise_id) DO UPDATE SET correct_moves = excluded.correct_moves, incorrect_moves = excluded.incorrect_moves, total_moves = excluded.total_moves, completed = MAX(progress.completed, excluded.completed)',
+      await db.q('INSERT INTO ac_progress(user_id, exercise_id, correct_moves, incorrect_moves, total_moves, completed) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id, exercise_id) DO UPDATE SET correct_moves = excluded.correct_moves, incorrect_moves = excluded.incorrect_moves, total_moves = excluded.total_moves, completed = MAX(progress.completed, excluded.completed)',
         [me.id, +m[1], body.correct_moves || 0, body.incorrect_moves || 0, body.total_moves || 0, body.completed ? 1 : 0]);
       return {ok:true};
     }
     // ---- Solo administrador ----
     this.admin(me);
     const exArgs = e => [e.category || 'sub12', e.title || '', e.theme || '', e.description || '', e.fen || '', e.color || 'w', e.moves || ''];
-    const ins = 'INSERT INTO exercises(category, title, theme, description, fen, color, moves) VALUES(?,?,?,?,?,?,?)';
-    if (ep === '/api/users' && method === 'GET') return db.q('SELECT id, username, role, created_at FROM users ORDER BY id');
+    const ins = 'INSERT INTO ac_exercises(category, title, theme, description, fen, color, moves) VALUES(?,?,?,?,?,?,?)';
+    if (ep === '/api/users' && method === 'GET') return db.q('SELECT id, username, role, created_at FROM ac_users ORDER BY id');
     if ((m = ep.match(/^\/api\/users\/(\d+)\/progress$/))) return {exercises: await this.userExercises(+m[1])};
     if ((m = ep.match(/^\/api\/users\/(\d+)\/role$/)) && method === 'PUT') {
       if (+m[1] === me.id) throw fail('No puedes cambiar tu propio rol');
-      await db.q('UPDATE users SET role = ? WHERE id = ?', [body.role === 'admin' ? 'admin' : 'user', +m[1]]);
+      await db.q('UPDATE ac_users SET role = ? WHERE id = ?', [body.role === 'admin' ? 'admin' : 'user', +m[1]]);
       return {ok:true};
     }
     if ((m = ep.match(/^\/api\/users\/(\d+)$/)) && method === 'DELETE') {
       if (+m[1] === me.id) throw fail('No puedes eliminarte a ti mismo');
-      await db.run([['DELETE FROM progress WHERE user_id = ?', [+m[1]]], ['DELETE FROM sessions WHERE user_id = ?', [+m[1]]], ['DELETE FROM users WHERE id = ?', [+m[1]]]]);
+      await db.run([['DELETE FROM ac_progress WHERE user_id = ?', [+m[1]]], ['DELETE FROM ac_sessions WHERE user_id = ?', [+m[1]]], ['DELETE FROM ac_users WHERE id = ?', [+m[1]]]]);
       return {ok:true};
     }
     if (ep === '/api/exercises/bulk' && method === 'POST') {
@@ -476,10 +476,10 @@ const Api = {
     }
     if (ep === '/api/exercises' && method === 'POST') { await db.q(ins, exArgs(body)); return {ok:true}; }
     if ((m = ep.match(/^\/api\/exercises\/(\d+)$/))) {
-      if (method === 'PUT') { await db.q('UPDATE exercises SET category=?, title=?, theme=?, description=?, fen=?, color=?, moves=? WHERE id=?', [...exArgs(body), +m[1]]); return {ok:true}; }
-      if (method === 'DELETE') { await db.run([['DELETE FROM progress WHERE exercise_id = ?', [+m[1]]], ['DELETE FROM exercises WHERE id = ?', [+m[1]]]]); return {ok:true}; }
+      if (method === 'PUT') { await db.q('UPDATE ac_exercises SET category=?, title=?, theme=?, description=?, fen=?, color=?, moves=? WHERE id=?', [...exArgs(body), +m[1]]); return {ok:true}; }
+      if (method === 'DELETE') { await db.run([['DELETE FROM ac_progress WHERE exercise_id = ?', [+m[1]]], ['DELETE FROM ac_exercises WHERE id = ?', [+m[1]]]]); return {ok:true}; }
     }
-    if (ep === '/api/clear-all' && method === 'POST') { await db.run([['DELETE FROM progress'], ['DELETE FROM exercises']]); return {ok:true}; }
+    if (ep === '/api/clear-all' && method === 'POST') { await db.run([['DELETE FROM ac_progress'], ['DELETE FROM ac_exercises']]); return {ok:true}; }
     throw fail('Ruta no encontrada: ' + ep, 404);
   }
 };
@@ -1502,4 +1502,3 @@ document.addEventListener('DOMContentLoaded', () => { app = new ChessApp(); });
 </script>
 </body>
 </html>
-
