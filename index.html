@@ -207,7 +207,7 @@ header h1 .accent{color:#d4af37}
 <h3>🔐 Panel de Administrador</h3>
 <button id="users-btn">👥 Ver usuarios registrados</button>
 <button id="upload-pgn-btn">📤 Cargar archivo PGN</button>
-<button id="manual-exercise-btn">➕ Ejercicio manual</button><button id="publish-all-btn" style="background:#27ae60">📢 Publicar todos los ejercicios</button>
+<button id="manual-exercise-btn">➕ Ejercicio manual</button><button id="publish-all-btn" style="background:#27ae60">📢 Publicar todos los ejercicios</button><button id="dedupe-btn" style="background:#8e44ad">🧹 Quitar ejercicios duplicados</button>
 <button id="reports-btn">📋 Ver reportes</button>
 <button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar datos</button>
 </div>
@@ -353,8 +353,8 @@ const CATEGORY_LABELS = {'sub12': '🏆 Sub 12', 'primera': '⭐ Primera Categor
 // ============================================
 // BASE DE DATOS TURSO (conexión directa desde el navegador)
 // ============================================
-const TURSO_URL = 'libsql://ll89-ll89.aws-ap-northeast-1.turso.io'; // URL de tu base (también vale libsql://...)
-const TURSO_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTYxNjI3NDYsImlkIjoiMDFhMjMzYTQtMDAwMS03MDNiLTlkZTYtZWQ1MDc4YWY3NTVjIiwia2lkIjoibjNKTF9GWnlJd3hwS1VwZ3lIS3ZndXNva3hTZjh1QUxNMmlRYTBEaE1MMCIsInJpZCI6ImIwOTJkNTQzLTVkYTMtNDE1Mi1iMTg1LTE5NDExMWIxZDQ5OCJ9.z9wol3B_es4JxGNKgBsCnTmV2MRg2oGu4Yc0cb4sisbedcVLRt3WUIf5Oop4MDtwhyom-niZZ_u67pzHXUjXDQ';              // token de tu base Turso
+const TURSO_URL = 'https://TU-BASE-TU-ORG.turso.io'; // URL de tu base (también vale libsql://...)
+const TURSO_TOKEN = 'PEGA_AQUI_TU_TOKEN';              // token de tu base Turso
 
 const db = {
   async run(stmts) {
@@ -457,9 +457,29 @@ const Api = {
     this.admin(me);
     const exArgs = e => [e.category || 'sub12', e.title || '', e.theme || '', e.description || '', e.fen || '', e.color || 'w', e.moves || ''];
     const ins = 'INSERT INTO ac_exercises(category, title, theme, description, fen, color, moves) VALUES(?,?,?,?,?,?,?)';
+    if (ep === '/api/exercises/dedupe' && method === 'POST') {
+      const g = 'GROUP BY category, theme, title, fen, color, moves';
+      const r = await db.run([
+        ['SELECT COUNT(*) AS n FROM ac_exercises'],
+        ['UPDATE ac_exercises SET published = 1 WHERE id IN (SELECT MIN(id) FROM ac_exercises ' + g + ' HAVING MAX(published) = 1)'],
+        ['DELETE FROM ac_exercises WHERE id NOT IN (SELECT MIN(id) FROM ac_exercises ' + g + ')'],
+        ['DELETE FROM ac_progress WHERE exercise_id NOT IN (SELECT id FROM ac_exercises)'],
+        ['SELECT COUNT(*) AS n FROM ac_exercises']
+      ]);
+      return {removed: r[0][0].n - r[4][0].n, left: r[4][0].n};
+    }
+    if (ep === '/api/themes/rename' && method === 'PUT') {
+      const to = (body.to || '').trim();
+      if (!to) throw fail('El nombre del tema no puede estar vacío');
+      const cat = body.category || 'sub12';
+      if (body.from === 'Sin tema') await db.q("UPDATE ac_exercises SET theme = ? WHERE category = ? AND (theme IS NULL OR TRIM(theme) IN ('', '?', '%'))", [to, cat]);
+      else await db.q('UPDATE ac_exercises SET theme = ? WHERE category = ? AND theme = ?', [to, cat, body.from || '']);
+      return {ok:true};
+    }
     if (ep === '/api/exercises/publish-all' && method === 'POST') { await db.q('UPDATE ac_exercises SET published = 1'); return {ok:true}; }
     if (ep === '/api/themes/publish' && method === 'PUT') {
-      await db.q('UPDATE ac_exercises SET published = ? WHERE category = ? AND theme = ?', [body.published ? 1 : 0, body.category || 'sub12', body.theme || '']);
+      if (body.theme === 'Sin tema') await db.q("UPDATE ac_exercises SET published = ? WHERE category = ? AND (theme IS NULL OR TRIM(theme) IN ('', '?', '%'))", [body.published ? 1 : 0, body.category || 'sub12']);
+      else await db.q('UPDATE ac_exercises SET published = ? WHERE category = ? AND theme = ?', [body.published ? 1 : 0, body.category || 'sub12', body.theme || '']);
       return {ok:true};
     }
     if ((m = ep.match(/^\/api\/exercises\/(\d+)\/publish$/)) && method === 'PUT') {
@@ -479,9 +499,12 @@ const Api = {
       return {ok:true};
     }
     if (ep === '/api/exercises/bulk' && method === 'POST') {
-      const list = (body.exercises || []).map(e => ({...e, category: body.category || e.category}));
+      const key = e => [e.category, e.theme || '', e.title || '', e.moves || ''].join('|');
+      const have = new Set((await db.q('SELECT category, theme, title, moves FROM ac_exercises')).map(key));
+      const all = (body.exercises || []).map(e => ({...e, category: body.category || e.category || 'sub12'}));
+      const list = all.filter(e => { const k = key(e); if (have.has(k)) return false; have.add(k); return true; });
       for (let k = 0; k < list.length; k += 200) await db.run(list.slice(k, k + 200).map(e => [ins, exArgs(e)]));
-      return {added:list.length};
+      return {added:list.length, skipped:all.length - list.length};
     }
     if (ep === '/api/exercises' && method === 'POST') { await db.q(ins, exArgs(body)); return {ok:true}; }
     if ((m = ep.match(/^\/api\/exercises\/(\d+)$/))) {
@@ -721,6 +744,7 @@ class ChessApp {
     });
 
     document.getElementById('publish-all-btn').addEventListener('click', () => this.publishAll());
+    document.getElementById('dedupe-btn').addEventListener('click', () => this.removeDuplicates());
     // ===== ADMIN: BORRAR DATOS =====
     document.getElementById('clear-data-btn').addEventListener('click', async () => {
       if (confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso de la base de datos?')) {
@@ -1241,6 +1265,32 @@ class ChessApp {
     return themeExercises[0].description || 'Practica los ejercicios de este tema.';
   }
 
+  themeKey(ex) {
+    const t = (ex.theme || '').trim();
+    return (!t || t === '?' || t === '%') ? 'Sin tema' : t;
+  }
+
+  async removeDuplicates() {
+    if (!confirm('¿Quitar los ejercicios repetidos? Se conserva una copia de cada uno.')) return;
+    try {
+      const r = await this.apiRequest('/api/exercises/dedupe', { method: 'POST' });
+      await this.loadExercises();
+      await this.loadStats();
+      alert(`✅ Se quitaron ${r.removed} ejercicios duplicados. Quedan ${r.left}.`);
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async renameTheme(theme, list) {
+    const to = (prompt(`Nuevo nombre para el tema "${theme}":`, theme === 'Sin tema' ? '' : theme) || '').trim();
+    if (!to || to === theme) return;
+    try {
+      await this.apiRequest('/api/themes/rename', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, from: theme, to }) });
+      list.forEach(e => { e.theme = to; });
+      this.keepOpen = to;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
   async publishAll() {
     if (!confirm('¿Publicar TODOS los ejercicios cargados para que los vean los usuarios?')) return;
     try {
@@ -1255,7 +1305,7 @@ class ChessApp {
     try {
       await this.apiRequest(`/api/exercises/${ex.id}/publish`, { method: 'PUT', body: JSON.stringify({ published: value }) });
       ex.published = value ? 1 : 0;
-      this.keepOpen = ex.theme;
+      this.keepOpen = this.themeKey(ex);
       this.renderExercises();
     } catch (err) { alert('Error: ' + err.message); }
   }
@@ -1270,15 +1320,13 @@ class ChessApp {
   }
 
   renderExercises() {
-    const exercises = this.allExercises.filter(e => {
-      const cat = e.category || 'sub12';
-      const theme = (e.theme || '').trim();
-      if (cat !== this.currentCategory) return false;
-      if (!theme || theme === 'Sin tema' || theme === '?' || theme === '%') return false;
-      return true;
+    document.querySelectorAll('.category-btn').forEach(b => {
+      const n = this.allExercises.filter(e => (e.category || 'sub12') === b.dataset.category).length;
+      b.textContent = CATEGORY_LABELS[b.dataset.category] + (this.isAdmin() ? ` (${n})` : '');
     });
+    const exercises = this.allExercises.filter(e => (e.category || 'sub12') === this.currentCategory && (this.isAdmin() || this.themeKey(e) !== 'Sin tema'));
     const themes = {};
-    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex); });
+    exercises.forEach(ex => { const theme = this.themeKey(ex); if (!themes[theme]) themes[theme] = []; themes[theme].push(ex); });
     this.renderThemes(themes);
   }
 
@@ -1306,6 +1354,11 @@ class ChessApp {
         tb.style.cssText = 'margin-left:8px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:' + (allPub ? '#7f8c8d' : '#27ae60');
         tb.addEventListener('click', (e) => { e.stopPropagation(); this.setThemePublished(theme, themes[theme], !allPub); });
         title.appendChild(tb);
+        const rb = document.createElement('button');
+        rb.textContent = '✏️ Tema';
+        rb.style.cssText = 'margin-left:6px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:#f39c12';
+        rb.addEventListener('click', (e) => { e.stopPropagation(); this.renameTheme(theme, themes[theme]); });
+        title.appendChild(rb);
       }
       const exercisesDiv = document.createElement('div');
       exercisesDiv.className = 'theme-exercises';
@@ -1484,7 +1537,7 @@ class ChessApp {
         body: JSON.stringify({ exercises, category })
       });
       document.getElementById('pgn-modal').style.display = 'none';
-      alert(`✅ ${exercises.length} ejercicios agregados a la base de datos.`);
+      alert(`✅ ${result.added} ejercicios agregados.` + (result.skipped ? ` ${result.skipped} ya existían y se omitieron.` : ''));
       await this.loadExercises();
     } catch (err) {
       alert('Error: ' + err.message);
