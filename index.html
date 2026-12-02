@@ -159,25 +159,7 @@ header h1 .accent{color:#d4af37}
 <button id="logout-btn">Cerrar Sesión</button>
 </div>
 </header>
-<div id="setup-section" style="display:none">
-<div class="auth-container">
-<h2>🔐 Configuración Inicial</h2>
-<div class="setup-warning">
-<strong>⚠️ Primera vez usando la plataforma</strong><br>
-Crea las credenciales de administrador.
-</div>
-<form id="setup-form">
-<label style="font-weight:bold;color:#333">Usuario administrador:</label>
-<input type="text" id="setup-username" placeholder="Ej: admin" required minlength="3">
-<label style="font-weight:bold;color:#333">Contraseña (mínimo 6 caracteres):</label>
-<input type="password" id="setup-password" placeholder="Mínimo 6 caracteres" required minlength="6">
-<label style="font-weight:bold;color:#333">Confirmar contraseña:</label>
-<input type="password" id="setup-password2" placeholder="Repite la contraseña" required minlength="6">
-<button type="submit">✅ Crear cuenta de administrador</button>
-<p class="error-message" id="setup-error"></p>
-</form>
-</div>
-</div>
+
 <div id="auth-section" style="display:none">
 <div class="auth-container">
 <div class="auth-tabs">
@@ -199,9 +181,9 @@ Crea las credenciales de administrador.
 <p class="error-message" id="register-error"></p>
 <p class="success-message" id="register-success"></p>
 </form>
-<p id="setup-hint" style="display:none;margin-top:1rem;font-size:0.8rem;color:#856404;text-align:center">Si eres el administrador y aún no tienes cuenta, abre esta página añadiendo <code>#setup</code> al final de la dirección.</p>
 </div>
 </div>
+
 <div id="main-content" style="display:none">
 <div class="main-layout">
 <aside class="sidebar">
@@ -223,13 +205,9 @@ Crea las credenciales de administrador.
 </div>
 <div id="admin-panel" style="display:none">
 <h3>🔐 Panel de Administrador</h3>
-<div id="cloud-status" style="font-size:0.75rem;margin-bottom:0.8rem;color:#666"></div>
 <button id="users-btn">👥 Ver usuarios registrados</button>
 <button id="upload-pgn-btn">📤 Cargar archivo PGN</button>
 <button id="manual-exercise-btn">➕ Ejercicio manual</button>
-<button id="github-config-btn" style="background:#24292e">⚙️ Configurar GitHub</button>
-<button id="publish-github-btn" style="background:#27ae60">🚀 Publicar ejercicios</button>
-<button id="sync-github-btn" style="background:#3498db">🔄 Sincronizar</button>
 <button id="reports-btn">📋 Ver reportes</button>
 <button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar datos</button>
 </div>
@@ -253,6 +231,7 @@ Crea las credenciales de administrador.
 </main>
 </div>
 </div>
+
 <div id="pgn-modal" class="modal">
 <div class="modal-content">
 <span class="close" data-modal="pgn-modal">&times;</span>
@@ -269,6 +248,7 @@ Crea las credenciales de administrador.
 <button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer">✅ Confirmar y guardar</button>
 </div>
 </div>
+
 <div id="manual-modal" class="modal">
 <div class="modal-content">
 <span class="close" data-modal="manual-modal">&times;</span>
@@ -300,6 +280,7 @@ Crea las credenciales de administrador.
 </form>
 </div>
 </div>
+
 <div id="reports-modal" class="modal">
 <div class="modal-content" style="max-width:800px">
 <span class="close" data-modal="reports-modal">&times;</span>
@@ -318,6 +299,7 @@ Crea las credenciales de administrador.
 <button id="copy-report-btn" class="copy-btn">📋 Copiar informe</button>
 </div>
 </div>
+
 <div id="users-modal" class="modal">
 <div class="modal-content" style="max-width:800px">
 <span class="close" data-modal="users-modal">&times;</span>
@@ -327,6 +309,7 @@ Crea las credenciales de administrador.
 <div id="users-list" class="users-list-container"></div>
 </div>
 </div>
+
 <div id="user-progress-modal" class="modal">
 <div class="modal-content" style="max-width:800px">
 <span class="close" data-modal="user-progress-modal">&times;</span>
@@ -335,34 +318,7 @@ Crea las credenciales de administrador.
 <button id="copy-user-progress-btn" class="copy-btn">📋 Copiar informe</button>
 </div>
 </div>
-<div id="github-config-modal" class="modal">
-<div class="modal-content" style="max-width:600px">
-<span class="close" data-modal="github-config-modal">&times;</span>
-<h2>⚙️ Configuración de GitHub</h2>
-<div class="github-config-info">
-<strong>📌 ¿Cómo obtener el Token?</strong><br>
-1. Ve a <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a><br>
-2. "Generate new token (classic)"<br>
-3. Permiso: <strong>repo</strong> (full control)<br>
-4. Copia el token y pégalo aquí<br><br>
-<strong>⚠️ El token se guarda SOLO en tu navegador.</strong>
-</div>
-<label>Token de GitHub:</label>
-<input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
-<label>Usuario u Organización:</label>
-<input type="text" id="gh-owner" placeholder="Ej: miusuario" required>
-<label>Nombre del Repositorio:</label>
-<input type="text" id="gh-repo" placeholder="Ej: chess-training" required>
-<label>Rama (Branch):</label>
-<input type="text" id="gh-branch" value="main" required>
-<label>Ruta del archivo JSON:</label>
-<input type="text" id="gh-path" value="ejercicios.json" required>
-<button id="save-github-config-btn" style="width:100%;padding:1rem;background:linear-gradient(135deg,#24292e 0%,#444 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:15px;font-weight:600">💾 Guardar configuración</button>
-<button id="test-github-config-btn" style="width:100%;padding:0.8rem;background:#3498db;color:white;border:none;border-radius:8px;font-size:0.95rem;cursor:pointer;margin-top:8px;font-weight:600">🔌 Probar conexión</button>
-<p class="error-message" id="gh-config-error"></p>
-<p class="success-message" id="gh-config-success"></p>
-</div>
-</div>
+
 <div id="password-modal" class="modal">
 <div class="modal-content" style="max-width:450px">
 <span class="close" data-modal="password-modal">&times;</span>
@@ -380,30 +336,26 @@ Crea las credenciales de administrador.
 </form>
 </div>
 </div>
+
 <script>
 const PIECE_EMOJIS = {
   'w': {'k': '♔', 'q': '♕', 'r': '♖', 'b': '♗', 'n': '♘', 'p': '♙'},
   'b': {'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟'}
 };
+
 const PIECE_IMAGES = {
   'w': {'k': 'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg', 'q': 'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg', 'r': 'https://upload.wikimedia.org/wikipedia/commons/7/72/Chess_rlt45.svg', 'b': 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Chess_blt45.svg', 'n': 'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg', 'p': 'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg'},
   'b': {'k': 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg', 'q': 'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg', 'r': 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg', 'b': 'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg', 'n': 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg', 'p': 'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg'}
 };
+
 const CATEGORY_LABELS = {'sub12': '🏆 Sub 12', 'primera': '⭐ Primera Categoría'};
-// URL de tu Firebase Realtime Database (sin barra final). Ej: 'https://mi-academia-default-rtdb.firebaseio.com'
-// Sirve para que los usuarios registrados y su progreso lleguen al administrador desde cualquier dispositivo.
-const CLOUD_URL = '';
-async function hashPassword(password) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(password);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-async function verifyPassword(password, hash) {
-  const hashed = await hashPassword(password);
-  return hashed === hash;
-}
+
+// ============================================
+// CONFIGURACIÓN DEL BACKEND (Turso)
+// ============================================
+// Cambia esta URL por la URL de tu servidor backend
+const API_BASE = ''; // Si está en el mismo dominio, déjalo vacío. Si no, pon 'https://tu-servidor.com'
+
 class ChessApp {
   constructor() {
     this.chess = new Chess();
@@ -420,115 +372,123 @@ class ChessApp {
     this.selectedSquare = null;
     this.lastError = false;
     this.selectedUserForProgress = null;
-    this.user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    this.user = null;
+    this.token = localStorage.getItem('token') || null;
     this.allExercises = [];
     this.allUsers = [];
-    this.allProgress = {};
     this.init();
   }
-  isAdmin() {
-    if (!this.user) return false;
-    const u = this.allUsers.find(x => x.id === this.user.id);
-    return !!u && u.role === 'admin';
+
+  // Helper para hacer peticiones autenticadas
+  async apiRequest(endpoint, options = {}) {
+    const url = `${API_BASE}${endpoint}`;
+    const headers = {
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    }
+    const response = await fetch(url, { ...options, headers });
+    if (response.status === 401) {
+      // Token inválido o expirado
+      this.logout();
+      throw new Error('Sesión expirada');
+    }
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Error desconocido' }));
+      throw new Error(error.error || `Error ${response.status}`);
+    }
+    return response.json();
   }
+
+  isAdmin() {
+    return this.user && this.user.role === 'admin';
+  }
+
+  logout() {
+    this.token = null;
+    this.user = null;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    location.reload();
+  }
+
   async init() {
     this.setupEventListeners();
-    await this.loadUsers();
-    if (this.user) {
-      const fresh = this.allUsers.find(u => u.id === this.user.id);
-      if (!fresh) {
-        localStorage.removeItem('currentUser');
-        this.user = null;
-      } else {
-        this.user.role = fresh.role;
-        this.showMainContent();
-        await this.loadFromGitHub();
-        this.loadStats();
-        return;
+    
+    // Si hay token guardado, intentar restaurar sesión
+    if (this.token) {
+      try {
+        const userData = JSON.parse(localStorage.getItem('user') || 'null');
+        if (userData) {
+          this.user = userData;
+          this.showMainContent();
+          await this.loadExercises();
+          await this.loadStats();
+          return;
+        }
+      } catch (e) {
+        console.error('Error restaurando sesión:', e);
       }
     }
-    const hasAdmin = this.allUsers.some(u => u.role === 'admin');
-    if (!hasAdmin && location.hash === '#setup') this.showSetup();
-    else this.showAuthSection();
+    
+    this.showAuthSection();
   }
-  showSetup() {
-    document.getElementById('setup-section').style.display = 'flex';
-    document.getElementById('auth-section').style.display = 'none';
-    document.getElementById('main-content').style.display = 'none';
-    document.getElementById('user-info').style.display = 'none';
-  }
+
   showAuthSection() {
-    document.getElementById('setup-section').style.display = 'none';
     document.getElementById('auth-section').style.display = 'flex';
     document.getElementById('main-content').style.display = 'none';
     document.getElementById('user-info').style.display = 'none';
-    document.getElementById('setup-hint').style.display = this.allUsers.some(u => u.role === 'admin') ? 'none' : 'block';
   }
+
   showMainContent() {
-    document.getElementById('setup-section').style.display = 'none';
     document.getElementById('auth-section').style.display = 'none';
     document.getElementById('main-content').style.display = 'block';
     document.getElementById('user-info').style.display = 'flex';
     document.getElementById('username-display').textContent = this.user.username + (this.isAdmin() ? ' 👑' : '');
+    
+    // ✅ OCULTAR panel admin por defecto - solo mostrar si es admin
     document.getElementById('admin-panel').style.display = 'none';
     document.getElementById('change-pass-btn').style.display = 'none';
+    
     if (this.isAdmin()) {
       document.getElementById('admin-panel').style.display = 'block';
       document.getElementById('change-pass-btn').style.display = 'inline-block';
-      document.getElementById('cloud-status').textContent = this.cloudOn()
-        ? '☁️ Usuarios y progreso en la nube: activo'
-        : '⚠️ Sin nube configurada: solo verás usuarios y progreso de este navegador (ver CLOUD_URL).';
     }
+    
     this.renderBoard();
   }
+
   setupEventListeners() {
-    document.getElementById('setup-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = document.getElementById('setup-username').value.trim();
-      const password = document.getElementById('setup-password').value;
-      const password2 = document.getElementById('setup-password2').value;
-      const errorEl = document.getElementById('setup-error');
-      errorEl.textContent = '';
-      if (username.length < 3) { errorEl.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
-      if (password.length < 6) { errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
-      if (password !== password2) { errorEl.textContent = 'Las contraseñas no coinciden'; return; }
-      await this.loadUsers();
-      if (this.allUsers.some(u => u.role === 'admin')) { errorEl.textContent = 'Ya existe un administrador.'; return; }
-      if (this.allUsers.find(u => u.username.toLowerCase() === username.toLowerCase())) { errorEl.textContent = 'Este usuario ya existe'; return; }
-      const adminUser = { id: Date.now(), username: username, passwordHash: await hashPassword(password), role: 'admin', createdAt: new Date().toISOString() };
-      try { await this.saveUser(adminUser); }
-      catch (err) { errorEl.textContent = 'No se pudo guardar en el servidor: ' + err.message; return; }
-      this.user = { id: adminUser.id, username: adminUser.username, role: 'admin' };
-      localStorage.setItem('currentUser', JSON.stringify(this.user));
-      alert('✅ Cuenta de administrador creada exitosamente.');
-      location.hash = '';
-      this.showMainContent();
-      await this.loadFromGitHub();
-      this.loadStats();
-    });
+    // ===== LOGIN =====
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
       const errorEl = document.getElementById('login-error');
       errorEl.textContent = '';
-      await this.loadUsers();
-      const user = this.allUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
-      if (!user) { errorEl.textContent = 'Usuario no encontrado'; return; }
-      let valid = false;
-      if (user.passwordHash) { valid = await verifyPassword(password, user.passwordHash); }
-      else if (user.password) {
-        valid = (password === user.password);
-        if (valid) { user.passwordHash = await hashPassword(password); delete user.password; await this.saveUser(user).catch(() => {}); }
-      }
-      if (valid) {
-        this.user = { id: user.id, username: user.username, role: user.role };
-        localStorage.setItem('currentUser', JSON.stringify(this.user));
+      
+      try {
+        const data = await this.apiRequest('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        
+        this.token = data.token;
+        this.user = data.user;
+        localStorage.setItem('token', this.token);
+        localStorage.setItem('user', JSON.stringify(this.user));
+        
         this.showMainContent();
-        await this.loadFromGitHub();
-        this.loadStats();
-      } else { errorEl.textContent = 'Contraseña incorrecta'; }
+        await this.loadExercises();
+        await this.loadStats();
+      } catch (err) {
+        errorEl.textContent = err.message || 'Error al iniciar sesión';
+      }
     });
+
+    // ===== REGISTRO =====
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('register-username').value.trim();
@@ -537,54 +497,62 @@ class ChessApp {
       const successEl = document.getElementById('register-success');
       errorEl.textContent = '';
       successEl.textContent = '';
-      if (username.length < 3) { errorEl.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
-      if (password.length < 6) { errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
-      await this.loadUsers();
-      if (this.allUsers.find(u => u.username.toLowerCase() === username.toLowerCase())) { errorEl.textContent = 'El usuario ya existe'; return; }
-      const newUser = { id: Date.now(), username: username, passwordHash: await hashPassword(password), role: 'user', createdAt: new Date().toISOString() };
-      try { await this.saveUser(newUser); }
-      catch (err) { errorEl.textContent = 'No se pudo registrar (sin conexión al servidor). Intenta de nuevo.'; return; }
-      this.user = { id: newUser.id, username: newUser.username, role: 'user' };
-      localStorage.setItem('currentUser', JSON.stringify(this.user));
-      successEl.textContent = '✅ Registro exitoso. Iniciando sesión...';
-      setTimeout(async () => {
-        this.showMainContent();
-        await this.loadFromGitHub();
-        this.loadStats();
-      }, 800);
+      
+      try {
+        const data = await this.apiRequest('/api/register', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        
+        this.token = data.token;
+        this.user = data.user;
+        localStorage.setItem('token', this.token);
+        localStorage.setItem('user', JSON.stringify(this.user));
+        
+        successEl.textContent = '✅ Registro exitoso. Iniciando sesión...';
+        setTimeout(async () => {
+          this.showMainContent();
+          await this.loadExercises();
+          await this.loadStats();
+        }, 1500);
+      } catch (err) {
+        errorEl.textContent = err.message || 'Error al registrarse';
+      }
     });
+
+    // ===== CAMBIAR CONTRASEÑA =====
     document.getElementById('change-pass-btn').addEventListener('click', () => {
       document.getElementById('password-modal').style.display = 'block';
       document.getElementById('change-password-form').reset();
       document.getElementById('password-error').textContent = '';
       document.getElementById('password-success').textContent = '';
     });
+
     document.getElementById('change-password-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const currentPass = document.getElementById('current-password').value;
-      const newPass = document.getElementById('new-password').value;
-      const newPass2 = document.getElementById('new-password2').value;
+      const currentPassword = document.getElementById('current-password').value;
+      const newPassword = document.getElementById('new-password').value;
       const errorEl = document.getElementById('password-error');
       const successEl = document.getElementById('password-success');
       errorEl.textContent = '';
       successEl.textContent = '';
-      if (newPass.length < 6) { errorEl.textContent = 'La nueva contraseña debe tener al menos 6 caracteres'; return; }
-      if (newPass !== newPass2) { errorEl.textContent = 'Las contraseñas nuevas no coinciden'; return; }
-      const users = JSON.parse(localStorage.getItem('users') || '[]');
-      const userIndex = users.findIndex(u => u.id === this.user.id);
-      if (userIndex === -1) { errorEl.textContent = 'Error: usuario no encontrado'; return; }
-      const user = users[userIndex];
-      let currentValid = false;
-      if (user.passwordHash) { currentValid = await verifyPassword(currentPass, user.passwordHash); }
-      else if (user.password) { currentValid = (currentPass === user.password); }
-      if (!currentValid) { errorEl.textContent = 'La contraseña actual es incorrecta'; return; }
-      users[userIndex].passwordHash = await hashPassword(newPass);
-      delete users[userIndex].password;
-      await this.saveUser(users[userIndex]);
-      successEl.textContent = '✅ Contraseña actualizada';
-      setTimeout(() => { document.getElementById('password-modal').style.display = 'none'; }, 1500);
+      
+      try {
+        await this.apiRequest('/api/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        successEl.textContent = '✅ Contraseña actualizada';
+        setTimeout(() => { document.getElementById('password-modal').style.display = 'none'; }, 1500);
+      } catch (err) {
+        errorEl.textContent = err.message;
+      }
     });
-    document.getElementById('logout-btn').addEventListener('click', () => { localStorage.removeItem('currentUser'); location.reload(); });
+
+    // ===== LOGOUT =====
+    document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+
+    // ===== TABS LOGIN/REGISTER =====
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', e => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -594,9 +562,13 @@ class ChessApp {
         document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
       });
     });
+
+    // ===== ADMIN: USUARIOS =====
     document.getElementById('users-btn').addEventListener('click', () => this.showUsersList());
     document.getElementById('search-users').addEventListener('input', () => this.filterUsersList());
     document.getElementById('copy-user-progress-btn').addEventListener('click', () => this.copyUserProgressReport());
+
+    // ===== ADMIN: PGN =====
     document.getElementById('upload-pgn-btn').addEventListener('click', () => {
       document.getElementById('pgn-modal').style.display = 'block';
       document.getElementById('pgn-file-input').value = '';
@@ -604,6 +576,8 @@ class ChessApp {
       document.getElementById('pgn-preview').innerHTML = '';
       document.getElementById('confirm-pgn-btn').style.display = 'none';
     });
+
+    // ===== ADMIN: EJERCICIO MANUAL =====
     document.getElementById('manual-exercise-btn').addEventListener('click', () => {
       document.getElementById('manual-modal-title').textContent = '➕ Crear ejercicio manual';
       document.getElementById('edit-exercise-id').value = '';
@@ -611,33 +585,46 @@ class ChessApp {
       document.getElementById('m-category').value = this.currentCategory;
       document.getElementById('manual-modal').style.display = 'block';
     });
-    document.getElementById('github-config-btn').addEventListener('click', () => this.showGithubConfig());
-    document.getElementById('save-github-config-btn').addEventListener('click', () => this.saveGithubConfig());
-    document.getElementById('test-github-config-btn').addEventListener('click', () => this.testGithubConnection());
-    document.getElementById('publish-github-btn').addEventListener('click', () => this.publishToGithub());
-    document.getElementById('sync-github-btn').addEventListener('click', () => this.loadFromGitHub());
+
+    // ===== ADMIN: REPORTES =====
     document.getElementById('reports-btn').addEventListener('click', () => this.showReports());
     document.getElementById('copy-report-btn').addEventListener('click', () => this.copyReport());
     document.getElementById('user-select').addEventListener('change', e => this.loadUserReport(e.target.value));
-    document.getElementById('theme-select').addEventListener('change', () => { const userId = document.getElementById('user-select').value; if (userId) this.loadUserReport(userId); });
-    document.getElementById('clear-data-btn').addEventListener('click', () => {
-      if (confirm('¿Seguro que quieres borrar TODOS los ejercicios locales y progreso?')) {
-        localStorage.removeItem('exercises_local');
-        const keys = Object.keys(localStorage);
-        keys.forEach(k => { if (k.startsWith('progress_')) localStorage.removeItem(k) });
-        this.loadFromGitHub();
-        this.loadStats();
-        alert('Datos locales borrados.');
+    document.getElementById('theme-select').addEventListener('change', () => {
+      const userId = document.getElementById('user-select').value;
+      if (userId) this.loadUserReport(userId);
+    });
+
+    // ===== ADMIN: BORRAR DATOS =====
+    document.getElementById('clear-data-btn').addEventListener('click', async () => {
+      if (confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso de la base de datos?')) {
+        try {
+          await this.apiRequest('/api/clear-all', { method: 'POST' });
+          await this.loadExercises();
+          await this.loadStats();
+          alert('Datos borrados correctamente.');
+        } catch (err) {
+          alert('Error: ' + err.message);
+        }
       }
     });
+
+    // ===== PGN FILE =====
     document.getElementById('pgn-file-input').addEventListener('change', e => this.handlePgnFile(e));
-    document.getElementById('pgn-category').addEventListener('change', () => { const f = document.getElementById('pgn-file-input'); if (f.files[0]) this.handlePgnFile({ target: f }); });
     document.getElementById('confirm-pgn-btn').addEventListener('click', () => this.confirmPgnImport());
-    document.getElementById('manual-form').addEventListener('submit', e => { e.preventDefault(); this.saveManualExercise() });
-    document.querySelectorAll('.close').forEach(btn => { btn.addEventListener('click', () => { document.getElementById(btn.dataset.modal).style.display = 'none' }); });
+    document.getElementById('manual-form').addEventListener('submit', e => { e.preventDefault(); this.saveManualExercise(); });
+
+    // ===== MODALES =====
+    document.querySelectorAll('.close').forEach(btn => {
+      btn.addEventListener('click', () => { document.getElementById(btn.dataset.modal).style.display = 'none'; });
+    });
+
+    // ===== TABLERO =====
     document.getElementById('reset-btn').addEventListener('click', () => this.resetExercise());
     document.getElementById('retry-btn').addEventListener('click', () => this.retryExercise());
     document.getElementById('next-btn').addEventListener('click', () => this.nextExercise());
+
+    // ===== CATEGORÍAS =====
     document.querySelectorAll('.category-btn').forEach(btn => {
       btn.addEventListener('click', e => {
         document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
@@ -646,254 +633,70 @@ class ChessApp {
         this.renderExercises();
       });
     });
-    window.addEventListener('click', e => { if (e.target.classList.contains('modal')) { e.target.style.display = 'none' } });
+
+    // Cerrar modal al hacer clic fuera
+    window.addEventListener('click', e => {
+      if (e.target.classList.contains('modal')) { e.target.style.display = 'none'; }
+    });
   }
-  getGithubConfig() {
-    return JSON.parse(localStorage.getItem('github_config') || 'null');
-  }
-  async loadFromGitHub() {
+
+  // ============================================
+  // CARGAR EJERCICIOS DESDE BACKEND
+  // ============================================
+  async loadExercises() {
     const status = document.getElementById('sync-status');
     status.className = 'sync-status loading';
-    status.textContent = '⏳ Cargando desde GitHub...';
+    status.textContent = '⏳ Cargando...';
+    
     try {
-      await this.loadUsers();
-      await this.loadExercisesFromGitHub();
-      if (this.isAdmin()) await this.loadAllProgress(); else this.syncLocalProgress();
+      const exercises = await this.apiRequest('/api/exercises');
+      this.allExercises = exercises || [];
+      this.renderExercises();
       status.className = 'sync-status ok';
-      status.textContent = this.isAdmin()
-        ? `✅ ${this.allExercises.length} ejercicios | ${this.allUsers.length} usuarios`
-        : `✅ ${this.allExercises.length} ejercicios`;
-      if (this.cloudOn() && !this.cloudOk) { status.className = 'sync-status error'; status.textContent += ' | ⚠️ sin conexión a la nube'; }
-    } catch (e) {
+      status.textContent = `✅ ${this.allExercises.length} ejercicios cargados`;
+    } catch (err) {
       status.className = 'sync-status error';
       status.textContent = '❌ Error al cargar';
-      console.error(e);
+      console.error(err);
     }
   }
-  normalizeExercises(data) {
-    const out = [];
-    if (Array.isArray(data)) data.forEach(e => out.push(e));
-    else if (data && typeof data === 'object') {
-      const src = data.categorias || data;
-      Object.keys(src).forEach(cat => { if (Array.isArray(src[cat])) src[cat].forEach(e => out.push({ ...e, category: cat })); });
+
+  // ============================================
+  // CARGAR ESTADÍSTICAS
+  // ============================================
+  async loadStats() {
+    try {
+      const stats = await this.apiRequest('/api/stats');
+      document.getElementById('completed-count').textContent = stats.completed_exercises || 0;
+      document.getElementById('accuracy-percent').textContent = (stats.accuracy || 0) + '%';
+      document.getElementById('themes-count').textContent = stats.themes_completed || 0;
+      const pct = stats.total_exercises > 0 ? ((stats.completed_exercises || 0) / stats.total_exercises * 100) : 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    } catch (err) {
+      console.error('Error cargando stats:', err);
     }
-    return out.filter(e => e && e.moves).map(e => ({ ...e, category: CATEGORY_LABELS[e.category] ? e.category : 'sub12' }));
   }
-  groupByCategory(list) {
-    const out = {};
-    Object.keys(CATEGORY_LABELS).forEach(c => { out[c] = []; });
-    list.forEach(e => { const c = CATEGORY_LABELS[e.category] ? e.category : 'sub12'; out[c].push({ ...e, category: c }); });
-    return out;
-  }
-  setActiveCategoryButton() {
-    document.querySelectorAll('.category-btn').forEach(b => b.classList.toggle('active', b.dataset.category === this.currentCategory));
-  }
-  async loadExercisesFromGitHub() {
-    let remote = [];
-    const cfg = this.getGithubConfig();
-    let loaded = false;
-    // El administrador lee por la API (sin retraso de GitHub Pages); los usuarios leen el ejercicios.json publicado.
-    if (this.isAdmin() && cfg && cfg.token) {
-      try {
-        const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}&t=${Date.now()}`, {
-          headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github.raw+json' }, cache: 'no-store'
-        });
-        if (r.ok) { remote = this.normalizeExercises(await r.json()); loaded = true; }
-      } catch (e) { console.log('API de GitHub no disponible:', e.message); }
-    }
-    if (!loaded) {
-      try {
-        const r = await fetch('./ejercicios.json?t=' + Date.now(), { cache: 'no-store' });
-        if (r.ok) remote = this.normalizeExercises(await r.json());
-      } catch (e) { console.log('No se pudo cargar ejercicios.json:', e.message); }
-    }
-    let merged = remote;
-    if (this.isAdmin()) {
-      // Solo el administrador ve sus cambios locales pendientes de publicar.
-      const deleted = new Set(JSON.parse(localStorage.getItem('exercises_deleted') || '[]').map(String));
-      const map = new Map();
-      remote.filter(e => !deleted.has(String(e.id))).forEach(e => map.set(String(e.id), e));
-      this.normalizeExercises(JSON.parse(localStorage.getItem('exercises_local') || '[]')).forEach(e => map.set(String(e.id), e));
-      merged = Array.from(map.values());
-    }
-    this.allExercises = merged;
-    this.renderExercises();
-  }
-  // ---------- Nube compartida (usuarios y progreso) ----------
-  cloudOn() { return !!CLOUD_URL; }
-  async cloudReq(path, method, body) {
-    const r = await fetch(`${CLOUD_URL}/${path}.json`, { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body) });
-    if (!r.ok) throw new Error('nube ' + r.status);
-    return r.json();
-  }
+
+  // ============================================
+  // CARGAR USUARIOS (solo admin)
+  // ============================================
   async loadUsers() {
-    let list = null;
-    this.cloudOk = false;
-    if (this.cloudOn()) {
-      try { const d = await this.cloudReq('users'); list = Object.values(d || {}); this.cloudOk = true; }
-      catch (e) { console.log('No se pudo leer usuarios de la nube:', e.message); }
-    }
-    if (!list) list = JSON.parse(localStorage.getItem('users') || '[]');
-    this.allUsers = list;
-    localStorage.setItem('users', JSON.stringify(list));
-  }
-  async saveUser(user) {
-    if (this.cloudOn()) await this.cloudReq('users/' + user.id, 'PUT', user);
-    const i = this.allUsers.findIndex(u => u.id === user.id);
-    if (i >= 0) this.allUsers[i] = user; else this.allUsers.push(user);
-    localStorage.setItem('users', JSON.stringify(this.allUsers));
-  }
-  async removeUser(userId) {
-    if (this.cloudOn()) {
-      await this.cloudReq('users/' + userId, 'DELETE');
-      await this.cloudReq('progress/' + userId, 'DELETE');
-    }
-    this.allUsers = this.allUsers.filter(u => u.id !== userId);
-    localStorage.setItem('users', JSON.stringify(this.allUsers));
-  }
-  async loadAllProgress() {
-    this.allProgress = {};
-    if (!this.cloudOn()) return;
-    try { this.allProgress = (await this.cloudReq('progress')) || {}; }
-    catch (e) { console.log('No se pudo leer el progreso de la nube:', e.message); }
-  }
-  async refreshShared() {
-    try { await this.loadUsers(); if (this.isAdmin()) await this.loadAllProgress(); } catch (e) { console.log(e); }
-  }
-  safeKey(id) { return String(id).replace(/[.#$\/\[\]]/g, '_'); }
-  pushProgress(exId, data) {
-    if (!this.cloudOn() || !this.user) return;
-    this.cloudReq(`progress/${this.user.id}/${this.safeKey(exId)}`, 'PUT', data).catch(e => console.log('Progreso no enviado:', e.message));
-  }
-  syncLocalProgress() {
-    if (!this.cloudOn() || !this.user) return;
-    this.allExercises.forEach(ex => {
-      const raw = localStorage.getItem(`progress_${this.user.id}_${ex.id}`);
-      if (raw) this.pushProgress(ex.id, JSON.parse(raw));
-    });
-  }
-  getProgressOf(userId, exId) {
-    if (this.user && userId == this.user.id) return JSON.parse(localStorage.getItem(`progress_${userId}_${exId}`) || '{}');
-    const m = this.allProgress[userId];
-    return (m && m[this.safeKey(exId)]) || JSON.parse(localStorage.getItem(`progress_${userId}_${exId}`) || '{}');
-  }
-  async publishFile(config, path, data, label) {
-    const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${path}?ref=${config.branch}`;
-    // Obtener SHA actual
-    const getResp = await fetch(url, {
-      headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
-    });
-    let sha = null;
-    if (getResp.ok) {
-      const getData = await getResp.json();
-      sha = getData.sha;
-    }
-    // Codificar contenido
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
-    const body = {
-      message: `Actualizar ${label} (${Array.isArray(data) ? data.length : Object.values(data).flat().length} ${label}) - ${new Date().toLocaleString()}`,
-      content: content,
-      branch: config.branch
-    };
-    if (sha) body.sha = sha;
-    // Publicar
-    const putResp = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Authorization': 'Bearer ' + config.token,
-        'Accept': 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(body)
-    });
-    if (!putResp.ok) {
-      const errData = await putResp.json().catch(() => ({}));
-      throw new Error(`Error al publicar ${label}: ${putResp.status} - ${errData.message || 'desconocido'}`);
-    }
-    return true;
-  }
-  showGithubConfig() {
-    if (!this.isAdmin()) return;
-    const config = this.getGithubConfig();
-    document.getElementById('gh-token').value = config ? config.token : '';
-    document.getElementById('gh-owner').value = config ? config.owner : '';
-    document.getElementById('gh-repo').value = config ? config.repo : '';
-    document.getElementById('gh-branch').value = config ? config.branch : 'main';
-    document.getElementById('gh-path').value = config ? config.path : 'ejercicios.json';
-    document.getElementById('gh-config-error').textContent = '';
-    document.getElementById('gh-config-success').textContent = '';
-    document.getElementById('github-config-modal').style.display = 'block';
-  }
-  saveGithubConfig() {
-    const config = {
-      token: document.getElementById('gh-token').value.trim(),
-      owner: document.getElementById('gh-owner').value.trim(),
-      repo: document.getElementById('gh-repo').value.trim(),
-      branch: document.getElementById('gh-branch').value.trim() || 'main',
-      path: document.getElementById('gh-path').value.trim() || 'ejercicios.json'
-    };
-    if (!config.owner || !config.repo || !config.token) {
-      document.getElementById('gh-config-error').textContent = 'Todos los campos son obligatorios';
-      return;
-    }
-    localStorage.setItem('github_config', JSON.stringify(config));
-    document.getElementById('gh-config-success').textContent = '✅ Configuración guardada';
-    setTimeout(() => { document.getElementById('github-config-modal').style.display = 'none'; }, 1000);
-  }
-  async testGithubConnection() {
-    const config = this.getGithubConfig();
-    if (!config || !config.token) {
-      document.getElementById('gh-config-error').textContent = 'Configura primero el token';
-      return;
-    }
     try {
-      const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${config.path}?ref=${config.branch}`;
-      const response = await fetch(url, {
-        headers: { 'Authorization': 'Bearer ' + config.token, 'Accept': 'application/vnd.github.v3+json' }
-      });
-      if (response.ok || response.status === 404) {
-        document.getElementById('gh-config-success').textContent = '✅ Conexión exitosa' + (response.status === 404 ? ' (archivo no existe aún)' : '');
-        document.getElementById('gh-config-error').textContent = '';
-      } else {
-        document.getElementById('gh-config-error').textContent = '❌ Error ' + response.status;
-        document.getElementById('gh-config-success').textContent = '';
-      }
-    } catch (e) {
-      document.getElementById('gh-config-error').textContent = '❌ Error de conexión: ' + e.message;
+      const users = await this.apiRequest('/api/users');
+      this.allUsers = users || [];
+    } catch (err) {
+      console.error('Error cargando usuarios:', err);
+      this.allUsers = [];
     }
   }
-  async publishToGithub(quiet) {
-    if (!this.isAdmin()) { alert('Solo el administrador puede publicar'); return; }
-    const config = this.getGithubConfig();
-    if (!config || !config.token) {
-      alert('⚠️ Configura primero GitHub');
-      this.showGithubConfig();
-      return;
-    }
-    const status = document.getElementById('sync-status');
-    status.className = 'sync-status loading';
-    status.textContent = '🚀 Publicando...';
-    try {
-      await this.publishFile(config, config.path, this.groupByCategory(this.allExercises), 'ejercicios');
-      localStorage.removeItem('exercises_local');
-      localStorage.removeItem('exercises_deleted');
-      status.className = 'sync-status ok';
-      status.textContent = `✅ Publicado: ${this.allExercises.length} ejercicios`;
-      if (!quiet) alert(`✅ Publicado en ${config.path}:\n• ${this.allExercises.length} ejercicios, agrupados por categoría\n\nLos usuarios los verán al recargar (GitHub Pages puede tardar unos minutos).`);
-    } catch (e) {
-      status.className = 'sync-status error';
-      status.textContent = '❌ Error';
-      alert('❌ Error: ' + e.message);
-    }
-  }
-  async autoPublish() {
-    const c = this.getGithubConfig();
-    if (c && c.token) await this.publishToGithub(true);
-    else alert('✅ Guardado en este navegador.\nConfigura GitHub y pulsa "🚀 Publicar ejercicios" para que los usuarios los vean.');
-  }
+
+  // ============================================
+  // GESTIÓN DE USUARIOS
+  // ============================================
   async showUsersList() {
-    if (!this.isAdmin()) return;
-    await this.refreshShared();
+    if (!this.isAdmin()) { alert('Acceso denegado'); return; }
+    await this.loadUsers();
+    
     const adminCount = this.allUsers.filter(u => u.role === 'admin').length;
     const userCount = this.allUsers.filter(u => u.role === 'user').length;
     document.getElementById('users-summary').innerHTML = `
@@ -904,6 +707,7 @@ class ChessApp {
     this.renderUsersList(this.allUsers);
     document.getElementById('users-modal').style.display = 'block';
   }
+
   renderUsersList(users) {
     const container = document.getElementById('users-list');
     container.innerHTML = '';
@@ -914,7 +718,7 @@ class ChessApp {
     users.forEach(u => {
       const row = document.createElement('div');
       row.className = 'user-row' + (u.role === 'admin' ? ' admin' : '');
-      const createdAt = u.createdAt ? new Date(u.createdAt).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Fecha desconocida';
+      const createdAt = u.created_at ? new Date(u.created_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Fecha desconocida';
       const isAdmin = u.role === 'admin';
       const isSelf = u.id === this.user.id;
       row.innerHTML = `
@@ -932,59 +736,85 @@ class ChessApp {
       container.appendChild(row);
     });
   }
+
   filterUsersList() {
     const search = document.getElementById('search-users').value.toLowerCase().trim();
     const filtered = search === '' ? this.allUsers : this.allUsers.filter(u => u.username.toLowerCase().includes(search));
     this.renderUsersList(filtered);
   }
+
   async toggleUserRole(userId) {
     if (!this.isAdmin()) return;
     const user = this.allUsers.find(u => u.id === userId);
     if (!user) return;
     const newRole = user.role === 'admin' ? 'user' : 'admin';
     if (confirm(`¿Seguro que quieres ${newRole === 'admin' ? 'promover a administrador' : 'quitar privilegios'} a "${user.username}"?`)) {
-      try { await this.saveUser({ ...user, role: newRole }); }
-      catch (e) { alert('❌ No se pudo guardar: ' + e.message); return; }
-      this.showUsersList();
-      alert(`✅ ${user.username} ahora es ${newRole}.`);
+      try {
+        await this.apiRequest(`/api/users/${userId}/role`, {
+          method: 'PUT',
+          body: JSON.stringify({ role: newRole })
+        });
+        user.role = newRole;
+        this.showUsersList();
+        alert(`✅ ${user.username} ahora es ${newRole}.`);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
     }
   }
+
   async deleteUser(userId) {
     if (!this.isAdmin()) return;
     const user = this.allUsers.find(u => u.id === userId);
     if (!user) return;
     if (confirm(`¿Seguro que quieres eliminar al usuario "${user.username}"?`)) {
-      try { await this.removeUser(userId); }
-      catch (e) { alert('❌ No se pudo eliminar: ' + e.message); return; }
-      Object.keys(localStorage).forEach(k => { if (k.startsWith(`progress_${userId}_`)) localStorage.removeItem(k); });
-      this.showUsersList();
-      alert(`✅ Usuario "${user.username}" eliminado.`);
+      try {
+        await this.apiRequest(`/api/users/${userId}`, { method: 'DELETE' });
+        this.allUsers = this.allUsers.filter(u => u.id !== userId);
+        this.showUsersList();
+        alert(`✅ Usuario "${user.username}" eliminado.`);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
     }
   }
+
   async viewUserProgress(userId) {
     if (!this.isAdmin()) return;
-    await this.refreshShared();
     const user = this.allUsers.find(u => u.id === userId);
     if (!user) return;
+    
     this.selectedUserForProgress = user;
     document.getElementById('user-progress-title').textContent = `📊 Progreso de: ${user.username}`;
-    const exercises = this.allExercises.filter(e => {
-      const theme = (e.theme || '').trim();
-      return theme && theme !== 'Sin tema' && theme !== '?' && theme !== '%';
-    });
+    
+    try {
+      const progress = await this.apiRequest(`/api/users/${userId}/progress`);
+      this.renderUserProgress(user, progress);
+      document.getElementById('user-progress-modal').style.display = 'block';
+    } catch (err) {
+      alert('Error cargando progreso: ' + err.message);
+    }
+  }
+
+  renderUserProgress(user, progress) {
     const themes = {};
-    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex) });
+    (progress.exercises || []).forEach(ex => {
+      const theme = ex.theme || 'Sin tema';
+      if (!themes[theme]) themes[theme] = [];
+      themes[theme].push(ex);
+    });
+    
     let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Progreso de: ${user.username} ${user.role === 'admin' ? '👑' : ''}</h3>`;
     let grandTotalCorrect = 0, grandTotalIncorrect = 0, grandCompleted = 0, grandTotal = 0;
     const themeNames = Object.keys(themes).sort();
+    
     themeNames.forEach(theme => {
       const themeExercises = themes[theme];
       let themeCorrect = 0, themeIncorrect = 0, themeCompleted = 0;
       themeExercises.forEach(ex => {
-        const p = this.getProgressOf(user.id, ex.id);
-        if (p.completed) themeCompleted++;
-        themeCorrect += p.correct || 0;
-        themeIncorrect += p.incorrect || 0;
+        if (ex.completed) themeCompleted++;
+        themeCorrect += ex.correct_moves || 0;
+        themeIncorrect += ex.incorrect_moves || 0;
       });
       const themeTotal = themeCorrect + themeIncorrect;
       const themeAcc = themeTotal > 0 ? ((themeCorrect / themeTotal) * 100).toFixed(1) : 0;
@@ -995,6 +825,7 @@ class ChessApp {
       grandTotal += themeExercises.length;
       html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${themeStatus}</div><div class="report-stats"><span>✅ ${themeCompleted}/${themeExercises.length}</span><span>🎯 ${themeCorrect}</span><span>❌ ${themeIncorrect}</span><span>📊 ${themeAcc}%</span></div></div>`;
     });
+    
     const grandAcc = grandTotalCorrect + grandTotalIncorrect > 0 ? ((grandTotalCorrect / (grandTotalCorrect + grandTotalIncorrect)) * 100).toFixed(1) : 0;
     let evaluation = '⏳ Sin actividad';
     const grandAccNum = parseFloat(grandAcc);
@@ -1006,44 +837,115 @@ class ChessApp {
     }
     html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${grandCompleted}/${grandTotal} completados | Precisión: ${grandAcc}% | ${evaluation}</div>`;
     document.getElementById('user-progress-content').innerHTML = html;
-    document.getElementById('user-progress-modal').style.display = 'block';
   }
+
   copyUserProgressReport() {
     if (!this.selectedUserForProgress) return;
     const user = this.selectedUserForProgress;
-    const exercises = this.allExercises.filter(e => {
-      const theme = (e.theme || '').trim();
-      return theme && theme !== 'Sin tema' && theme !== '?' && theme !== '%';
-    });
-    const themes = {};
-    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex) });
-    const themeNames = Object.keys(themes).sort();
-    let text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}${user.role === 'admin' ? ' (Admin)' : ''}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n`;
-    let gC = 0, gI = 0, gComp = 0, gTot = 0;
-    themeNames.forEach(theme => {
-      const tEx = themes[theme];
-      let tC = 0, tI = 0, tComp = 0;
-      tEx.forEach(ex => { const p = this.getProgressOf(user.id, ex.id); if (p.completed) tComp++; tC += p.correct || 0; tI += p.incorrect || 0; });
-      const tTot = tC + tI;
-      const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
-      const tStatus = tComp === tEx.length ? 'Completado' : (tComp > 0 ? 'En progreso' : 'No iniciado');
-      gC += tC; gI += tI; gComp += tComp; gTot += tEx.length;
-      text += `TEMA: ${theme} [${tStatus}]\n  Ejercicios: ${tComp}/${tEx.length}\n  Correctas: ${tC} | Incorrectas: ${tI}\n  Precisión: ${tAcc}%\n\n`;
-    });
-    const gAcc = gC + gI > 0 ? ((gC / (gC + gI)) * 100).toFixed(1) : 0;
-    let evalTxt = 'Sin actividad';
-    const gAccNum = parseFloat(gAcc);
-    if (gTot > 0) {
-      if (gAccNum >= 90) evalTxt = 'Excelente';
-      else if (gAccNum >= 70) evalTxt = 'Bueno';
-      else if (gAccNum >= 50) evalTxt = 'Regular';
-      else evalTxt = 'Necesita mejorar';
-    }
-    text += `========================================\nRESUMEN: ${gComp}/${gTot} | Precisión: ${gAcc}% | ${evalTxt}\n`;
+    const content = document.getElementById('user-progress-content').innerText;
+    const text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n${content}`;
     navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
     });
   }
+
+  // ============================================
+  // REPORTES (admin)
+  // ============================================
+  async showReports() {
+    if (!this.isAdmin()) { alert('Acceso denegado'); return; }
+    await this.loadUsers();
+    
+    const select = document.getElementById('user-select');
+    select.innerHTML = '<option value="">-- Seleccionar usuario --</option>';
+    this.allUsers.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.id;
+      opt.textContent = u.username + (u.role === 'admin' ? ' (Admin)' : '');
+      select.appendChild(opt);
+    });
+    
+    const themeSelect = document.getElementById('theme-select');
+    themeSelect.innerHTML = '<option value="all">📁 Todos los temas</option>';
+    const themes = {};
+    this.allExercises.forEach(ex => { if (ex.theme) themes[ex.theme] = true; });
+    Object.keys(themes).sort().forEach(theme => {
+      const opt = document.createElement('option');
+      opt.value = theme;
+      opt.textContent = '📁 ' + theme;
+      themeSelect.appendChild(opt);
+    });
+    
+    document.getElementById('report-content').innerHTML = '<p style="color:#999">Selecciona un usuario.</p>';
+    document.getElementById('copy-report-btn').style.display = 'none';
+    document.getElementById('reports-modal').style.display = 'block';
+  }
+
+  async loadUserReport(userId) {
+    const container = document.getElementById('report-content');
+    const selectedTheme = document.getElementById('theme-select').value;
+    if (!userId) { container.innerHTML = '<p style="color:#999">Selecciona un usuario.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return; }
+    
+    const user = this.allUsers.find(u => u.id == userId);
+    if (!user) { container.innerHTML = '<p style="color:#e74c3c">Usuario no encontrado.</p>'; return; }
+    
+    try {
+      const progress = await this.apiRequest(`/api/users/${userId}/progress`);
+      let exercises = progress.exercises || [];
+      if (selectedTheme !== 'all') {
+        exercises = exercises.filter(e => e.theme === selectedTheme);
+      }
+      
+      const themes = {};
+      exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex); });
+      const themeNames = Object.keys(themes);
+      
+      if (themeNames.length === 0) { container.innerHTML = '<p style="color:#999">Sin ejercicios.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return; }
+      
+      let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Reporte: ${user.username}</h3>`;
+      if (selectedTheme !== 'all') html += `<p style="color:#764ba2;margin-bottom:1rem">Filtrado: <strong>${selectedTheme}</strong></p>`;
+      let gC = 0, gI = 0, gComp = 0, gTot = 0;
+      themeNames.forEach(theme => {
+        const tEx = themes[theme];
+        let tC = 0, tI = 0, tComp = 0;
+        tEx.forEach(ex => { if (ex.completed) tComp++; tC += ex.correct_moves || 0; tI += ex.incorrect_moves || 0; });
+        const tTot = tC + tI;
+        const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
+        const tStatus = tComp === tEx.length ? '✅ Completado' : (tComp > 0 ? '🔄 En progreso' : '⏳ No iniciado');
+        gC += tC; gI += tI; gComp += tComp; gTot += tEx.length;
+        html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${tStatus}</div><div class="report-stats"><span>✅ ${tComp}/${tEx.length}</span><span>🎯 ${tC}</span><span>❌ ${tI}</span><span>📊 ${tAcc}%</span></div></div>`;
+      });
+      const gAcc = gC + gI > 0 ? ((gC / (gC + gI)) * 100).toFixed(1) : 0;
+      let evalTxt = '⏳ Sin actividad';
+      const gAccNum = parseFloat(gAcc);
+      if (gTot > 0) {
+        if (gAccNum >= 90) evalTxt = '🏆 Excelente';
+        else if (gAccNum >= 70) evalTxt = '✅ Bueno';
+        else if (gAccNum >= 50) evalTxt = '⚠️ Regular';
+        else evalTxt = '❌ Necesita mejorar';
+      }
+      html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${gComp}/${gTot} | Precisión: ${gAcc}% | ${evalTxt}</div>`;
+      container.innerHTML = html;
+      document.getElementById('copy-report-btn').style.display = 'inline-block';
+    } catch (err) {
+      container.innerHTML = '<p style="color:#e74c3c">Error: ' + err.message + '</p>';
+    }
+  }
+
+  copyReport() {
+    const userId = document.getElementById('user-select').value;
+    const user = this.allUsers.find(u => u.id == userId);
+    if (!user) return;
+    const content = document.getElementById('report-content').innerText;
+    const text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n${content}`;
+    navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
+    });
+  }
+
+  // ============================================
+  // TABLERO
+  // ============================================
   renderBoard() {
     const boardEl = document.getElementById('chess-board');
     boardEl.innerHTML = '';
@@ -1056,8 +958,8 @@ class ChessApp {
         sq.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
         sq.dataset.row = row;
         sq.dataset.col = col;
-        if (col === 0) { const rank = document.createElement('span'); rank.className = 'coord coord-rank'; rank.textContent = ranks[row]; sq.appendChild(rank) }
-        if (row === 7) { const file = document.createElement('span'); file.className = 'coord coord-file'; file.textContent = files[col]; sq.appendChild(file) }
+        if (col === 0) { const rank = document.createElement('span'); rank.className = 'coord coord-rank'; rank.textContent = ranks[row]; sq.appendChild(rank); }
+        if (row === 7) { const file = document.createElement('span'); file.className = 'coord coord-file'; file.textContent = files[col]; sq.appendChild(file); }
         const piece = board[row][col];
         if (piece) {
           const img = document.createElement('img');
@@ -1077,8 +979,10 @@ class ChessApp {
       }
     }
   }
-  coordsToSquare(row, col) { return String.fromCharCode(97 + col) + (8 - row) }
-  squareToCoords(sq) { return { row: 8 - parseInt(sq[1]), col: sq.charCodeAt(0) - 97 } }
+
+  coordsToSquare(row, col) { return String.fromCharCode(97 + col) + (8 - row); }
+  squareToCoords(sq) { return { row: 8 - parseInt(sq[1]), col: sq.charCodeAt(0) - 97 }; }
+
   handleSquareClick(row, col) {
     if (!this.currentExercise) return;
     if (this.lastError) return;
@@ -1089,20 +993,21 @@ class ChessApp {
       const fromSq = this.selectedSquare;
       try {
         const moveObj = { from: fromSq, to: sqName };
-        if (piece && piece.type === 'p' && ((piece.color === 'w' && row === 0) || (piece.color === 'b' && row === 7))) { moveObj.promotion = 'q' }
+        if (piece && piece.type === 'p' && ((piece.color === 'w' && row === 0) || (piece.color === 'b' && row === 7))) { moveObj.promotion = 'q'; }
         const result = this.chess.move(moveObj);
-        if (result) { this.checkMove(result); this.selectedSquare = null; this.renderBoard() }
-        else { this.selectedSquare = null; this.renderBoard() }
-      } catch (e) { this.selectedSquare = null; this.renderBoard() }
+        if (result) { this.checkMove(result); this.selectedSquare = null; this.renderBoard(); }
+        else { this.selectedSquare = null; this.renderBoard(); }
+      } catch (e) { this.selectedSquare = null; this.renderBoard(); }
     } else if (piece && piece.color === this.chess.turn() && piece.color === this.playerColor) {
       this.selectedSquare = sqName;
       this.renderBoard();
       const squares = document.querySelectorAll('.square');
       squares[row * 8 + col].classList.add('selected');
       const moves = this.chess.moves({ square: sqName, verbose: true });
-      moves.forEach(m => { const tc = this.squareToCoords(m.to); const targetSq = squares[tc.row * 8 + tc.col]; targetSq.classList.add(m.captured ? 'valid-capture' : 'valid-move') });
+      moves.forEach(m => { const tc = this.squareToCoords(m.to); const targetSq = squares[tc.row * 8 + tc.col]; targetSq.classList.add(m.captured ? 'valid-capture' : 'valid-move'); });
     }
   }
+
   checkMove(move) {
     if (this.currentMoveIndex >= this.exerciseMoves.length) return;
     const expected = this.exerciseMoves[this.currentMoveIndex];
@@ -1111,6 +1016,7 @@ class ChessApp {
     const retryBtn = document.getElementById('retry-btn');
     const nextBtn = document.getElementById('next-btn');
     const moveCounter = document.getElementById('move-counter');
+    
     if (move.san === expected) {
       this.correctMoves++;
       this.lastError = false;
@@ -1128,7 +1034,7 @@ class ChessApp {
         this.saveProgress(true);
         this.loadStats();
         this.renderExercises();
-      } else { this.autoReply(); }
+      }
     } else {
       this.incorrectMoves++;
       this.lastError = true;
@@ -1142,26 +1048,7 @@ class ChessApp {
       this.loadStats();
     }
   }
-  autoReply() {
-    if (this.chess.turn() === this.playerColor || this.currentMoveIndex >= this.exerciseMoves.length) return;
-    setTimeout(() => {
-      const r = this.chess.move(this.exerciseMoves[this.currentMoveIndex]);
-      if (!r) return;
-      this.currentMoveIndex++;
-      this.renderBoard();
-      document.getElementById('move-counter').textContent = `Jugada ${Math.min(this.currentMoveIndex + 1, this.exerciseMoves.length)} de ${this.exerciseMoves.length}`;
-      if (this.currentMoveIndex >= this.exerciseMoves.length) {
-        const fb = document.getElementById('move-feedback');
-        fb.textContent = '🎉 ¡Ejercicio completado!';
-        fb.className = 'correct';
-        document.getElementById('reset-btn').style.display = 'none';
-        document.getElementById('next-btn').style.display = 'inline-block';
-        this.saveProgress(true);
-        this.loadStats();
-        this.renderExercises();
-      }
-    }, 500);
-  }
+
   retryExercise() {
     if (!this.currentExercise) return;
     this.lastError = false;
@@ -1173,7 +1060,9 @@ class ChessApp {
     document.getElementById('reset-btn').style.display = 'inline-block';
     this.renderBoard();
   }
-  resetExercise() { if (this.currentExercise) this.loadExercise(this.currentExercise, false) }
+
+  resetExercise() { if (this.currentExercise) this.loadExercise(this.currentExercise, false); }
+
   nextExercise() {
     if (this.themeIndex < this.currentThemeExercises.length - 1) {
       this.themeIndex++;
@@ -1182,16 +1071,15 @@ class ChessApp {
       this.showThemeComplete();
     }
   }
+
   showThemeComplete() {
     const feedback = document.getElementById('move-feedback');
     const exercises = this.currentThemeExercises;
     let totalCorrect = 0, totalIncorrect = 0, completed = 0;
     exercises.forEach(ex => {
-      const key = `progress_${this.user.id}_${ex.id}`;
-      const p = JSON.parse(localStorage.getItem(key) || '{}');
-      if (p.completed) completed++;
-      totalCorrect += p.correct || 0;
-      totalIncorrect += p.incorrect || 0;
+      if (ex.completed) completed++;
+      totalCorrect += ex.correct_moves || 0;
+      totalIncorrect += ex.incorrect_moves || 0;
     });
     const total = totalCorrect + totalIncorrect;
     const accuracy = total > 0 ? ((totalCorrect / total) * 100).toFixed(1) : 0;
@@ -1203,25 +1091,30 @@ class ChessApp {
     this.loadStats();
     this.renderExercises();
   }
-  saveProgress(completed) {
+
+  async saveProgress(completed) {
     if (!this.currentExercise) return;
-    const key = `progress_${this.user.id}_${this.currentExercise.id}`;
-    const existing = JSON.parse(localStorage.getItem(key) || '{"correct":0,"incorrect":0,"completed":false,"attempts":0}');
-    const data = {
-      correct: existing.correct + (this.lastError ? 0 : 1),
-      incorrect: existing.incorrect + (this.lastError ? 1 : 0),
-      completed: completed || existing.completed,
-      attempts: existing.attempts + 1
-    };
-    localStorage.setItem(key, JSON.stringify(data));
-    this.pushProgress(this.currentExercise.id, data);
+    try {
+      await this.apiRequest(`/api/progress/${this.currentExercise.id}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          correct_moves: this.correctMoves,
+          incorrect_moves: this.incorrectMoves,
+          total_moves: this.correctMoves + this.incorrectMoves,
+          completed: completed
+        })
+      });
+    } catch (err) {
+      console.error('Error guardando progreso:', err);
+    }
   }
+
   getThemeDescription(theme, category) {
-    const exercises = this.allExercises || [];
-    const themeExercises = exercises.filter(e => e.theme === theme && e.category === category);
+    const themeExercises = this.allExercises.filter(e => e.theme === theme && e.category === category);
     if (themeExercises.length === 0) return 'Practica los ejercicios de este tema.';
     return themeExercises[0].description || 'Practica los ejercicios de este tema.';
   }
+
   renderExercises() {
     const exercises = this.allExercises.filter(e => {
       const cat = e.category || 'sub12';
@@ -1231,12 +1124,10 @@ class ChessApp {
       return true;
     });
     const themes = {};
-    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex) });
+    exercises.forEach(ex => { const theme = ex.theme; if (!themes[theme]) themes[theme] = []; themes[theme].push(ex); });
     this.renderThemes(themes);
   }
-  loadExercises() {
-    this.renderExercises();
-  }
+
   renderThemes(themes) {
     const c = document.getElementById('exercises-container');
     c.innerHTML = '';
@@ -1250,7 +1141,7 @@ class ChessApp {
       section.className = 'theme-section';
       const title = document.createElement('div');
       title.className = 'theme-title';
-      const completedCount = themes[theme].filter(ex => { const key = `progress_${this.user.id}_${ex.id}`; const p = JSON.parse(localStorage.getItem(key) || '{}'); return p.completed }).length;
+      const completedCount = themes[theme].filter(ex => ex.completed).length;
       const pendingCount = themes[theme].length - completedCount;
       title.innerHTML = `<span>📁 ${theme}</span><span class="theme-progress">${completedCount}/${themes[theme].length}${pendingCount > 0 ? ' (' + pendingCount + ' pend.)' : ''}</span>`;
       const exercisesDiv = document.createElement('div');
@@ -1259,13 +1150,11 @@ class ChessApp {
       themes[theme].forEach((ex) => {
         const item = document.createElement('div');
         item.className = 'exercise-item';
-        const key = `progress_${this.user.id}_${ex.id}`;
-        const progress = JSON.parse(localStorage.getItem(key) || '{}');
-        if (progress.completed) item.classList.add('completed');
-        else if (progress.attempts > 0 && !progress.completed) item.classList.add('failed');
+        if (ex.completed) item.classList.add('completed');
+        else if ((ex.incorrect_moves || 0) > 0 && !ex.completed) item.classList.add('failed');
         const infoDiv = document.createElement('div');
         infoDiv.className = 'exercise-item-info';
-        infoDiv.innerHTML = `<div class="exercise-item-title">${ex.title}</div><div class="exercise-item-status">${progress.completed ? '✅ Completado' : (progress.attempts > 0 ? '❌ Fallido' : '⏳ Pendiente')}</div>`;
+        infoDiv.innerHTML = `<div class="exercise-item-title">${ex.title}</div><div class="exercise-item-status">${ex.completed ? '✅ Completado' : ((ex.incorrect_moves || 0) > 0 ? '❌ Fallido' : '⏳ Pendiente')}</div>`;
         infoDiv.addEventListener('click', () => {
           this.currentTheme = theme;
           this.currentThemeExercises = themes[theme];
@@ -1297,11 +1186,7 @@ class ChessApp {
       title.addEventListener('click', () => {
         this.currentTheme = theme;
         this.currentThemeExercises = themes[theme];
-        const firstPending = this.currentThemeExercises.findIndex(ex => {
-          const key = `progress_${this.user.id}_${ex.id}`;
-          const p = JSON.parse(localStorage.getItem(key) || '{}');
-          return !p.completed;
-        });
+        const firstPending = this.currentThemeExercises.findIndex(ex => !ex.completed);
         const targetIndex = firstPending >= 0 ? firstPending : 0;
         this.themeIndex = targetIndex;
         this.loadExercise(this.currentThemeExercises[targetIndex], true);
@@ -1318,17 +1203,18 @@ class ChessApp {
       c.appendChild(section);
     });
   }
+
   loadExercise(ex, autoStart) {
     this.currentExercise = ex;
     this.currentMoveIndex = 0;
-    this.correctMoves = 0;
-    this.incorrectMoves = 0;
+    this.correctMoves = ex.correct_moves || 0;
+    this.incorrectMoves = ex.incorrect_moves || 0;
     this.selectedSquare = null;
     this.lastError = false;
     document.getElementById('exercise-title').textContent = ex.title;
     document.getElementById('exercise-theme').textContent = `📁 Tema: ${ex.theme} | ${CATEGORY_LABELS[ex.category] || 'Sin categoría'}`;
     document.getElementById('exercise-description').textContent = this.getThemeDescription(ex.theme, ex.category);
-    this.exerciseMoves = ex.moves.trim().split(/\s+/).filter(m => m);
+    this.exerciseMoves = (ex.moves || '').trim().split(/\s+/).filter(m => m);
     if (ex.fen && ex.fen.trim()) {
       try { this.chess.load(ex.fen.trim()); this.playerColor = this.chess.turn(); }
       catch (e) { this.chess.reset(); this.playerColor = ex.color || 'w'; }
@@ -1349,27 +1235,10 @@ class ChessApp {
       setTimeout(() => { document.getElementById('board-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
     }
   }
-  loadStats() {
-    const exercises = this.allExercises.filter(e => {
-      const theme = (e.theme || '').trim();
-      return theme && theme !== 'Sin tema' && theme !== '?' && theme !== '%';
-    });
-    let completed = 0, totalCorrect = 0, totalIncorrect = 0;
-    const themesCompleted = {};
-    exercises.forEach(ex => {
-      const key = `progress_${this.user.id}_${ex.id}`;
-      const p = JSON.parse(localStorage.getItem(key) || '{}');
-      if (p.completed) { completed++; themesCompleted[ex.theme] = true }
-      totalCorrect += p.correct || 0;
-      totalIncorrect += p.incorrect || 0;
-    });
-    const acc = totalCorrect + totalIncorrect > 0 ? ((totalCorrect / (totalCorrect + totalIncorrect)) * 100).toFixed(1) : 0;
-    document.getElementById('completed-count').textContent = completed;
-    document.getElementById('accuracy-percent').textContent = acc + '%';
-    document.getElementById('themes-count').textContent = Object.keys(themesCompleted).length;
-    const pct = exercises.length > 0 ? (completed / exercises.length * 100) : 0;
-    document.getElementById('progress-fill').style.width = pct + '%';
-  }
+
+  // ============================================
+  // PGN
+  // ============================================
   handlePgnFile(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -1383,7 +1252,7 @@ class ChessApp {
           return;
         }
         const category = document.getElementById('pgn-category').value;
-        exercises.forEach(ex => { ex.category = category; if (!ex.theme) ex.theme = file.name.replace(/\.[^.]+$/, ''); });
+        exercises.forEach(ex => { ex.category = category; });
         document.getElementById('pgn-preview').style.display = 'block';
         document.getElementById('pgn-preview').innerHTML = '<strong style="color:#27ae60">✅ ' + exercises.length + ' ejercicios</strong> | ' + CATEGORY_LABELS[category] + '<br><br>' +
           exercises.map((ex, i) => `<div class="pgn-exercise-item"><strong>${i + 1}. ${ex.title}</strong><br>📁 ${ex.theme}<br>🎯 ${ex.moves}</div>`).join('');
@@ -1396,6 +1265,7 @@ class ChessApp {
     };
     reader.readAsText(file);
   }
+
   parsePgn(content) {
     const exercises = [];
     const lines = content.split('\n');
@@ -1407,7 +1277,7 @@ class ChessApp {
       const moveText = currentMoveLines.join(' ');
       const cleaned = moveText.replace(/\{[^}]*\}/g, '').replace(/\([^)]*\)/g, '').replace(/\d+\.\.\./g, '').replace(/\d+\./g, '').replace(/\s+/g, ' ').replace(/\$\d+/g, '').replace(/\*\s*$/g, '').replace(/\s*1-0\s*$/g, '').replace(/\s*0-1\s*$/g, '').replace(/\s*1\/2-1\/2\s*$/g, '').trim();
       const moves = cleaned.split(/\s+/).filter(m => m && m.length > 0 && m !== '*' && m !== '1-0' && m !== '0-1' && m !== '1/2-1/2' && !m.match(/^\d+$/));
-      if (moves.length === 0) { currentHeaders = {}; currentMoveLines = []; return }
+      if (moves.length === 0) { currentHeaders = {}; currentMoveLines = []; return; }
       exerciseCounter++;
       let title = currentHeaders.Event || '';
       if (!title || title === '?' || title === '%') title = 'Ejercicio ' + exerciseCounter;
@@ -1415,8 +1285,8 @@ class ChessApp {
       if (!theme || theme === '?' || theme === '%') theme = '';
       const fen = currentHeaders.FEN || '';
       let color = 'w';
-      if (fen) { const fenParts = fen.split(' '); color = fenParts[1] || 'w' }
-      exercises.push({ id: 'ex_' + Date.now() + '_' + exerciseCounter + '_' + Math.floor(Math.random() * 10000), title, theme, description: currentHeaders.Comment || '', fen, color, moves: moves.join(' ') });
+      if (fen) { const fenParts = fen.split(' '); color = fenParts[1] || 'w'; }
+      exercises.push({ title, theme, description: currentHeaders.Comment || '', fen, color, moves: moves.join(' ') });
       currentHeaders = {};
       currentMoveLines = [];
     };
@@ -1434,25 +1304,23 @@ class ChessApp {
     if (Object.keys(currentHeaders).length > 0) saveCurrentGame();
     return exercises;
   }
+
   async confirmPgnImport() {
-    if (!this.isAdmin()) return;
-    const category = document.getElementById('pgn-category').value;
     const exercises = JSON.parse(document.getElementById('confirm-pgn-btn').dataset.exercises);
-    exercises.forEach(ex => {
-      ex.category = category;
-      ex.createdBy = this.user.id;
-      ex.createdAt = new Date().toISOString();
-    });
-    const local = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    localStorage.setItem('exercises_local', JSON.stringify([...local, ...exercises]));
-    this.allExercises = [...this.allExercises, ...exercises];
-    this.currentCategory = category;
-    this.setActiveCategoryButton();
-    document.getElementById('pgn-modal').style.display = 'none';
-    this.renderExercises();
-    this.loadStats();
-    await this.autoPublish();
+    const category = document.getElementById('pgn-category').value;
+    try {
+      const result = await this.apiRequest('/api/exercises/bulk', {
+        method: 'POST',
+        body: JSON.stringify({ exercises, category })
+      });
+      document.getElementById('pgn-modal').style.display = 'none';
+      alert(`✅ ${exercises.length} ejercicios agregados a la base de datos.`);
+      await this.loadExercises();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
   }
+
   openEditExercise(ex) {
     document.getElementById('manual-modal-title').textContent = '✏️ Editar ejercicio';
     document.getElementById('edit-exercise-id').value = ex.id;
@@ -1462,24 +1330,23 @@ class ChessApp {
     document.getElementById('m-description').value = ex.description || '';
     document.getElementById('m-fen').value = ex.fen || '';
     document.getElementById('m-color').value = ex.color || 'w';
-    document.getElementById('m-moves').value = ex.moves;
+    document.getElementById('m-moves').value = ex.moves || '';
     document.getElementById('manual-modal').style.display = 'block';
   }
+
   async deleteExercise(id) {
-    if (!this.isAdmin()) return;
     if (!confirm('¿Eliminar este ejercicio?')) return;
-    const local = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    localStorage.setItem('exercises_local', JSON.stringify(local.filter(e => String(e.id) !== String(id))));
-    const deleted = JSON.parse(localStorage.getItem('exercises_deleted') || '[]');
-    deleted.push(String(id));
-    localStorage.setItem('exercises_deleted', JSON.stringify(deleted));
-    this.allExercises = this.allExercises.filter(e => String(e.id) !== String(id));
-    this.renderExercises();
-    this.loadStats();
-    await this.autoPublish();
+    try {
+      await this.apiRequest(`/api/exercises/${id}`, { method: 'DELETE' });
+      this.allExercises = this.allExercises.filter(e => e.id !== id);
+      this.renderExercises();
+      alert('✅ Ejercicio eliminado.');
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
   }
+
   async saveManualExercise() {
-    if (!this.isAdmin()) return;
     const editId = document.getElementById('edit-exercise-id').value;
     const exerciseData = {
       category: document.getElementById('m-category').value,
@@ -1491,124 +1358,31 @@ class ChessApp {
       moves: document.getElementById('m-moves').value.trim()
     };
     if (!exerciseData.theme || exerciseData.theme === 'Sin tema') { alert('❌ El tema no puede estar vacío.'); return; }
-    const local = JSON.parse(localStorage.getItem('exercises_local') || '[]');
-    let ex;
-    if (editId) {
-      const base = this.allExercises.find(e => String(e.id) === String(editId)) || { id: editId };
-      ex = { ...base, ...exerciseData, id: base.id };
-      const li = local.findIndex(e => String(e.id) === String(editId));
-      if (li >= 0) local[li] = ex; else local.push(ex);
-    } else {
-      ex = { ...exerciseData, id: 'ex_' + Date.now(), createdBy: this.user.id, createdAt: new Date().toISOString() };
-      local.push(ex);
+    
+    try {
+      if (editId) {
+        await this.apiRequest(`/api/exercises/${editId}`, {
+          method: 'PUT',
+          body: JSON.stringify(exerciseData)
+        });
+        alert('✅ Ejercicio actualizado.');
+      } else {
+        await this.apiRequest('/api/exercises', {
+          method: 'POST',
+          body: JSON.stringify(exerciseData)
+        });
+        alert('✅ Ejercicio creado.');
+      }
+      document.getElementById('manual-modal').style.display = 'none';
+      await this.loadExercises();
+    } catch (err) {
+      alert('Error: ' + err.message);
     }
-    localStorage.setItem('exercises_local', JSON.stringify(local));
-    document.getElementById('manual-modal').style.display = 'none';
-    this.currentCategory = exerciseData.category;
-    this.setActiveCategoryButton();
-    await this.loadExercisesFromGitHub();
-    this.loadStats();
-    await this.autoPublish();
-  }
-  async showReports() {
-    if (!this.isAdmin()) return;
-    await this.refreshShared();
-    const select = document.getElementById('user-select');
-    select.innerHTML = '<option value="">-- Seleccionar usuario --</option>';
-    this.allUsers.forEach(u => { const opt = document.createElement('option'); opt.value = u.id; opt.textContent = u.username + (u.role === 'admin' ? ' (Admin)' : ''); select.appendChild(opt); });
-    const themeSelect = document.getElementById('theme-select');
-    themeSelect.innerHTML = '<option value="all">📁 Todos los temas</option>';
-    const themes = {};
-    this.allExercises.filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; }).forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = true });
-    Object.keys(themes).sort().forEach(theme => { const opt = document.createElement('option'); opt.value = theme; opt.textContent = '📁 ' + theme; themeSelect.appendChild(opt); });
-    document.getElementById('report-content').innerHTML = '<p style="color:#999">Selecciona un usuario.</p>';
-    document.getElementById('copy-report-btn').style.display = 'none';
-    document.getElementById('reports-modal').style.display = 'block';
-  }
-  loadUserReport(userId) {
-    const container = document.getElementById('report-content');
-    const selectedTheme = document.getElementById('theme-select').value;
-    if (!userId) { container.innerHTML = '<p style="color:#999">Selecciona un usuario.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return }
-    const user = this.allUsers.find(u => u.id == userId);
-    if (!user) { container.innerHTML = '<p style="color:#e74c3c">Usuario no encontrado.</p>'; return }
-    const exercises = this.allExercises.filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
-    const themes = {};
-    exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex) });
-    const themesToShow = selectedTheme === 'all' ? themes : (themes[selectedTheme] ? { [selectedTheme]: themes[selectedTheme] } : {});
-    const themeNames = Object.keys(themesToShow);
-    if (themeNames.length === 0) { container.innerHTML = '<p style="color:#999">Sin ejercicios.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return }
-    let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Reporte: ${user.username}</h3>`;
-    if (selectedTheme !== 'all') html += `<p style="color:#764ba2;margin-bottom:1rem">Filtrado: <strong>${selectedTheme}</strong></p>`;
-    let gC = 0, gI = 0, gComp = 0, gTot = 0;
-    themeNames.forEach(theme => {
-      const tEx = themesToShow[theme];
-      let tC = 0, tI = 0, tComp = 0;
-      tEx.forEach(ex => { const p = this.getProgressOf(user.id, ex.id); if (p.completed) tComp++; tC += p.correct || 0; tI += p.incorrect || 0; });
-      const tTot = tC + tI;
-      const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
-      const tStatus = tComp === tEx.length ? '✅ Completado' : (tComp > 0 ? '🔄 En progreso' : '⏳ No iniciado');
-      gC += tC; gI += tI; gComp += tComp; gTot += tEx.length;
-      html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${tStatus}</div><div class="report-stats"><span>✅ ${tComp}/${tEx.length}</span><span>🎯 ${tC}</span><span>❌ ${tI}</span><span>📊 ${tAcc}%</span></div></div>`;
-    });
-    const gAcc = gC + gI > 0 ? ((gC / (gC + gI)) * 100).toFixed(1) : 0;
-    let evalTxt = '⏳ Sin actividad';
-    const gAccNum = parseFloat(gAcc);
-    if (gTot > 0) {
-      if (gAccNum >= 90) evalTxt = '🏆 Excelente';
-      else if (gAccNum >= 70) evalTxt = '✅ Bueno';
-      else if (gAccNum >= 50) evalTxt = '⚠️ Regular';
-      else evalTxt = '❌ Necesita mejorar';
-    }
-    html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${gComp}/${gTot} | Precisión: ${gAcc}% | ${evalTxt}</div>`;
-    container.innerHTML = html;
-    document.getElementById('copy-report-btn').style.display = 'inline-block';
-  }
-  copyReport() {
-    const userId = document.getElementById('user-select').value;
-    const selectedTheme = document.getElementById('theme-select').value;
-    if (!userId) { alert('Selecciona un usuario'); return }
-    const user = this.allUsers.find(u => u.id == userId);
-    const exercises = this.allExercises.filter(e => { const theme = (e.theme || '').trim(); return theme && theme !== 'Sin tema'; });
-    const themes = {};
-    exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex) });
-    const themesToShow = selectedTheme === 'all' ? themes : (themes[selectedTheme] ? { [selectedTheme]: themes[selectedTheme] } : {});
-    const themeNames = Object.keys(themesToShow);
-    let text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n`;
-    if (selectedTheme !== 'all') text += `Tema: ${selectedTheme}\n`;
-    text += `========================================\n\n`;
-    let gC = 0, gI = 0, gComp = 0, gTot = 0;
-    themeNames.forEach(theme => {
-      const tEx = themesToShow[theme];
-      let tC = 0, tI = 0, tComp = 0;
-      tEx.forEach(ex => { const p = this.getProgressOf(user.id, ex.id); if (p.completed) tComp++; tC += p.correct || 0; tI += p.incorrect || 0; });
-      const tTot = tC + tI;
-      const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
-      const tStatus = tComp === tEx.length ? 'Completado' : (tComp > 0 ? 'En progreso' : 'No iniciado');
-      gC += tC; gI += tI; gComp += tComp; gTot += tEx.length;
-      text += `TEMA: ${theme} [${tStatus}]\n  Ejercicios: ${tComp}/${tEx.length}\n  Correctas: ${tC} | Incorrectas: ${tI}\n  Precisión: ${tAcc}%\n\n`;
-    });
-    const gAcc = gC + gI > 0 ? ((gC / (gC + gI)) * 100).toFixed(1) : 0;
-    let evalTxt = 'Sin actividad';
-    const gAccNum = parseFloat(gAcc);
-    if (gTot > 0) {
-      if (gAccNum >= 90) evalTxt = 'Excelente';
-      else if (gAccNum >= 70) evalTxt = 'Bueno';
-      else if (gAccNum >= 50) evalTxt = 'Regular';
-      else evalTxt = 'Necesita mejorar';
-    }
-    text += `========================================\nRESUMEN: ${gComp}/${gTot} | Precisión: ${gAcc}% | ${evalTxt}\n`;
-    navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
-    });
   }
 }
+
 let app;
-document.addEventListener('DOMContentLoaded', () => { app = new ChessApp() });
-</script>
-  <script src="api/apiprogress.js"></script>
-<script>
-  // Al cargar la página, se ejecuta y muestra el progreso en consola
-  cargarProgresoUsuarios();
+document.addEventListener('DOMContentLoaded', () => { app = new ChessApp(); });
 </script>
 </body>
 </html>
