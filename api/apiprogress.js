@@ -193,3 +193,4 @@ document.getElementById('admin-panel').style.display = 'none';
 if (this.isAdmin()) {
   document.getElementById('admin-panel').style.display = 'block';
 }
+const API_BASE = 'libsql://ll89-ll89.aws-ap-northeast-1.turso.io';
