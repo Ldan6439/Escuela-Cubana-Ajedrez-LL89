@@ -58,7 +58,7 @@ header h1 .accent{color:#d4af37}
 .exercise-item-actions{display:flex;gap:3px}
 .exercise-item-actions button{padding:3px 6px;font-size:0.7rem;border:none;border-radius:3px;cursor:pointer;color:white}
 .btn-edit-ex{background:#f39c12}
-.btn-edit-ex:hover{background:#e67e22}
+.btn-edit-ex:hover{background:#e67e22}.btn-pub-ex{background:#27ae60}.btn-unpub-ex{background:#7f8c8d}
 .btn-delete-ex{background:#e74c3c}
 .btn-delete-ex:hover{background:#c0392b}
 #admin-panel{margin-top:2rem;padding-top:1.5rem;border-top:2px solid #eee}
@@ -207,7 +207,7 @@ header h1 .accent{color:#d4af37}
 <h3>🔐 Panel de Administrador</h3>
 <button id="users-btn">👥 Ver usuarios registrados</button>
 <button id="upload-pgn-btn">📤 Cargar archivo PGN</button>
-<button id="manual-exercise-btn">➕ Ejercicio manual</button>
+<button id="manual-exercise-btn">➕ Ejercicio manual</button><button id="publish-all-btn" style="background:#27ae60">📢 Publicar todos los ejercicios</button>
 <button id="reports-btn">📋 Ver reportes</button>
 <button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar datos</button>
 </div>
@@ -392,9 +392,9 @@ const Api = {
     return this.ready ||= db.run([
       ["CREATE TABLE IF NOT EXISTS ac_users(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
       ["CREATE TABLE IF NOT EXISTS ac_sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
-      ["CREATE TABLE IF NOT EXISTS ac_exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT)"],
+      ["CREATE TABLE IF NOT EXISTS ac_exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT, published INTEGER DEFAULT 0)"],
       ["CREATE TABLE IF NOT EXISTS ac_progress(user_id INTEGER, exercise_id INTEGER, correct_moves INTEGER DEFAULT 0, incorrect_moves INTEGER DEFAULT 0, total_moves INTEGER DEFAULT 0, completed INTEGER DEFAULT 0, PRIMARY KEY(user_id, exercise_id))"]
-    ]).catch(e => { this.ready = null; throw e; });
+    ]).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN published INTEGER DEFAULT 0').catch(() => {})).catch(e => { this.ready = null; throw e; });
   },
   async auth(token) {
     if (!token) throw fail('Sesión expirada', 401);
@@ -408,8 +408,8 @@ const Api = {
     await db.q('INSERT INTO ac_sessions(token, user_id) VALUES(?, ?)', [token, u.id]);
     return {token, user:{id:u.id, username:u.username, role:u.role}};
   },
-  userExercises(uid) {
-    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ORDER BY e.id', [uid]);
+  userExercises(uid, pub) {
+    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, e.published, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ' + (pub ? 'WHERE e.published = 1 ' : '') + 'ORDER BY e.id', [uid]);
   },
   async handle(ep, method, body, token) {
     await this.init();
@@ -439,9 +439,9 @@ const Api = {
       await db.q('UPDATE ac_users SET password = ? WHERE id = ?', [await hashPw(body.newPassword), me.id]);
       return {ok:true};
     }
-    if (ep === '/api/exercises' && method === 'GET') return this.userExercises(me.id);
+    if (ep === '/api/exercises' && method === 'GET') return this.userExercises(me.id, me.role !== 'admin');
     if (ep === '/api/stats') {
-      const ex = await this.userExercises(me.id);
+      const ex = await this.userExercises(me.id, me.role !== 'admin');
       const c = ex.reduce((s, e) => s + e.correct_moves, 0), i = ex.reduce((s, e) => s + e.incorrect_moves, 0);
       const th = {}; ex.forEach(e => { (th[e.theme] ||= []).push(e.completed); });
       return {total_exercises:ex.length, completed_exercises:ex.filter(e => e.completed).length,
@@ -457,8 +457,17 @@ const Api = {
     this.admin(me);
     const exArgs = e => [e.category || 'sub12', e.title || '', e.theme || '', e.description || '', e.fen || '', e.color || 'w', e.moves || ''];
     const ins = 'INSERT INTO ac_exercises(category, title, theme, description, fen, color, moves) VALUES(?,?,?,?,?,?,?)';
+    if (ep === '/api/exercises/publish-all' && method === 'POST') { await db.q('UPDATE ac_exercises SET published = 1'); return {ok:true}; }
+    if (ep === '/api/themes/publish' && method === 'PUT') {
+      await db.q('UPDATE ac_exercises SET published = ? WHERE category = ? AND theme = ?', [body.published ? 1 : 0, body.category || 'sub12', body.theme || '']);
+      return {ok:true};
+    }
+    if ((m = ep.match(/^\/api\/exercises\/(\d+)\/publish$/)) && method === 'PUT') {
+      await db.q('UPDATE ac_exercises SET published = ? WHERE id = ?', [body.published ? 1 : 0, +m[1]]);
+      return {ok:true};
+    }
     if (ep === '/api/users' && method === 'GET') return db.q('SELECT id, username, role, created_at FROM ac_users ORDER BY id');
-    if ((m = ep.match(/^\/api\/users\/(\d+)\/progress$/))) return {exercises: await this.userExercises(+m[1])};
+    if ((m = ep.match(/^\/api\/users\/(\d+)\/progress$/))) return {exercises: await this.userExercises(+m[1], true)};
     if ((m = ep.match(/^\/api\/users\/(\d+)\/role$/)) && method === 'PUT') {
       if (+m[1] === me.id) throw fail('No puedes cambiar tu propio rol');
       await db.q('UPDATE ac_users SET role = ? WHERE id = ?', [body.role === 'admin' ? 'admin' : 'user', +m[1]]);
@@ -711,6 +720,7 @@ class ChessApp {
       if (userId) this.loadUserReport(userId);
     });
 
+    document.getElementById('publish-all-btn').addEventListener('click', () => this.publishAll());
     // ===== ADMIN: BORRAR DATOS =====
     document.getElementById('clear-data-btn').addEventListener('click', async () => {
       if (confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso de la base de datos?')) {
@@ -1231,6 +1241,34 @@ class ChessApp {
     return themeExercises[0].description || 'Practica los ejercicios de este tema.';
   }
 
+  async publishAll() {
+    if (!confirm('¿Publicar TODOS los ejercicios cargados para que los vean los usuarios?')) return;
+    try {
+      await this.apiRequest('/api/exercises/publish-all', { method: 'POST' });
+      this.allExercises.forEach(e => { e.published = 1; });
+      this.renderExercises();
+      alert('✅ Todos los ejercicios están publicados.');
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async setPublished(ex, value) {
+    try {
+      await this.apiRequest(`/api/exercises/${ex.id}/publish`, { method: 'PUT', body: JSON.stringify({ published: value }) });
+      ex.published = value ? 1 : 0;
+      this.keepOpen = ex.theme;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async setThemePublished(theme, list, value) {
+    try {
+      await this.apiRequest('/api/themes/publish', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, theme, published: value }) });
+      list.forEach(e => { e.published = value ? 1 : 0; });
+      this.keepOpen = theme;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
   renderExercises() {
     const exercises = this.allExercises.filter(e => {
       const cat = e.category || 'sub12';
@@ -1260,9 +1298,18 @@ class ChessApp {
       const completedCount = themes[theme].filter(ex => ex.completed).length;
       const pendingCount = themes[theme].length - completedCount;
       title.innerHTML = `<span>📁 ${theme}</span><span class="theme-progress">${completedCount}/${themes[theme].length}${pendingCount > 0 ? ' (' + pendingCount + ' pend.)' : ''}</span>`;
+      if (this.isAdmin()) {
+        const pubCount = themes[theme].filter(ex => ex.published).length;
+        const allPub = pubCount === themes[theme].length;
+        const tb = document.createElement('button');
+        tb.textContent = allPub ? '🟢 Publicado · Ocultar' : (pubCount ? `🟡 ${pubCount}/${themes[theme].length} · Publicar tema` : '⚪ Borrador · Publicar tema');
+        tb.style.cssText = 'margin-left:8px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:' + (allPub ? '#7f8c8d' : '#27ae60');
+        tb.addEventListener('click', (e) => { e.stopPropagation(); this.setThemePublished(theme, themes[theme], !allPub); });
+        title.appendChild(tb);
+      }
       const exercisesDiv = document.createElement('div');
       exercisesDiv.className = 'theme-exercises';
-      exercisesDiv.style.display = 'none';
+      exercisesDiv.style.display = this.keepOpen === theme ? 'block' : 'none';
       themes[theme].forEach((ex) => {
         const item = document.createElement('div');
         item.className = 'exercise-item';
@@ -1270,7 +1317,7 @@ class ChessApp {
         else if ((ex.incorrect_moves || 0) > 0 && !ex.completed) item.classList.add('failed');
         const infoDiv = document.createElement('div');
         infoDiv.className = 'exercise-item-info';
-        infoDiv.innerHTML = `<div class="exercise-item-title">${ex.title}</div><div class="exercise-item-status">${ex.completed ? '✅ Completado' : ((ex.incorrect_moves || 0) > 0 ? '❌ Fallido' : '⏳ Pendiente')}</div>`;
+        infoDiv.innerHTML = `<div class="exercise-item-title">${ex.title}</div><div class="exercise-item-status">${ex.completed ? '✅ Completado' : ((ex.incorrect_moves || 0) > 0 ? '❌ Fallido' : '⏳ Pendiente')}${this.isAdmin() ? (ex.published ? ' · 🟢 Publicado' : ' · ⚪ Borrador') : ''}</div>`;
         infoDiv.addEventListener('click', () => {
           this.currentTheme = theme;
           this.currentThemeExercises = themes[theme];
@@ -1293,6 +1340,12 @@ class ChessApp {
           delBtn.textContent = '🗑️';
           delBtn.title = 'Eliminar';
           delBtn.addEventListener('click', (e) => { e.stopPropagation(); this.deleteExercise(ex.id); });
+          const pubBtn = document.createElement('button');
+          pubBtn.className = ex.published ? 'btn-unpub-ex' : 'btn-pub-ex';
+          pubBtn.textContent = ex.published ? '🙈' : '📢';
+          pubBtn.title = ex.published ? 'Ocultar a los usuarios' : 'Publicar';
+          pubBtn.addEventListener('click', (e) => { e.stopPropagation(); this.setPublished(ex, !ex.published); });
+          actionsDiv.appendChild(pubBtn);
           actionsDiv.appendChild(editBtn);
           actionsDiv.appendChild(delBtn);
           item.appendChild(actionsDiv);
@@ -1318,6 +1371,7 @@ class ChessApp {
       section.appendChild(exercisesDiv);
       c.appendChild(section);
     });
+    this.keepOpen = null;
   }
 
   loadExercise(ex, autoStart) {
