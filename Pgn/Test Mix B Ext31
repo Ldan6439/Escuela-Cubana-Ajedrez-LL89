@@ -1,0 +1,131 @@
+[Event "Ejercicio 1"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "2KB1k2/8/6P1/8/8/8/8/8 w - - 0 1"]
+
+{ Solución: 1. Bf6 } 1. Bf6 *
+
+[Event "Ejercicio 2"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "1r6/p4nkp/2p2p2/p1Np1P2/4b1P1/PB5P/1PPK4/4R3 w - - 0 1"]
+
+{ Solución: 1. Ne4 dxe4 2. Rxe4 } 1. Ne4 dxe4 2. Rxe4 *
+
+[Event "Ejercicio 3"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "2r2k1r/1b2qp2/p1n1p2p/2ppP3/R5p1/5N2/1PPQBPPP/4R1K1 w - - 0 1"]
+
+{ Solución: 1. Rxg4 } 1. Rxg4 *
+
+[Event "Ejercicio 4"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "2q5/5R2/3p2pk/3Pp3/4Pb2/8/5Q2/5K2 w - - 0 1"]
+
+{ Solución: 1. Qh4# } 1. Qh4# *
+
+[Event "Ejercicio 5"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/1r4kp/n7/4p1n1/1p2N1P1/1P6/P3RBK1/8 w - - 0 1"]
+
+{ Solución: 1. Nxg5 } 1. Nxg5 *
+
+[Event "Ejercicio 6"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "6k1/6p1/p3p3/1p2Q3/2pP1R2/2P3qp/PP2R1b1/5K2 w - - 0 1"]
+
+{ Solución: 1. Rxg2 } 1. Rxg2 *
+
+[Event "Ejercicio 7"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/5p2/4p3/1p2P3/n1p1KPk1/P7/2n1N3/1N6 b - - 0 1"]
+
+{ Solución: 1... Nc5# } 1... Nc5# *
+
+[Event "Ejercicio 8"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "rnbqk2r/2p2ppp/p2p1n2/1pb1pP2/2B1P3/2NP1N2/PPP3PP/R1BQK2R b KQkq - 0 1"]
+
+{ Solución: 1... bxc4 } 1... bxc4 *
+
+[Event "Ejercicio 9"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "5bk1/5p1p/p7/5p2/2N5/1Pr5/P1NK2PP/8 b - - 0 1"]
+
+{ Solución: 1... Bg7 } 1... Bg7 *
+
+[Event "Ejercicio 10"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4r3/1R3pkp/6p1/1P6/6Pb/5P2/5KB1/8 w - - 0 1"]
+
+{ Solución: 1. Kg1 } 1. Kg1 *
+
+[Event "Ejercicio 11"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/5p1p/6kp/4Q3/5P1P/1q6/8/7K w - - 0 1"]
+
+{ Solución: 1. h5# } 1. h5# *
