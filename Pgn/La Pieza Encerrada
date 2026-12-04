@@ -1,0 +1,107 @@
+[Event "Ejercicio 1"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "3rr1k1/pb2ppb1/1p4p1/q1pP2Bp/2n1PQ1P/2P2P2/P3N1P1/1BR1K2R b K - 0 1"]
+
+{ Solución: 1... Be5 } 1... Be5 *
+
+[Event "Ejercicio 2"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r3k2r/1p2bpQ1/2p1pn1p/3q3P/3P4/pP4N1/P1PB1PP1/1K1R3R b kq - 0 1"]
+
+{ Solución: 1... Rh7 } 1... Rh7 *
+
+[Event "Ejercicio 3"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r4rk1/3q1ppp/1QNb1n2/1PB1p3/3p4/3P3P/P4PP1/2R2RK1 b - - 0 1"]
+
+{ Solución: 1... Nd5 2. Nxe5 Bxe5 3. Qc6 Qxc6 4. bxc6 } 1... Nd5 2. Nxe5 Bxe5 3. Qc6 Qxc6 4. bxc6 *
+
+[Event "Ejercicio 4"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r3r1k1/p1q4p/bp2pnpB/2pPbp2/2P5/1BN2PP1/PPQ4P/3RR1K1 w - - 0 1"]
+
+{ Solución: 1. Rxe5 Qxe5 2. Bf4 } 1. Rxe5 Qxe5 2. Bf4 *
+
+[Event "Ejercicio 5"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/5p2/3k2pp/2nN4/p7/P5P1/1Pr2P1P/1R3K2 w - - 0 1"]
+
+{ Solución: 1. Ne3 } 1. Ne3 *
+
+[Event "Ejercicio 6"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "rn1qk2r/pbp2ppp/1p2p3/2b1P3/2P1nQ2/5N2/PP1NBPPP/R1B2RK1 b kq - 0 1"]
+
+{ Solución: 1... g5 2. Qxe4 Bxe4 3. Nxe4 h6 } 1... g5 2. Qxe4 Bxe4 3. Nxe4 h6 *
+
+[Event "Ejercicio 7"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r3kb1p/pbp4p/nqpp2p1/4Pp2/1PP2P2/P1N5/3B2PP/RQ2KB1r w Qq - 0 1"]
+
+{ Solución: 1. c5 } 1. c5 *
+
+[Event "Ejercicio 8"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r1b1k3/5pp1/p1R3p1/1p2r3/4P3/2N5/PPP3PP/2K4R b q - 0 1"]
+
+{ Solución: 1... Kd7 } 1... Kd7 *
+
+[Event "Ejercicio 9"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[SetUp "1"]
+[FEN "1r2n1k1/1p1rppbp/p5p1/P1p1Pqb1/2P5/1R3N1P/1P2QPP1/4R1K1 w - - 0 1"]
+
+{ Solución: 1. g4 Qe6 2. Rb6 } 1. g4 Qe6 2. Rb6 *
