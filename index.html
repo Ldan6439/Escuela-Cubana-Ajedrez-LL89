@@ -275,7 +275,7 @@ header h1 .accent{color:#d4af37}
 <option value="b">Negras</option>
 </select>
 <label for="m-moves">Movimientos esperados (clave):</label>
-<small style="display:block;color:#666;margin-bottom:4px">Alterna jugada del alumno y respuesta del rival: la 1ª es del alumno, la 2ª la juega el tablero automáticamente, la 3ª es del alumno, etc. Puedes poner tantas como necesites.</small>
+<small style="display:block;color:#666;margin-bottom:4px">Alterna jugada del alumno y respuesta del rival: la 1ª es del alumno, la 2ª la juega el tablero automáticamente, la 3ª es del alumno, etc. Puedes poner tantas como necesites.<br><b>Jugar contra el motor hasta el mate:</b> escribe solo <code>@MATE</code> (o <code>@MATE 25</code> para limitar a 25 jugadas) y pon el FEN de la posición, por ejemplo <code>4k3/8/8/8/8/8/8/3QK3 w - - 0 1</code>. El alumno juega el bando que mueve en el FEN.</small>
 <textarea id="m-moves" rows="4" placeholder="e4 e5 Nf3 Nc6 Bc4 Bc5" required></textarea>
 <small>Notación algebraica. Enroques: O-O / O-O-O. Capturas: exd5. Promociones: e8=Q</small>
 <button type="submit">Guardar ejercicio</button>
@@ -350,6 +350,7 @@ const PIECE_IMAGES = {
   'b': {'k': 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg', 'q': 'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg', 'r': 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg', 'b': 'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg', 'n': 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg', 'p': 'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg'}
 };
 
+const ENGINE_PATH = 'engine/stockfish-19-lite-single.js'; // el .wasm con el mismo nombre debe estar en la misma carpeta
 const CATEGORY_LABELS = {'sub12': '🏆 Sub 12', 'primera': '⭐ Primera Categoría'};
 
 // ============================================
@@ -549,7 +550,15 @@ class ChessApp {
     this.lastError = false;
     this.busy = false;          // true mientras el tablero responde con la jugada del rival
     this.lastMove = null;       // [from, to] de la última jugada realizada
-    this.exerciseToken = 0;     // invalida respuestas automáticas pendientes al cambiar de ejercicio
+    this.exerciseToken = 0;
+    this.engine = null;          // Web Worker de Stockfish (se carga solo cuando hace falta)
+    this.engineReady = null;     // promesa que resuelve cuando el motor está listo
+    this.engineSearching = false;
+    this.engineIgnore = 0;       // cantidad de 'bestmove' viejos que hay que descartar
+    this.engineResolve = null;   // callback del 'bestmove' en curso
+    this.engineMode = false;     // true en ejercicios 'jugar contra el tablero hasta el mate'
+    this.engineMaxMoves = 30;
+    this.engineMoveCount = 0;     // invalida respuestas automáticas pendientes al cambiar de ejercicio
     this.selectedUserForProgress = null;
     this.user = null;
     this.token = localStorage.getItem('token') || null;
@@ -593,7 +602,7 @@ class ChessApp {
           this.showMainContent();
           await this.loadExercises();
           await this.loadStats();
-          return;
+ return;
         }
       } catch (e) {
         console.error('Error restaurando sesión:', e);
@@ -789,315 +798,7 @@ class ChessApp {
       btn.addEventListener('click', () => { document.getElementById(btn.dataset.modal).style.display = 'none'; });
     });
 
-    // ===== TABLERO =====
-    document.getElementById('reset-btn').addEventListener('click', () => this.resetExercise());
-    document.getElementById('retry-btn').addEventListener('click', () => this.retryExercise());
-    document.getElementById('next-btn').addEventListener('click', () => this.nextExercise());
-
-    // ===== CATEGORÍAS =====
-    document.querySelectorAll('.category-btn').forEach(btn => {
-      btn.addEventListener('click', e => {
-        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        this.currentCategory = e.target.dataset.category;
-        this.renderExercises();
-      });
-    });
-
-    // Cerrar modal al hacer clic fuera
-    window.addEventListener('click', e => {
-      if (e.target.classList.contains('modal')) { e.target.style.display = 'none'; }
-    });
-  }
-
-  // ============================================
-  // CARGAR EJERCICIOS DESDE BACKEND
-  // ============================================
-  async loadExercises() {
-    const status = document.getElementById('sync-status');
-    status.className = 'sync-status loading';
-    status.textContent = '⏳ Cargando...';
-    
-    try {
-      const exercises = await this.apiRequest('/api/exercises');
-      this.allExercises = exercises || [];
-      this.renderExercises();
-      status.className = 'sync-status ok';
-      status.textContent = `✅ ${this.allExercises.length} ejercicios cargados`;
-    } catch (err) {
-      status.className = 'sync-status error';
-      status.textContent = '❌ Error al cargar';
-      console.error(err);
-    }
-  }
-
-  // ============================================
-  // CARGAR ESTADÍSTICAS
-  // ============================================
-  async loadStats() {
-    try {
-      const stats = await this.apiRequest('/api/stats');
-      document.getElementById('completed-count').textContent = stats.completed_exercises || 0;
-      document.getElementById('accuracy-percent').textContent = (stats.accuracy || 0) + '%';
-      document.getElementById('themes-count').textContent = stats.themes_completed || 0;
-      const pct = stats.total_exercises > 0 ? ((stats.completed_exercises || 0) / stats.total_exercises * 100) : 0;
-      document.getElementById('progress-fill').style.width = pct + '%';
-    } catch (err) {
-      console.error('Error cargando stats:', err);
-    }
-  }
-
-  // ============================================
-  // CARGAR USUARIOS (solo admin)
-  // ============================================
-  async loadUsers() {
-    try {
-      const users = await this.apiRequest('/api/users');
-      this.allUsers = users || [];
-    } catch (err) {
-      console.error('Error cargando usuarios:', err);
-      this.allUsers = [];
-    }
-  }
-
-  // ============================================
-  // GESTIÓN DE USUARIOS
-  // ============================================
-  async showUsersList() {
-    if (!this.isAdmin()) { alert('Acceso denegado'); return; }
-    await this.loadUsers();
-    
-    const adminCount = this.allUsers.filter(u => u.role === 'admin').length;
-    const userCount = this.allUsers.filter(u => u.role === 'user').length;
-    document.getElementById('users-summary').innerHTML = `
-      <strong>${this.allUsers.length}</strong> usuarios registrados<br>
-      <small>👑 ${adminCount} admin | 👤 ${userCount} usuarios | 📚 ${this.allExercises.length} ejercicios</small>
-    `;
-    document.getElementById('search-users').value = '';
-    this.renderUsersList(this.allUsers);
-    document.getElementById('users-modal').style.display = 'block';
-  }
-
-  renderUsersList(users) {
-    const container = document.getElementById('users-list');
-    container.innerHTML = '';
-    if (users.length === 0) {
-      container.innerHTML = '<p style="color:#999;text-align:center;padding:2rem">No hay usuarios registrados.</p>';
-      return;
-    }
-    users.forEach(u => {
-      const row = document.createElement('div');
-      row.className = 'user-row' + (u.role === 'admin' ? ' admin' : '');
-      const createdAt = u.created_at ? new Date(u.created_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Fecha desconocida';
-      const isAdmin = u.role === 'admin';
-      const isSelf = u.id === this.user.id;
-      row.innerHTML = `
-        <div class="user-info-box">
-          <div class="user-name">${isAdmin ? '👑' : '👤'} ${u.username}${isSelf ? ' (Tú)' : ''}</div>
-          <div class="user-role"><span class="${isAdmin ? 'admin-badge' : 'user-badge'}">${isAdmin ? 'Administrador' : 'Usuario'}</span></div>
-          <div class="user-date">📅 Registrado: ${createdAt}</div>
-        </div>
-        <div class="user-actions">
-          <button class="btn-view-progress" onclick="app.viewUserProgress(${u.id})">📊 Ver progreso</button>
-          ${!isSelf ? `<button class="btn-toggle-role" onclick="app.toggleUserRole(${u.id})">${isAdmin ? '⬇️ Quitar admin' : '⬆️ Hacer admin'}</button>` : ''}
-          ${!isSelf ? `<button class="btn-delete-user" onclick="app.deleteUser(${u.id})">🗑️ Eliminar</button>` : ''}
-        </div>
-      `;
-      container.appendChild(row);
-    });
-  }
-
-  filterUsersList() {
-    const search = document.getElementById('search-users').value.toLowerCase().trim();
-    const filtered = search === '' ? this.allUsers : this.allUsers.filter(u => u.username.toLowerCase().includes(search));
-    this.renderUsersList(filtered);
-  }
-
-  async toggleUserRole(userId) {
-    if (!this.isAdmin()) return;
-    const user = this.allUsers.find(u => u.id === userId);
-    if (!user) return;
-    const newRole = user.role === 'admin' ? 'user' : 'admin';
-    if (confirm(`¿Seguro que quieres ${newRole === 'admin' ? 'promover a administrador' : 'quitar privilegios'} a "${user.username}"?`)) {
-      try {
-        await this.apiRequest(`/api/users/${userId}/role`, {
-          method: 'PUT',
-          body: JSON.stringify({ role: newRole })
-        });
-        user.role = newRole;
-        this.showUsersList();
-        alert(`✅ ${user.username} ahora es ${newRole}.`);
-      } catch (err) {
-        alert('Error: ' + err.message);
-      }
-    }
-  }
-
-  async deleteUser(userId) {
-    if (!this.isAdmin()) return;
-    const user = this.allUsers.find(u => u.id === userId);
-    if (!user) return;
-    if (confirm(`¿Seguro que quieres eliminar al usuario "${user.username}"?`)) {
-      try {
-        await this.apiRequest(`/api/users/${userId}`, { method: 'DELETE' });
-        this.allUsers = this.allUsers.filter(u => u.id !== userId);
-        this.showUsersList();
-        alert(`✅ Usuario "${user.username}" eliminado.`);
-      } catch (err) {
-        alert('Error: ' + err.message);
-      }
-    }
-  }
-
-  async viewUserProgress(userId) {
-    if (!this.isAdmin()) return;
-    const user = this.allUsers.find(u => u.id === userId);
-    if (!user) return;
-    
-    this.selectedUserForProgress = user;
-    document.getElementById('user-progress-title').textContent = `📊 Progreso de: ${user.username}`;
-    
-    try {
-      const progress = await this.apiRequest(`/api/users/${userId}/progress`);
-      this.renderUserProgress(user, progress);
-      document.getElementById('user-progress-modal').style.display = 'block';
-    } catch (err) {
-      alert('Error cargando progreso: ' + err.message);
-    }
-  }
-
-  renderUserProgress(user, progress) {
-    const themes = {};
-    (progress.exercises || []).forEach(ex => {
-      const theme = ex.theme || 'Sin tema';
-      if (!themes[theme]) themes[theme] = [];
-      themes[theme].push(ex);
-    });
-    
-    let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Progreso de: ${user.username} ${user.role === 'admin' ? '👑' : ''}</h3>`;
-    let grandTotalCorrect = 0, grandTotalIncorrect = 0, grandCompleted = 0, grandTotal = 0;
-    const themeNames = Object.keys(themes).sort();
-    
-    themeNames.forEach(theme => {
-      const themeExercises = themes[theme];
-      let themeCorrect = 0, themeIncorrect = 0, themeCompleted = 0;
-      themeExercises.forEach(ex => {
-        if (ex.completed) themeCompleted++;
-        themeCorrect += ex.correct_moves || 0;
-        themeIncorrect += ex.incorrect_moves || 0;
-      });
-      const themeTotal = themeCorrect + themeIncorrect;
-      const themeAcc = themeTotal > 0 ? ((themeCorrect / themeTotal) * 100).toFixed(1) : 0;
-      const themeStatus = themeCompleted === themeExercises.length ? '✅ Completado' : (themeCompleted > 0 ? '🔄 En progreso' : '⏳ No iniciado');
-      grandTotalCorrect += themeCorrect;
-      grandTotalIncorrect += themeIncorrect;
-      grandCompleted += themeCompleted;
-      grandTotal += themeExercises.length;
-      html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${themeStatus}</div><div class="report-stats"><span>✅ ${themeCompleted}/${themeExercises.length}</span><span>🎯 ${themeCorrect}</span><span>❌ ${themeIncorrect}</span><span>📊 ${themeAcc}%</span></div></div>`;
-    });
-    
-    const g = this.gradeSummary(grandCompleted, grandTotal, grandTotalCorrect, grandTotalIncorrect);
-    html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${grandCompleted}/${grandTotal} completados (${g.pct}%) | Precisión: ${g.acc}% | Nota: ${g.nota}/100 | ${g.label}</div>`;
-    document.getElementById('user-progress-content').innerHTML = html;
-  }
-
-  copyUserProgressReport() {
-    if (!this.selectedUserForProgress) return;
-    const user = this.selectedUserForProgress;
-    const content = document.getElementById('user-progress-content').innerText;
-    const text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n${content}`;
-    navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
-    });
-  }
-
-  // ============================================
-  // REPORTES (admin)
-  // ============================================
-  async showReports() {
-    if (!this.isAdmin()) { alert('Acceso denegado'); return; }
-    await this.loadUsers();
-    
-    const select = document.getElementById('user-select');
-    select.innerHTML = '<option value="">-- Seleccionar usuario --</option>';
-    this.allUsers.forEach(u => {
-      const opt = document.createElement('option');
-      opt.value = u.id;
-      opt.textContent = u.username + (u.role === 'admin' ? ' (Admin)' : '');
-      select.appendChild(opt);
-    });
-    
-    const themeSelect = document.getElementById('theme-select');
-    themeSelect.innerHTML = '<option value="all">📁 Todos los temas</option>';
-    const themes = {};
-    this.allExercises.forEach(ex => { if (ex.theme) themes[ex.theme] = true; });
-    Object.keys(themes).sort().forEach(theme => {
-      const opt = document.createElement('option');
-      opt.value = theme;
-      opt.textContent = '📁 ' + theme;
-      themeSelect.appendChild(opt);
-    });
-    
-    document.getElementById('report-content').innerHTML = '<p style="color:#999">Selecciona un usuario.</p>';
-    document.getElementById('copy-report-btn').style.display = 'none';
-    document.getElementById('reports-modal').style.display = 'block';
-  }
-
-  async loadUserReport(userId) {
-    const container = document.getElementById('report-content');
-    const selectedTheme = document.getElementById('theme-select').value;
-    if (!userId) { container.innerHTML = '<p style="color:#999">Selecciona un usuario.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return; }
-    
-    const user = this.allUsers.find(u => u.id == userId);
-    if (!user) { container.innerHTML = '<p style="color:#e74c3c">Usuario no encontrado.</p>'; return; }
-    
-    try {
-      const progress = await this.apiRequest(`/api/users/${userId}/progress`);
-      let exercises = progress.exercises || [];
-      if (selectedTheme !== 'all') {
-        exercises = exercises.filter(e => e.theme === selectedTheme);
-      }
-      
-      const themes = {};
-      exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex); });
-      const themeNames = Object.keys(themes);
-      
-      if (themeNames.length === 0) { container.innerHTML = '<p style="color:#999">Sin ejercicios.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return; }
-      
-      let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Reporte: ${user.username}</h3>`;
-      if (selectedTheme !== 'all') html += `<p style="color:#764ba2;margin-bottom:1rem">Filtrado: <strong>${selectedTheme}</strong></p>`;
-      let gC = 0, gI = 0, gComp = 0, gTot = 0;
-      themeNames.forEach(theme => {
-        const tEx = themes[theme];
-        let tC = 0, tI = 0, tComp = 0;
-        tEx.forEach(ex => { if (ex.completed) tComp++; tC += ex.correct_moves || 0; tI += ex.incorrect_moves || 0; });
-        const tTot = tC + tI;
-        const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
-        const tStatus = tComp === tEx.length ? '✅ Completado' : (tComp > 0 ? '🔄 En progreso' : '⏳ No iniciado');
-        gC += tC; gI += tI; gComp += tComp; gTot += tEx.length;
-        html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${tStatus}</div><div class="report-stats"><span>✅ ${tComp}/${tEx.length}</span><span>🎯 ${tC}</span><span>❌ ${tI}</span><span>📊 ${tAcc}%</span></div></div>`;
-      });
-      const g = this.gradeSummary(gComp, gTot, gC, gI);
-      html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen:</strong> ${gComp}/${gTot} completados (${g.pct}%) | Precisión: ${g.acc}% | Nota: ${g.nota}/100 | ${g.label}</div>`;
-      container.innerHTML = html;
-      document.getElementById('copy-report-btn').style.display = 'inline-block';
-    } catch (err) {
-      container.innerHTML = '<p style="color:#e74c3c">Error: ' + err.message + '</p>';
-    }
-  }
-
-  copyReport() {
-    const userId = document.getElementById('user-select').value;
-    const user = this.allUsers.find(u => u.id == userId);
-    if (!user) return;
-    const content = document.getElementById('report-content').innerText;
-    const text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n${content}`;
-    navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
-    });
-  }
-
-  // ============================================
+ // ============================================
   // TABLERO
   // ============================================
   renderBoard() {
@@ -1168,12 +869,17 @@ class ChessApp {
 
   // La clave alterna: jugada del alumno, respuesta del rival, jugada del alumno, ...
   updateMoveCounter() {
+    if (this.engineMode) {
+      document.getElementById('move-counter').textContent = `Jugadas: ${this.engineMoveCount} de ${this.engineMaxMoves} (máximo)`;
+      return;
+    }
     const total = Math.max(1, Math.ceil(this.exerciseMoves.length / 2));
     const cur = Math.min(Math.floor(this.currentMoveIndex / 2) + 1, total);
     document.getElementById('move-counter').textContent = `Jugada ${cur} de ${total}`;
   }
 
   checkMove(move) {
+    if (this.engineMode) { this.checkEngineMove(move); return; }
     if (this.currentMoveIndex >= this.exerciseMoves.length) return;
     const expected = this.exerciseMoves[this.currentMoveIndex];
     const feedback = document.getElementById('move-feedback');
@@ -1208,6 +914,149 @@ class ChessApp {
       resetBtn.style.display = 'none';
       this.saveProgress(false).then(() => this.loadStats());
     }
+  }
+
+  // ============================================
+  // MOTOR (Stockfish) - ejercicios "@MATE"
+  // La clave del ejercicio se escribe como:  @MATE   o   @MATE 25  (25 = máximo de jugadas del alumno)
+  // ============================================
+  parseEngineKey(moves) {
+    const m = /^@MATE(?:\s+(\d+))?$/i.exec((moves || '').trim());
+    if (!m) return null;
+    return { maxMoves: m[1] ? Math.max(1, parseInt(m[1], 10)) : 30 };
+  }
+
+  ensureEngine() {
+    if (this.engineReady) return this.engineReady;
+    this.engineReady = new Promise((resolve, reject) => {
+      let worker;
+      try { worker = new Worker(ENGINE_PATH); }
+      catch (e) { reject(new Error('No se pudo crear el motor: ' + e.message)); return; }
+      const timer = setTimeout(() => reject(new Error('El motor no respondió a tiempo.')), 20000);
+      let uciok = false;
+      worker.onerror = ev => { clearTimeout(timer); reject(new Error('Error cargando ' + ENGINE_PATH + ' (revisa que el .js y el .wasm estén en la carpeta engine/).')); };
+      worker.onmessage = ev => {
+        const line = typeof ev.data === 'string' ? ev.data : String(ev.data);
+        if (line === 'uciok' && !uciok) { uciok = true; worker.postMessage('isready'); return; }
+        if (line === 'readyok') { clearTimeout(timer); this.engine = worker; worker.onmessage = e => this.onEngineMessage(e); resolve(); return; }
+      };
+      worker.postMessage('uci');
+    });
+    // si falla, permitir reintentar en el próximo ejercicio
+    this.engineReady.catch(() => { this.engineReady = null; this.engine = null; });
+    return this.engineReady;
+  }
+
+  onEngineMessage(ev) {
+    const line = typeof ev.data === 'string' ? ev.data : String(ev.data);
+    const m = /^bestmove (\S+)/.exec(line);
+    if (!m) return;
+    this.engineSearching = false;
+    if (this.engineIgnore > 0) { this.engineIgnore--; return; } // respuesta de una búsqueda anterior
+    const cb = this.engineResolve; this.engineResolve = null;
+    if (cb) cb(m[1]);
+  }
+
+  // Detiene cualquier búsqueda en curso (por ejemplo al cambiar de ejercicio)
+  cancelEngineSearch() {
+    this.engineResolve = null;
+    if (this.engine && this.engineSearching) {
+      this.engine.postMessage('stop');
+      this.engineIgnore++;
+      this.engineSearching = false;
+    }
+  }
+
+  askEngine(fen, movetime) {
+    return new Promise(resolve => {
+      this.engineResolve = resolve;
+      this.engineSearching = true;
+      this.engine.postMessage('position fen ' + fen);
+      this.engine.postMessage('go movetime ' + (movetime || 300));
+    });
+  }
+
+  async prepareEngineExercise(token) {
+    const feedback = document.getElementById('move-feedback');
+    this.busy = true;
+    feedback.textContent = '⏳ Cargando el motor de ajedrez...';
+    feedback.className = 'info';
+    try {
+      await this.ensureEngine();
+    } catch (err) {
+      if (token !== this.exerciseToken) return;
+      feedback.textContent = '⚠️ ' + err.message;
+      feedback.className = 'incorrect';
+      return; // el tablero queda bloqueado; "Reiniciar" vuelve a intentar
+    }
+    if (token !== this.exerciseToken) return;
+    this.engine.postMessage('ucinewgame');
+    this.busy = false;
+    feedback.textContent = '♟️ Juegan ' + (this.playerColor === 'w' ? 'blancas' : 'negras') + '. Da jaque mate al tablero en máximo ' + this.engineMaxMoves + ' jugadas.';
+    feedback.className = 'info';
+  }
+
+  checkEngineMove(move) {
+    const feedback = document.getElementById('move-feedback');
+    this.lastMove = [move.from, move.to];
+    this.engineMoveCount++;
+    this.updateMoveCounter();
+    this.renderBoard();
+    if (this.chess.in_checkmate()) {
+      this.busy = true;
+      this.correctMoves++;
+      this.finishExercise();
+      feedback.textContent = '🏁 ¡Jaque mate en ' + this.engineMoveCount + ' jugadas! ¡Ejercicio completado!';
+      return;
+    }
+    if (this.chess.game_over()) { this.failEngineExercise(this.drawReason()); return; }
+    if (this.engineMoveCount >= this.engineMaxMoves) {
+      this.failEngineExercise('⏱️ Llegaste al máximo de ' + this.engineMaxMoves + ' jugadas sin dar jaque mate.');
+      return;
+    }
+    this.busy = true;
+    feedback.textContent = '🤔 El tablero está pensando...';
+    feedback.className = 'info';
+    const token = this.exerciseToken;
+    this.askEngine(this.chess.fen(), 300).then(best => {
+      if (token !== this.exerciseToken) return;
+      const mv = { from: best.slice(0, 2), to: best.slice(2, 4) };
+      if (best.length > 4) mv.promotion = best[4];
+      let res = null;
+      try { res = this.chess.move(mv); } catch (e) { res = null; }
+      if (!res) {
+        feedback.textContent = '⚠️ El motor devolvió una jugada inválida (' + best + '). Reinicia el ejercicio.';
+        feedback.className = 'incorrect';
+        return;
+      }
+      this.lastMove = [res.from, res.to];
+      this.renderBoard();
+      if (this.chess.in_checkmate()) { this.failEngineExercise('💥 El rival te dio jaque mate.'); return; }
+      if (this.chess.game_over()) { this.failEngineExercise(this.drawReason()); return; }
+      this.busy = false;
+      feedback.textContent = '💡 El rival jugó ' + res.san + '. Tu turno.';
+      feedback.className = 'info';
+    });
+  }
+
+  drawReason() {
+    if (this.chess.in_stalemate()) return '🟡 ¡Ahogado! El rey rival no tiene jugadas y no está en jaque: eso es tablas, no mate.';
+    if (this.chess.insufficient_material()) return '🟡 Tablas por material insuficiente (¿se perdió la dama?).';
+    if (this.chess.in_threefold_repetition()) return '🟡 Tablas por triple repetición.';
+    return '🟡 La partida terminó en tablas.';
+  }
+
+  failEngineExercise(msg) {
+    const feedback = document.getElementById('move-feedback');
+    this.busy = true;
+    this.lastError = true;
+    this.incorrectMoves++;
+    feedback.textContent = msg + ' Pulsa "Reintentar" para empezar de nuevo.';
+    feedback.className = 'incorrect';
+    document.getElementById('retry-btn').style.display = 'inline-block';
+    document.getElementById('next-btn').style.display = 'inline-block';
+    document.getElementById('reset-btn').style.display = 'none';
+    this.saveProgress(false).then(() => this.loadStats());
   }
 
   playOpponentMove() {
@@ -1245,6 +1094,7 @@ class ChessApp {
 
   retryExercise() {
     if (!this.currentExercise) return;
+    if (this.engineMode) { this.loadExercise(this.currentExercise, true); return; }
     // checkMove ya deshizo la jugada incorrecta; aquí solo se libera el tablero
     this.lastError = false;
     const feedback = document.getElementById('move-feedback');
@@ -1583,10 +1433,15 @@ class ChessApp {
     this.busy = false;
     this.lastMove = null;
     this.exerciseToken++;
+    this.cancelEngineSearch();
+    const engineKey = this.parseEngineKey(ex.moves);
+    this.engineMode = !!engineKey;
+    this.engineMaxMoves = engineKey ? engineKey.maxMoves : 30;
+    this.engineMoveCount = 0;
     document.getElementById('exercise-title').textContent = ex.title;
     document.getElementById('exercise-theme').textContent = `📁 Tema: ${ex.theme} | ${CATEGORY_LABELS[ex.category] || 'Sin categoría'}`;
     document.getElementById('exercise-description').textContent = this.getThemeDescription(ex.theme, ex.category);
-    this.exerciseMoves = (ex.moves || '').trim().split(/\s+/).filter(m => m);
+    this.exerciseMoves = this.engineMode ? [] : (ex.moves || '').trim().split(/\s+/).filter(m => m);
     if (ex.fen && ex.fen.trim()) {
       try { this.chess.load(ex.fen.trim()); this.playerColor = this.chess.turn(); }
       catch (e) { this.chess.reset(); this.playerColor = ex.color || 'w'; }
@@ -1603,6 +1458,7 @@ class ChessApp {
       feedback.textContent = '💡 Juegan ' + (this.playerColor === 'w' ? 'blancas' : 'negras') + '. Haz tu primera jugada.'; 
       feedback.className = 'info';
     }
+    if (this.engineMode) this.prepareEngineExercise(this.exerciseToken);
     if (!this.isAdmin()) {
       setTimeout(() => { document.getElementById('board-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
     }
@@ -1649,6 +1505,7 @@ class ChessApp {
       const moveText = currentMoveLines.join(' ');
       const cleaned = moveText.replace(/\{[^}]*\}/g, '').replace(/\([^)]*\)/g, '').replace(/\d+\.\.\./g, '').replace(/\d+\./g, '').replace(/\s+/g, ' ').replace(/\$\d+/g, '').replace(/[!?]+/g, '').replace(/\*\s*$/g, '').replace(/\s*1-0\s*$/g, '').replace(/\s*0-1\s*$/g, '').replace(/\s*1\/2-1\/2\s*$/g, '').trim();
       const moves = cleaned.split(/\s+/).filter(m => m && m.length > 0 && m !== '*' && m !== '1-0' && m !== '0-1' && m !== '1/2-1/2' && !m.match(/^\d+$/));
+      if (moves.length === 0 && currentHeaders.Motor) moves.push('@MATE' + (/^\d+$/.test(currentHeaders.Motor) ? ' ' + currentHeaders.Motor : ''));
       if (moves.length === 0) { currentHeaders = {}; currentMoveLines = []; return; }
       exerciseCounter++;
       let title = currentHeaders.Event || '';
