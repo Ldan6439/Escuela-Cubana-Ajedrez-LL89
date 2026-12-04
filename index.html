@@ -71,6 +71,7 @@ header h1 .accent{color:#d4af37}
 .square.light{background:#ffffff}
 .square.dark{background:#7ba4d4}
 .square.selected{background:#7fc97f !important}
+.square.last-move{box-shadow:inset 0 0 0 4px rgba(244,208,63,0.85)}
 .square.valid-move::after{content:'';position:absolute;width:22px;height:22px;background:rgba(0,0,0,0.25);border-radius:50%;pointer-events:none}
 .square.valid-capture::after{content:'';position:absolute;width:55px;height:55px;background:transparent;border:4px solid rgba(200,0,0,0.5);border-radius:50%;pointer-events:none}
 .square img{width:58px;height:58px;pointer-events:none}
@@ -273,7 +274,8 @@ header h1 .accent{color:#d4af37}
 <option value="w">Blancas</option>
 <option value="b">Negras</option>
 </select>
-<label for="m-moves">Movimientos esperados:</label>
+<label for="m-moves">Movimientos esperados (clave):</label>
+<small style="display:block;color:#666;margin-bottom:4px">Alterna jugada del alumno y respuesta del rival: la 1ª es del alumno, la 2ª la juega el tablero automáticamente, la 3ª es del alumno, etc. Puedes poner tantas como necesites.</small>
 <textarea id="m-moves" rows="4" placeholder="e4 e5 Nf3 Nc6 Bc4 Bc5" required></textarea>
 <small>Notación algebraica. Enroques: O-O / O-O-O. Capturas: exd5. Promociones: e8=Q</small>
 <button type="submit">Guardar ejercicio</button>
@@ -545,6 +547,9 @@ class ChessApp {
     this.incorrectMoves = 0;
     this.selectedSquare = null;
     this.lastError = false;
+    this.busy = false;          // true mientras el tablero responde con la jugada del rival
+    this.lastMove = null;       // [from, to] de la última jugada realizada
+    this.exerciseToken = 0;     // invalida respuestas automáticas pendientes al cambiar de ejercicio
     this.selectedUserForProgress = null;
     this.user = null;
     this.token = localStorage.getItem('token') || null;
@@ -1107,6 +1112,7 @@ class ChessApp {
         sq.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
         sq.dataset.row = row;
         sq.dataset.col = col;
+        if (this.lastMove && (this.lastMove[0] === this.coordsToSquare(row, col) || this.lastMove[1] === this.coordsToSquare(row, col))) sq.classList.add('last-move');
         if (col === 0) { const rank = document.createElement('span'); rank.className = 'coord coord-rank'; rank.textContent = ranks[row]; sq.appendChild(rank); }
         if (row === 7) { const file = document.createElement('span'); file.className = 'coord coord-file'; file.textContent = files[col]; sq.appendChild(file); }
         const piece = board[row][col];
@@ -1134,7 +1140,7 @@ class ChessApp {
 
   handleSquareClick(row, col) {
     if (!this.currentExercise) return;
-    if (this.lastError) return;
+    if (this.lastError || this.busy) return;
     const board = this.chess.board();
     const piece = board[row][col];
     const sqName = this.coordsToSquare(row, col);
@@ -1157,6 +1163,16 @@ class ChessApp {
     }
   }
 
+  // Normaliza una jugada SAN para compararla (ignora +, #, !, ? y 0-0 vs O-O)
+  normSan(san) { return (san || '').replace(/0/g, 'O').replace(/[+#!?]/g, '').trim(); }
+
+  // La clave alterna: jugada del alumno, respuesta del rival, jugada del alumno, ...
+  updateMoveCounter() {
+    const total = Math.max(1, Math.ceil(this.exerciseMoves.length / 2));
+    const cur = Math.min(Math.floor(this.currentMoveIndex / 2) + 1, total);
+    document.getElementById('move-counter').textContent = `Jugada ${cur} de ${total}`;
+  }
+
   checkMove(move) {
     if (this.currentMoveIndex >= this.exerciseMoves.length) return;
     const expected = this.exerciseMoves[this.currentMoveIndex];
@@ -1164,24 +1180,23 @@ class ChessApp {
     const resetBtn = document.getElementById('reset-btn');
     const retryBtn = document.getElementById('retry-btn');
     const nextBtn = document.getElementById('next-btn');
-    const moveCounter = document.getElementById('move-counter');
-    
-    if (move.san === expected) {
+
+    if (this.normSan(move.san) === this.normSan(expected)) {
       this.correctMoves++;
       this.lastError = false;
-      feedback.textContent = '✅ ¡Correcto!';
-      feedback.className = 'correct';
       this.currentMoveIndex++;
-      moveCounter.textContent = `Jugada ${this.currentMoveIndex} de ${this.exerciseMoves.length}`;
+      this.lastMove = [move.from, move.to];
       retryBtn.style.display = 'none';
       nextBtn.style.display = 'none';
       resetBtn.style.display = 'inline-block';
-      if (this.currentMoveIndex >= this.exerciseMoves.length) {
-        feedback.textContent = '🎉 ¡Ejercicio completado!';
-        resetBtn.style.display = 'none';
-        nextBtn.style.display = 'inline-block';
-        this.saveProgress(true).then(() => { this.loadStats(); this.renderExercises(); });
-      }
+      if (this.currentMoveIndex >= this.exerciseMoves.length) { this.finishExercise(); return; }
+      // Hay respuesta del rival en la clave: el tablero la juega automáticamente
+      feedback.textContent = '✅ ¡Correcto! El rival responde...';
+      feedback.className = 'correct';
+      this.saveProgress(false).then(() => this.loadStats());
+      this.busy = true;
+      const token = this.exerciseToken;
+      setTimeout(() => { if (token === this.exerciseToken) this.playOpponentMove(); }, 700);
     } else {
       this.incorrectMoves++;
       this.lastError = true;
@@ -1195,12 +1210,46 @@ class ChessApp {
     }
   }
 
+  playOpponentMove() {
+    const feedback = document.getElementById('move-feedback');
+    const san = this.exerciseMoves[this.currentMoveIndex];
+    let res = null;
+    try { res = this.chess.move(san) || this.chess.move(san, { sloppy: true }); } catch (e) { res = null; }
+    this.busy = false;
+    if (!res) {
+      feedback.textContent = '⚠️ La clave de este ejercicio tiene una jugada inválida del rival: "' + san + '". Avisa al profesor.';
+      feedback.className = 'incorrect';
+      document.getElementById('reset-btn').style.display = 'none';
+      document.getElementById('next-btn').style.display = 'inline-block';
+      return;
+    }
+    this.currentMoveIndex++;
+    this.lastMove = [res.from, res.to];
+    this.renderBoard();
+    if (this.currentMoveIndex >= this.exerciseMoves.length) { this.finishExercise(); return; }
+    this.updateMoveCounter();
+    feedback.textContent = '💡 El rival jugó ' + res.san + '. ¡Tu turno! Busca la siguiente jugada.';
+    feedback.className = 'info';
+  }
+
+  finishExercise() {
+    const feedback = document.getElementById('move-feedback');
+    this.updateMoveCounter();
+    feedback.textContent = '🎉 ¡Ejercicio completado!';
+    feedback.className = 'correct';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('retry-btn').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'inline-block';
+    this.saveProgress(true).then(() => { this.loadStats(); this.renderExercises(); });
+  }
+
   retryExercise() {
     if (!this.currentExercise) return;
+    // checkMove ya deshizo la jugada incorrecta; aquí solo se libera el tablero
     this.lastError = false;
-    this.chess.undo();
-    document.getElementById('move-feedback').textContent = '';
-    document.getElementById('move-feedback').className = '';
+    const feedback = document.getElementById('move-feedback');
+    feedback.textContent = '💡 Inténtalo de nuevo.';
+    feedback.className = 'info';
     document.getElementById('retry-btn').style.display = 'none';
     document.getElementById('next-btn').style.display = 'none';
     document.getElementById('reset-btn').style.display = 'inline-block';
@@ -1531,6 +1580,9 @@ class ChessApp {
     this.incorrectMoves = ex.incorrect_moves || 0;
     this.selectedSquare = null;
     this.lastError = false;
+    this.busy = false;
+    this.lastMove = null;
+    this.exerciseToken++;
     document.getElementById('exercise-title').textContent = ex.title;
     document.getElementById('exercise-theme').textContent = `📁 Tema: ${ex.theme} | ${CATEGORY_LABELS[ex.category] || 'Sin categoría'}`;
     document.getElementById('exercise-description').textContent = this.getThemeDescription(ex.theme, ex.category);
@@ -1542,7 +1594,7 @@ class ChessApp {
     this.renderBoard();
     document.getElementById('move-feedback').textContent = '';
     document.getElementById('move-feedback').className = '';
-    document.getElementById('move-counter').textContent = `Jugada 1 de ${this.exerciseMoves.length}`;
+    this.updateMoveCounter();
     document.getElementById('reset-btn').style.display = 'inline-block';
     document.getElementById('retry-btn').style.display = 'none';
     document.getElementById('next-btn').style.display = 'none';
@@ -1595,7 +1647,7 @@ class ChessApp {
     const saveCurrentGame = () => {
       if (Object.keys(currentHeaders).length === 0) return;
       const moveText = currentMoveLines.join(' ');
-      const cleaned = moveText.replace(/\{[^}]*\}/g, '').replace(/\([^)]*\)/g, '').replace(/\d+\.\.\./g, '').replace(/\d+\./g, '').replace(/\s+/g, ' ').replace(/\$\d+/g, '').replace(/\*\s*$/g, '').replace(/\s*1-0\s*$/g, '').replace(/\s*0-1\s*$/g, '').replace(/\s*1\/2-1\/2\s*$/g, '').trim();
+      const cleaned = moveText.replace(/\{[^}]*\}/g, '').replace(/\([^)]*\)/g, '').replace(/\d+\.\.\./g, '').replace(/\d+\./g, '').replace(/\s+/g, ' ').replace(/\$\d+/g, '').replace(/[!?]+/g, '').replace(/\*\s*$/g, '').replace(/\s*1-0\s*$/g, '').replace(/\s*0-1\s*$/g, '').replace(/\s*1\/2-1\/2\s*$/g, '').trim();
       const moves = cleaned.split(/\s+/).filter(m => m && m.length > 0 && m !== '*' && m !== '1-0' && m !== '0-1' && m !== '1/2-1/2' && !m.match(/^\d+$/));
       if (moves.length === 0) { currentHeaders = {}; currentMoveLines = []; return; }
       exerciseCounter++;
