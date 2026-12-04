@@ -194,3 +194,12 @@ if (this.isAdmin()) {
   document.getElementById('admin-panel').style.display = 'block';
 }
 const API_BASE = 'libsql://ll89-ll89.aws-ap-northeast-1.turso.io';
+const sf = new Worker('engine/stockfish-XX-lite-single.js');
+sf.onmessage = e => {
+  const m = /^bestmove (\S+)/.exec(e.data);
+  if (m) /* jugar m[1] en el tablero */;
+};
+sf.postMessage('uci');
+// al tocarle al rival:
+sf.postMessage('position fen ' + chess.fen());
+sf.postMessage('go movetime 300');
