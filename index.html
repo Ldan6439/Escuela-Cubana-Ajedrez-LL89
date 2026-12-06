@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia 19 y 66 - Entrenamiento de Ajedrez</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333;position:relative;overflow-x:hidden}
+body::before{content:'♔ ♕ ♖ ♗ ♘ ♙ ♚ ♛ ♜ ♝ ♞ ♟';position:fixed;top:10%;left:-5%;font-size:18rem;color:rgba(255,255,255,0.04);pointer-events:none;transform:rotate(-15deg);z-index:0;letter-spacing:2rem}
+body::after{content:'♟ ♞ ♝ ♜ ♛ ♚ ♙ ♘ ♗ ♖ ♕ ♔';position:fixed;bottom:5%;right:-5%;font-size:16rem;color:rgba(255,255,255,0.04);pointer-events:none;transform:rotate(20deg);z-index:0;letter-spacing:2rem}
+header{background:rgba(255,255,255,0.97);padding:1.2rem 2rem;box-shadow:0 4px 20px rgba(0,0,0,0.15);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:relative;z-index:1;border-bottom:3px solid #d4af37}
+header h1{color:#4a2c6e;font-size:1.3rem;font-weight:700;text-shadow:1px 1px 2px rgba(212,175,55,0.3);letter-spacing:0.5px}
+header h1 .accent{color:#d4af37}
+#user-info{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+#username-display{font-weight:bold;color:#764ba2}
+#logout-btn,#change-pass-btn{padding:0.5rem 1rem;background:#e74c3c;color:white;border:none;border-radius:5px;cursor:pointer;margin-left:5px}
+#change-pass-btn{background:#f39c12}
+#auth-section,#setup-section{display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 80px);padding:2rem;position:relative;z-index:1}
+.auth-container{background:white;padding:2.5rem;border-radius:15px;box-shadow:0 15px 50px rgba(0,0,0,0.3);width:100%;max-width:420px;border:2px solid #d4af37}
+.auth-container h2{color:#4a2c6e;margin-bottom:1rem}
+.setup-warning{background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:1rem;border-radius:8px;margin-bottom:1rem;font-size:0.9rem}
+.auth-tabs{display:flex;margin-bottom:2rem;border-bottom:2px solid #eee}
+.tab-btn{flex:1;padding:1rem;background:none;border:none;cursor:pointer;font-size:1rem;color:#999;font-weight:600}
+.tab-btn.active{color:#667eea;border-bottom:3px solid #d4af37;margin-bottom:-2px}
+.auth-form h2{margin-bottom:1.5rem;color:#333}
+.auth-form input{width:100%;padding:0.8rem;margin-bottom:1rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
+.auth-form input:focus{outline:none;border-color:#d4af37}
+.auth-form button{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;font-weight:600;letter-spacing:1px}
+.error-message{color:#e74c3c;margin-top:1rem;text-align:center;min-height:20px}
+.success-message{color:#27ae60;margin-top:1rem;text-align:center;min-height:20px}
+#main-content{padding:2rem;position:relative;z-index:1}
+.main-layout{display:grid;grid-template-columns:320px 1fr;gap:2rem;max-width:1500px;margin:0 auto}
+.sidebar{background:white;padding:1.5rem;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);height:fit-content;max-height:85vh;overflow-y:auto;border:2px solid #d4af37}
+.stats-panel{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid #eee}
+.stats-panel h3,.exercises-list h3,#admin-panel h3{margin-bottom:1rem;color:#4a2c6e;font-weight:700}
+.stat-item{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+.progress-bar{width:100%;height:8px;background:#eee;border-radius:10px;overflow:hidden;margin-top:1rem}
+.progress-fill{height:100%;background:linear-gradient(90deg,#d4af37 0%,#667eea 50%,#764ba2 100%);width:0%;transition:width 0.5s}
+.category-buttons{display:flex;gap:0.5rem;margin-bottom:1rem}
+.group-filter{display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;margin-bottom:0.8rem;font-size:0.85rem;font-weight:600}
+.group-btn{padding:0.35rem 0.7rem;background:#ecf0f1;color:#4a2c6e;border:2px solid #d4af37;border-radius:6px;cursor:pointer;font-weight:600;font-size:0.8rem}
+.group-btn.active{background:#4a2c6e;color:#fff}
+.grp-badge{display:inline-block;background:#16a085;color:#fff;padding:1px 7px;border-radius:10px;font-size:0.7rem;font-weight:bold;margin-left:6px}
+.user-group-sel{padding:0.4rem;border:2px solid #16a085;border-radius:6px;font-weight:600;background:#fff}
+.category-btn{flex:1;padding:0.7rem;background:linear-gradient(135deg,#4a2c6e 0%,#764ba2 100%);color:white;border:2px solid #d4af37;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.85rem;transition:all 0.3s}
+.category-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(212,175,55,0.4)}
+.category-btn.active{background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#4a2c6e}
+.theme-section{margin-bottom:1rem}
+.theme-title{font-weight:bold;color:#764ba2;padding:0.7rem;background:linear-gradient(90deg,#f0f0ff 0%,#e8e0f0 100%);border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;border-left:4px solid #d4af37}
+.theme-title:hover{background:linear-gradient(90deg,#e0e0ff 0%,#d8d0e8 100%);transform:translateX(3px)}
+.theme-title .theme-progress{font-size:0.8rem;color:#667eea}
+.theme-exercises{margin-left:10px;margin-top:5px}.parent-section{margin-bottom:1rem}.parent-title{font-weight:bold;color:white;padding:0.8rem;background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.parent-body{margin-left:8px;margin-top:6px;padding-left:8px;border-left:3px solid #c9b8e8}
+.exercise-item{padding:0.6rem;margin-bottom:0.3rem;background:#f8f9fa;border-radius:6px;cursor:pointer;transition:all 0.3s;border-left:4px solid transparent;font-size:0.85rem;display:flex;justify-content:space-between;align-items:center;gap:5px}
+.exercise-item:hover{background:#e9ecef;transform:translateX(3px)}
+.exercise-item.active{background:#667eea;color:white;border-left-color:#d4af37}
+.exercise-item.completed{border-left-color:#2ecc71}
+.exercise-item.failed{border-left-color:#e74c3c}
+.exercise-item-info{flex:1}
+.exercise-item-title{font-weight:bold}
+.exercise-item-status{font-size:0.75rem;opacity:0.8}
+.exercise-item-actions{display:flex;gap:3px}
+.exercise-item-actions button{padding:3px 6px;font-size:0.7rem;border:none;border-radius:3px;cursor:pointer;color:white}
+.btn-edit-ex{background:#f39c12}
+.btn-edit-ex:hover{background:#e67e22}.btn-pub-ex{background:#27ae60}.btn-unpub-ex{background:#7f8c8d}
+.btn-delete-ex{background:#e74c3c}
+.btn-delete-ex:hover{background:#c0392b}
+#admin-panel{margin-top:2rem;padding-top:1.5rem;border-top:2px solid #eee}
+#admin-panel button{width:100%;padding:0.8rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;margin-bottom:0.5rem;font-weight:600}
+#admin-panel button:hover{opacity:0.9;transform:translateY(-1px)}
+.board-section{background:white;padding:2rem;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);border:2px solid #d4af37}
+#board-container{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+#chess-board{display:grid;grid-template-columns:repeat(8,65px);grid-template-rows:repeat(8,65px);border:3px solid #333;box-shadow:0 10px 30px rgba(0,0,0,0.3);position:relative}
+.square{width:65px;height:65px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;position:relative}
+.square.light{background:#ffffff}
+.square.dark{background:#7ba4d4}
+.square.selected{background:#7fc97f !important}
+.square.last-move{box-shadow:inset 0 0 0 4px rgba(244,208,63,0.85)}
+.square.valid-move::after{content:'';position:absolute;width:22px;height:22px;background:rgba(0,0,0,0.25);border-radius:50%;pointer-events:none}
+.square.valid-capture::after{content:'';position:absolute;width:55px;height:55px;background:transparent;border:4px solid rgba(200,0,0,0.5);border-radius:50%;pointer-events:none}
+.square img{width:58px;height:58px;pointer-events:none}
+.square .piece-emoji{font-size:2.8rem;line-height:1;pointer-events:none}
+.coord{position:absolute;font-size:13px;font-weight:bold;color:#cc0000;pointer-events:none;z-index:2}
+.coord-rank{top:2px;left:4px}
+.coord-file{bottom:2px;right:4px}
+#exercise-info{text-align:center;max-width:650px}
+#exercise-title{color:#4a2c6e;margin-bottom:0.5rem;font-size:1.6rem;font-weight:700}
+#exercise-theme{color:#764ba2;font-size:0.95rem;margin-bottom:0.5rem;font-style:italic}
+#exercise-description{color:#555;margin-bottom:1rem;font-style:italic;padding:0.8rem;background:#f8f4ff;border-left:3px solid #d4af37;border-radius:4px}
+#move-counter{color:#555;font-size:0.9rem;margin-bottom:1rem}
+#move-controls{display:flex;gap:0.8rem;justify-content:center;margin-bottom:1rem;flex-wrap:wrap}
+#move-controls button{padding:0.8rem 1.3rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:1rem;transition:all 0.3s;font-weight:600}
+#move-controls button:hover:not(:disabled){background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#4a2c6e;transform:translateY(-2px)}
+#move-controls button:disabled{background:#ccc;cursor:not-allowed}
+#move-controls button.retry-btn{background:linear-gradient(135deg,#f39c12 0%,#e67e22 100%)}
+#move-controls button.next-btn{background:linear-gradient(135deg,#27ae60 0%,#229954 100%)}
+#move-feedback{padding:1rem;border-radius:8px;font-weight:bold;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+#move-feedback.correct{background:#d4edda;color:#155724}
+#move-feedback.incorrect{background:#f8d7da;color:#721c24}
+#move-feedback.info{background:#d1ecf1;color:#0c5460}
+#move-feedback.theme-complete{background:linear-gradient(135deg,#d4af37 0%,#667eea 50%,#764ba2 100%);color:white;font-size:1.2rem}
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6)}
+.modal-content{background:white;margin:3% auto;padding:2rem;border-radius:15px;width:90%;max-width:700px;max-height:90vh;overflow-y:auto;border:3px solid #d4af37}
+.modal-content h2{color:#4a2c6e}
+.close{color:#aaa;float:right;font-size:2rem;font-weight:bold;cursor:pointer}
+.close:hover{color:#e74c3c}
+.modal-content label{display:block;margin-bottom:0.5rem;font-weight:bold;color:#333;margin-top:12px}
+.modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:0.8rem;margin-bottom:0.5rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
+.modal-content input:focus,.modal-content textarea:focus{outline:none;border-color:#d4af37}
+.modal-content button[type="submit"]{width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:15px;font-weight:600}
+.modal-content small{color:#666;display:block;margin-bottom:10px}
+.pgn-preview{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem;max-height:300px;overflow-y:auto;font-size:0.85rem}
+.pgn-exercise-item{padding:0.5rem;margin-bottom:0.3rem;background:white;border-radius:4px;border-left:3px solid #d4af37}
+.pgn-error{background:#f8d7da;color:#721c24;padding:0.5rem;border-radius:4px;margin-top:10px}
+.report-container{background:#f8f9fa;padding:1rem;border-radius:8px;margin-top:1rem}
+.report-theme{margin:0.5rem 0;padding:0.5rem;background:#f0f0ff;border-radius:4px}
+.report-theme-name{font-weight:bold;color:#764ba2}
+.report-stats{display:flex;gap:1rem;margin-top:0.3rem;font-size:0.9rem;flex-wrap:wrap}
+.report-stats span{padding:0.2rem 0.5rem;background:#e0e0ff;border-radius:4px}
+.copy-btn{padding:0.5rem 1rem;background:#27ae60;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:0.5rem;font-size:0.9rem}
+.copy-btn:hover{background:#229954}
+.user-selector,.theme-selector{margin-bottom:1rem}
+.user-selector select,.theme-selector select{width:100%;padding:0.8rem;border:2px solid #eee;border-radius:8px;font-size:1rem}
+.users-list-container{max-height:400px;overflow-y:auto;margin-top:1rem}
+.user-row{display:flex;justify-content:space-between;align-items:center;padding:0.8rem;margin-bottom:0.5rem;background:#f8f9fa;border-radius:6px;border-left:4px solid #667eea;transition:background 0.2s;flex-wrap:wrap;gap:8px}
+.user-row:hover{background:#e9ecef}
+.user-row.admin{border-left-color:#d4af37;background:#fffbea}
+.user-info-box{flex:1;min-width:200px}
+.user-name{font-weight:bold;color:#4a2c6e;font-size:1rem}
+.user-role{font-size:0.8rem;color:#666;margin-top:2px}
+.user-role .admin-badge{background:#d4af37;color:#4a2c6e;padding:2px 8px;border-radius:10px;font-weight:bold;font-size:0.75rem}
+.user-role .user-badge{background:#667eea;color:white;padding:2px 8px;border-radius:10px;font-weight:bold;font-size:0.75rem}
+.user-date{font-size:0.75rem;color:#999;margin-top:3px}
+.user-actions{display:flex;gap:5px;flex-wrap:wrap}
+.user-actions button{padding:5px 10px;font-size:0.75rem;border:none;border-radius:4px;cursor:pointer;color:white;font-weight:600}
+.btn-toggle-role{background:#3498db}
+.btn-toggle-role:hover{background:#2980b9}
+.btn-delete-user{background:#e74c3c}
+.btn-delete-user:hover{background:#c0392b}
+.btn-view-progress{background:#27ae60}
+.btn-view-progress:hover{background:#229954}
+.users-summary{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;padding:1rem;border-radius:8px;margin-bottom:1rem;text-align:center}
+.users-summary strong{font-size:1.3rem}
+.search-users{width:100%;padding:0.7rem;border:2px solid #eee;border-radius:8px;font-size:1rem;margin-bottom:1rem}
+.search-users:focus{outline:none;border-color:#d4af37}
+.github-config-info{background:#e7f3ff;border:1px solid #b3d9ff;color:#004085;padding:1rem;border-radius:8px;margin:1rem 0;font-size:0.85rem}
+.github-config-info a{color:#0056b3;font-weight:bold}
+.sync-status{padding:0.5rem 1rem;border-radius:5px;font-size:0.85rem;margin-bottom:1rem;text-align:center;font-weight:600}
+.sync-status.ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+.sync-status.pending{background:#fff3cd;color:#856404;border:1px solid #ffc107}
+.sync-status.error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+.sync-status.loading{background:#d1ecf1;color:#0c5460;border:1px solid #bee5eb}
+@media(max-width:1024px){.main-layout{grid-template-columns:1fr}.sidebar{max-height:none}}
+@media(max-width:768px){#chess-board{grid-template-columns:repeat(8,42px);grid-template-rows:repeat(8,42px)}.square{width:42px;height:42px}.square img,.square .piece-emoji{width:38px;height:38px;font-size:2rem}.coord{font-size:10px}header h1{font-size:0.95rem}#move-controls button{padding:0.6rem 0.9rem;font-size:0.9rem}body::before,body::after{font-size:8rem}}
+#promo-modal{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:9999}
+.promo-box{background:#fff;padding:1rem 1.2rem;border-radius:12px;border:2px solid #d4af37;text-align:center}
+.promo-title{font-weight:bold;margin-bottom:.6rem}
+.promo-options{display:flex;gap:.5rem}
+.promo-options button{width:64px;height:64px;font-size:2.4rem;background:#f0d9b5;border:2px solid #b58863;border-radius:8px;cursor:pointer;padding:2px}
+.promo-options button:hover{background:#d4af37}
+.promo-options img{width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1>♔ <span class="accent">Academia 19 y 66</span> — Lic. Cultura Física y Deportes<br><small style="font-size:0.75rem;font-weight:400">Experto Provincial: Luis Leonel Rosabales González</small></h1>
+<div id="user-info" style="display:none">
+<span id="username-display"></span>
+<button id="change-pass-btn" style="display:none">🔑 Cambiar Contraseña</button>
+<button id="logout-btn">Cerrar Sesión</button>
+</div>
+</header>
+
+<div id="auth-section" style="display:none">
+<div class="auth-container">
+<div class="auth-tabs">
+<button class="tab-btn active" data-tab="login">Iniciar Sesión</button>
+<button class="tab-btn" data-tab="register">Registrarse</button>
+</div>
+<form id="login-form" class="auth-form">
+<h2>Bienvenido</h2>
+<input type="text" id="login-username" placeholder="Usuario" required>
+<input type="password" id="login-password" placeholder="Contraseña" required>
+<button type="submit">Entrar</button>
+<p class="error-message" id="login-error"></p>
+</form>
+<form id="register-form" class="auth-form" style="display:none">
+<h2>Crear Cuenta</h2>
+<input type="text" id="register-username" placeholder="Usuario" required>
+<input type="password" id="register-password" placeholder="Contraseña" required>
+<button type="submit">Registrarse</button>
+<p class="error-message" id="register-error"></p>
+<p class="success-message" id="register-success"></p>
+</form>
+</div>
+</div>
+
+<div id="main-content" style="display:none">
+<div class="main-layout">
+<aside class="sidebar">
+<div class="stats-panel">
+<h3>📊 Estadísticas</h3>
+<div class="stat-item"><span>Ejercicios completados:</span><strong id="completed-count">0</strong></div>
+<div class="stat-item"><span>Precisión:</span><strong id="accuracy-percent">0%</strong></div>
+<div class="stat-item"><span>Temas dominados:</span><strong id="themes-count">0</strong></div>
+<div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+</div>
+<div class="exercises-list">
+<h3>📚 Ejercicios por Tema</h3>
+<div id="sync-status" class="sync-status loading">⏳ Cargando...</div>
+<div id="group-filter" class="group-filter" style="display:none"><span>👥 Ver grupo:</span><button class="group-btn active" data-group="0">Todos</button><button class="group-btn" data-group="1">Grupo 1</button><button class="group-btn" data-group="2">Grupo 2</button><button class="group-btn" data-group="3">Grupo 3</button></div>
+<div class="category-buttons">
+<button class="category-btn active" data-category="sub12">🏆 Sub 12</button>
+<button class="category-btn" data-category="primera">⭐ Primera Categoría</button>
+</div>
+<div id="exercises-container"></div>
+</div>
+<div id="admin-panel" style="display:none">
+<h3>🔐 Panel de Administrador</h3>
+<button id="users-btn">👥 Ver usuarios registrados</button>
+<button id="upload-pgn-btn">📤 Cargar archivo PGN</button>
+<button id="manual-exercise-btn">➕ Ejercicio manual</button><button id="publish-all-btn" style="background:#27ae60">📢 Publicar todos los ejercicios</button><button id="dedupe-btn" style="background:#8e44ad">🧹 Quitar ejercicios duplicados</button>
+<button id="reports-btn">📋 Ver reportes</button>
+<button id="clear-data-btn" style="background:#e74c3c">🗑️ Borrar datos</button>
+</div>
+</aside>
+<main class="board-section" id="board-section">
+<div id="board-container">
+<div id="chess-board"></div>
+<div id="exercise-info">
+<h2 id="exercise-title">Bienvenido</h2>
+<p id="exercise-theme"></p>
+<p id="exercise-description">Selecciona una categoría y un tema para comenzar.</p>
+<div id="move-counter"></div>
+<div id="move-controls">
+<button id="reset-btn" style="display:none">🔄 Reiniciar</button>
+<button id="retry-btn" class="retry-btn" style="display:none">🔁 Intentar de nuevo</button>
+<button id="next-btn" class="next-btn" style="display:none">➡️ Siguiente ejercicio</button>
+</div>
+<div id="move-feedback"></div>
+</div>
+</div>
+</main>
+</div>
+</div>
+
+<div id="pgn-modal" class="modal">
+<div class="modal-content">
+<span class="close" data-modal="pgn-modal">&times;</span>
+<h2>📤 Cargar archivo PGN</h2>
+<p style="color:#666;margin-bottom:1rem">Sube un archivo PGN con múltiples ejercicios.</p>
+<label for="pgn-category">Categoría:</label>
+<select id="pgn-category">
+<option value="sub12">🏆 Sub 12</option>
+<option value="primera">⭐ Primera Categoría</option>
+</select>
+<label for="pgn-group">Grupo:</label><select id="pgn-group"><option value="1">Grupo 1</option><option value="2">Grupo 2</option><option value="3">Grupo 3</option></select>
+<label for="pgn-parent">Categoría madre (ej: Defensa, Material, Mate en una):</label><input type="text" id="pgn-parent" list="parent-list" autocomplete="off" placeholder="Escribe una nueva o elige una existente"><datalist id="parent-list"></datalist><label for="pgn-file-input">Seleccionar archivo PGN:</label>
+<input type="file" id="pgn-file-input" accept=".pgn,.txt">
+<div id="pgn-preview" class="pgn-preview" style="display:none"></div>
+<button id="confirm-pgn-btn" style="display:none;margin-top:15px;width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;cursor:pointer">✅ Confirmar y guardar</button>
+</div>
+</div>
+
+<div id="manual-modal" class="modal">
+<div class="modal-content">
+<span class="close" data-modal="manual-modal">&times;</span>
+<h2 id="manual-modal-title">➕ Crear ejercicio manual</h2>
+<form id="manual-form">
+<input type="hidden" id="edit-exercise-id" value="">
+<label for="m-category">Categoría:</label>
+<select id="m-category">
+<option value="sub12">🏆 Sub 12</option>
+<option value="primera">⭐ Primera Categoría</option>
+</select>
+<label for="m-group">Grupo:</label><select id="m-group"><option value="1">Grupo 1</option><option value="2">Grupo 2</option><option value="3">Grupo 3</option></select>
+<label for="m-parent">Categoría madre:</label><input type="text" id="m-parent" list="parent-list" autocomplete="off" placeholder="Ej: Defensa"><label for="m-title">Título:</label>
+<input type="text" id="m-title" required>
+<label for="m-theme">Tema:</label>
+<input type="text" id="m-theme" required>
+<label for="m-description">Descripción del tema:</label>
+<textarea id="m-description" rows="2"></textarea>
+<label for="m-fen">Posición inicial FEN (opcional):</label>
+<input type="text" id="m-fen" placeholder="Dejar vacío para posición inicial">
+<label for="m-color">Juegan:</label>
+<select id="m-color">
+<option value="w">Blancas</option>
+<option value="b">Negras</option>
+</select>
+<label for="m-moves">Movimientos esperados (clave):</label>
+<small style="display:block;color:#666;margin-bottom:4px">Alterna jugada del alumno y respuesta del rival: la 1ª es del alumno, la 2ª la juega el tablero automáticamente, la 3ª es del alumno, etc. Puedes poner tantas como necesites.<br><b>Jugar contra el motor hasta el mate:</b> escribe <code>@MATE</code> (máximo 30 jugadas, fuerza máxima), <code>@MATE 25</code> (máximo 25 jugadas) o <code>@MATE 25 nivel 5</code> (además, fuerza del motor de 0 = muy flojo a 20 = máximo) y pon el FEN de la posición, por ejemplo <code>4k3/8/8/8/8/8/8/3QK3 w - - 0 1</code>. El alumno juega el bando que mueve en el FEN.</small>
+<textarea id="m-moves" rows="4" placeholder="e4 e5 Nf3 Nc6 Bc4 Bc5" required></textarea>
+<small>Notación algebraica. Enroques: O-O / O-O-O. Capturas: exd5. Promociones: e8=Q</small>
+<button type="submit">Guardar ejercicio</button>
+</form>
+</div>
+</div>
+
+<div id="reports-modal" class="modal">
+<div class="modal-content" style="max-width:800px">
+<span class="close" data-modal="reports-modal">&times;</span>
+<h2>📋 Reportes de Usuarios</h2>
+<div class="user-selector">
+<label for="user-select">Seleccionar usuario:</label>
+<select id="user-select"></select>
+</div>
+<div class="theme-selector">
+<label for="theme-select">Filtrar por tema:</label>
+<select id="theme-select">
+<option value="all">📁 Todos los temas</option>
+</select>
+</div>
+<div id="report-content" class="report-container"></div>
+<button id="copy-report-btn" class="copy-btn">📋 Copiar informe</button>
+</div>
+</div>
+
+<div id="users-modal" class="modal">
+<div class="modal-content" style="max-width:800px">
+<span class="close" data-modal="users-modal">&times;</span>
+<h2>👥 Usuarios Registrados</h2>
+<div class="users-summary" id="users-summary"></div>
+<input type="text" id="search-users" class="search-users" placeholder="🔍 Buscar usuario...">
+<div id="users-list" class="users-list-container"></div>
+</div>
+</div>
+
+<div id="user-progress-modal" class="modal">
+<div class="modal-content" style="max-width:800px">
+<span class="close" data-modal="user-progress-modal">&times;</span>
+<h2 id="user-progress-title">Progreso del usuario</h2>
+<div id="user-progress-content" class="report-container"></div>
+<button id="copy-user-progress-btn" class="copy-btn">📋 Copiar informe</button>
+</div>
+</div>
+
+<div id="password-modal" class="modal">
+<div class="modal-content" style="max-width:450px">
+<span class="close" data-modal="password-modal">&times;</span>
+<h2>🔑 Cambiar Contraseña</h2>
+<form id="change-password-form">
+<label>Contraseña actual:</label>
+<input type="password" id="current-password" required>
+<label>Nueva contraseña (mínimo 6 caracteres):</label>
+<input type="password" id="new-password" required minlength="6">
+<label>Confirmar nueva contraseña:</label>
+<input type="password" id="new-password2" required minlength="6">
+<button type="submit">Actualizar contraseña</button>
+<p class="error-message" id="password-error"></p>
+<p class="success-message" id="password-success"></p>
+</form>
+</div>
+</div>
+
+<script>
+const PIECE_EMOJIS = {
+  'w': {'k': '♔', 'q': '♕', 'r': '♖', 'b': '♗', 'n': '♘', 'p': '♙'},
+  'b': {'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟'}
+};
+
+const PIECE_IMAGES = {
+  'w': {'k': 'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg', 'q': 'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg', 'r': 'https://upload.wikimedia.org/wikipedia/commons/7/72/Chess_rlt45.svg', 'b': 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Chess_blt45.svg', 'n': 'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg', 'p': 'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg'},
+  'b': {'k': 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg', 'q': 'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg', 'r': 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg', 'b': 'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg', 'n': 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg', 'p': 'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg'}
+};
+
+const ENGINE_PATH = 'engine/stockfish-19-lite-single.js'; // el .wasm con el mismo nombre debe estar en la misma carpeta
+const CATEGORY_LABELS = {'sub12': '🏆 Sub 12', 'primera': '⭐ Primera Categoría'};
+
+// ============================================
+// BASE DE DATOS TURSO (conexión directa desde el navegador)
+// ============================================
+const TURSO_URL = 'libsql://ll89-ll89.aws-ap-northeast-1.turso.io'; // URL de tu base (también vale libsql://...)
+const TURSO_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTYxNjI3NDYsImlkIjoiMDFhMjMzYTQtMDAwMS03MDNiLTlkZTYtZWQ1MDc4YWY3NTVjIiwia2lkIjoibjNKTF9GWnlJd3hwS1VwZ3lIS3ZndXNva3hTZjh1QUxNMmlRYTBEaE1MMCIsInJpZCI6ImIwOTJkNTQzLTVkYTMtNDE1Mi1iMTg1LTE5NDExMWIxZDQ5OCJ9.z9wol3B_es4JxGNKgBsCnTmV2MRg2oGu4Yc0cb4sisbedcVLRt3WUIf5Oop4MDtwhyom-niZZ_u67pzHXUjXDQ';              // token de tu base Turso
+
+const db = {
+  async run(stmts) {
+    const arg = a => a === null || a === undefined ? {type:'null'} : typeof a === 'number' ? {type:'integer', value:String(a)} : {type:'text', value:String(a)};
+    const requests = stmts.map(([sql, args = []]) => ({type:'execute', stmt:{sql, args:args.map(arg)}}));
+    requests.push({type:'close'});
+    const r = await fetch(TURSO_URL.replace(/^libsql:/, 'https:') + '/v2/pipeline', {
+      method:'POST', headers:{Authorization:'Bearer ' + TURSO_TOKEN, 'Content-Type':'application/json'},
+      body: JSON.stringify({requests})
+    });
+    if (!r.ok) throw new Error('Turso ' + r.status + ': ' + (await r.text()).slice(0, 160));
+    const j = await r.json();
+    return j.results.slice(0, -1).map(x => {
+      if (x.type === 'error') throw new Error(x.error.message);
+      const res = x.response.result, cols = res.cols.map(c => c.name);
+      return res.rows.map(row => Object.fromEntries(row.map((c, i) => [cols[i], c.type === 'null' ? null : c.type === 'integer' ? Number(c.value) : c.value])));
+    });
+  },
+  async q(sql, args) { return (await this.run([[sql, args]]))[0]; }
+};
+
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPw(pw, saltHex) {
+  const salt = saltHex ? Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16))) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, key, 256);
+  return hex(salt) + ':' + hex(bits);
+}
+const checkPw = async (pw, stored) => (await hashPw(pw, stored.split(':')[0])) === stored;
+const fail = (msg, status = 400) => Object.assign(new Error(msg), {status});
+
+const Api = {
+  ready: null,
+  init() {
+    return this.ready ||= db.run([
+      ["CREATE TABLE IF NOT EXISTS ac_users(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
+      ["CREATE TABLE IF NOT EXISTS ac_sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"],
+      ["CREATE TABLE IF NOT EXISTS ac_exercises(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, theme TEXT, description TEXT, fen TEXT, color TEXT, moves TEXT, published INTEGER DEFAULT 0, parent TEXT)"],
+      ["CREATE TABLE IF NOT EXISTS ac_progress(user_id INTEGER, exercise_id INTEGER, correct_moves INTEGER DEFAULT 0, incorrect_moves INTEGER DEFAULT 0, total_moves INTEGER DEFAULT 0, completed INTEGER DEFAULT 0, PRIMARY KEY(user_id, exercise_id))"]
+    ]).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN published INTEGER DEFAULT 0').catch(() => {})).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN parent TEXT').catch(() => {})).then(() => db.q('ALTER TABLE ac_exercises ADD COLUMN grp INTEGER DEFAULT 1').catch(() => {})).then(() => db.q('ALTER TABLE ac_users ADD COLUMN grp INTEGER DEFAULT 1').catch(() => {})).catch(e => { this.ready = null; throw e; });
+  },
+  async auth(token) {
+    if (!token) throw fail('Sesión expirada', 401);
+    const [u] = await db.q('SELECT u.id, u.username, u.role, COALESCE(u.grp, 1) AS grp FROM ac_sessions s JOIN ac_users u ON u.id = s.user_id WHERE s.token = ?', [token]);
+    if (!u) throw fail('Sesión expirada', 401);
+    return u;
+  },
+  admin(u) { if (u.role !== 'admin') throw fail('Acceso denegado', 403); },
+  async session(u) {
+    const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+    await db.q('INSERT INTO ac_sessions(token, user_id) VALUES(?, ?)', [token, u.id]);
+    return {token, user:{id:u.id, username:u.username, role:u.role, grp:u.grp || 1}};
+  },
+  async userExercises(uid, pub, grp) {
+    // pub === true: usuario normal (solo publicados de su grupo) | 'report': informe de un usuario | false: administrador (todo)
+    const args = [uid];
+    let where = '';
+    if (pub === 'report') {
+      const [u] = await db.q('SELECT COALESCE(grp, 1) AS grp FROM ac_users WHERE id = ?', [uid]);
+      where = 'WHERE (e.published = 1 AND COALESCE(e.grp,1) = ?) OR p.exercise_id IS NOT NULL ';
+      args.push(u ? u.grp : 1);
+    } else if (pub) {
+      where = 'WHERE e.published = 1 AND COALESCE(e.grp,1) = ? ';
+      args.push(grp || 1);
+    }
+    return db.q('SELECT e.id, e.category, e.title, e.theme, e.description, e.fen, e.color, e.moves, e.parent, e.published, COALESCE(e.grp,1) AS grp, COALESCE(p.correct_moves,0) AS correct_moves, COALESCE(p.incorrect_moves,0) AS incorrect_moves, COALESCE(p.completed,0) AS completed FROM ac_exercises e LEFT JOIN ac_progress p ON p.exercise_id = e.id AND p.user_id = ? ' + where + 'ORDER BY e.id', args);
+  },
+  async handle(ep, method, body, token) {
+    await this.init();
+    body = body || {};
+    let m;
+    if (ep === '/api/login' && method === 'POST') {
+      const [u] = await db.q('SELECT * FROM ac_users WHERE username = ?', [body.username || '']);
+      if (!u || !(await checkPw(body.password || '', u.password))) throw fail('Usuario o contraseña incorrectos');
+      return this.session(u);
+    }
+    if (ep === '/api/register' && method === 'POST') {
+      const name = (body.username || '').trim();
+      if (name.length < 3 || (body.password || '').length < 4) throw fail('Usuario (mín. 3) y contraseña (mín. 4) requeridos');
+      const [{n}] = await db.q('SELECT COUNT(*) AS n FROM ac_users');
+      const [dup] = await db.q('SELECT id FROM ac_users WHERE username = ?', [name]);
+      if (dup) throw fail('Ese usuario ya existe');
+      const role = n === 0 ? 'admin' : 'user'; // el primer usuario registrado es el administrador
+      await db.q('INSERT INTO ac_users(username, password, role) VALUES(?, ?, ?)', [name, await hashPw(body.password), role]);
+      const [u] = await db.q('SELECT * FROM ac_users WHERE username = ?', [name]);
+      return this.session(u);
+    }
+    const me = await this.auth(token);
+    if (ep === '/api/change-password' && method === 'POST') {
+      const [u] = await db.q('SELECT password FROM ac_users WHERE id = ?', [me.id]);
+      if (!(await checkPw(body.currentPassword || '', u.password))) throw fail('Contraseña actual incorrecta');
+      if ((body.newPassword || '').length < 4) throw fail('La nueva contraseña es muy corta');
+      await db.q('UPDATE ac_users SET password = ? WHERE id = ?', [await hashPw(body.newPassword), me.id]);
+      return {ok:true};
+    }
+    if (ep === '/api/exercises' && method === 'GET') return this.userExercises(me.id, me.role !== 'admin', me.grp);
+    if (ep === '/api/stats') {
+      const ex = await this.userExercises(me.id, me.role !== 'admin', me.grp);
+      const th = {}; ex.forEach(e => { (th[e.theme] ||= []).push(e); });
+      // Solo cuentan los temas resueltos (todos sus ejercicios completados)
+      let c = 0, i = 0, solved = 0;
+      Object.values(th).forEach(a => { if (a.every(e => e.completed)) { solved++; a.forEach(e => { c += e.correct_moves || 0; i += e.incorrect_moves || 0; }); } });
+      return {total_exercises:ex.length, completed_exercises:ex.filter(e => e.completed).length,
+        accuracy: c + i ? Math.round(c / (c + i) * 1000) / 10 : 0,
+        themes_completed: solved};
+    }
+    if ((m = ep.match(/^\/api\/progress\/(\d+)$/)) && method === 'POST') {
+      await db.q('INSERT INTO ac_progress(user_id, exercise_id, correct_moves, incorrect_moves, total_moves, completed) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id, exercise_id) DO UPDATE SET correct_moves = excluded.correct_moves, incorrect_moves = excluded.incorrect_moves, total_moves = excluded.total_moves, completed = MAX(ac_progress.completed, excluded.completed)',
+        [me.id, +m[1], body.correct_moves || 0, body.incorrect_moves || 0, body.total_moves || 0, body.completed ? 1 : 0]);
+      return {ok:true};
+    }
+    // ---- Solo administrador ----
+    this.admin(me);
+    const gOf = g => [1, 2, 3].includes(+g) ? +g : 1;
+    const exArgs = e => [e.category || 'sub12', e.title || '', e.theme || '', e.description || '', e.fen || '', e.color || 'w', e.moves || '', (e.parent || '').trim(), gOf(e.grp)];
+    const ins = 'INSERT INTO ac_exercises(category, title, theme, description, fen, color, moves, parent, grp) VALUES(?,?,?,?,?,?,?,?,?)';
+    if (ep === '/api/exercises/dedupe' && method === 'POST') {
+      const g = 'GROUP BY category, theme, title, fen, color, moves, COALESCE(grp,1)';
+      const r = await db.run([
+        ['SELECT COUNT(*) AS n FROM ac_exercises'],
+        ['UPDATE ac_exercises SET published = 1 WHERE id IN (SELECT MIN(id) FROM ac_exercises ' + g + ' HAVING MAX(published) = 1)'],
+        ['DELETE FROM ac_exercises WHERE id NOT IN (SELECT MIN(id) FROM ac_exercises ' + g + ')'],
+        ['DELETE FROM ac_progress WHERE exercise_id NOT IN (SELECT id FROM ac_exercises)'],
+        ['SELECT COUNT(*) AS n FROM ac_exercises']
+      ]);
+      return {removed: r[0][0].n - r[4][0].n, left: r[4][0].n};
+    }
+    const cat0 = body.category || 'sub12';
+    const gSc = [1, 2, 3].includes(+body.grp) ? +body.grp : null; // si viene "grp", la operación solo afecta a ese grupo
+    const gW = gSc ? ' AND COALESCE(grp,1) = ?' : '', gA = gSc ? [gSc] : [];
+    const thW = (theme, parent) => [(theme === 'Sin tema' ? "(theme IS NULL OR TRIM(theme) IN ('', '?', '%'))" : 'theme = ?') + " AND category = ? AND COALESCE(parent,'') = ?" + gW, [...(theme === 'Sin tema' ? [] : [theme]), cat0, parent || '', ...gA]];
+    if (ep === '/api/exercises/publish-all' && method === 'POST') { await db.q('UPDATE ac_exercises SET published = 1'); return {ok:true}; }
+    if (ep === '/api/themes/publish' && method === 'PUT') {
+      const [w, a] = thW(body.theme || '', body.parent);
+      await db.q('UPDATE ac_exercises SET published = ? WHERE ' + w, [body.published ? 1 : 0, ...a]);
+      return {ok:true};
+    }
+    if (ep === '/api/themes/rename' && method === 'PUT') {
+      const to = (body.to || '').trim();
+      if (!to) throw fail('El nombre del tema no puede estar vacío');
+      const [w, a] = thW(body.from || '', body.parent);
+      await db.q('UPDATE ac_exercises SET theme = ? WHERE ' + w, [to, ...a]);
+      return {ok:true};
+    }
+    if (ep === '/api/themes/parent' && method === 'PUT') {
+      const [w, a] = thW(body.theme || '', body.parent);
+      await db.q('UPDATE ac_exercises SET parent = ? WHERE ' + w, [(body.to || '').trim(), ...a]);
+      return {ok:true};
+    }
+    if (ep === '/api/themes/group' && method === 'PUT') {
+      const [w, a] = thW(body.theme || '', body.parent);
+      await db.q('UPDATE ac_exercises SET grp = ? WHERE ' + w, [gOf(body.to), ...a]);
+      return {ok:true};
+    }
+    if (ep === '/api/parents/group' && method === 'PUT') {
+      await db.q("UPDATE ac_exercises SET grp = ? WHERE category = ? AND COALESCE(parent,'') = ?" + gW, [gOf(body.to), cat0, body.parent || '', ...gA]);
+      return {ok:true};
+    }
+    if (ep === '/api/parents/publish' && method === 'PUT') {
+      await db.q("UPDATE ac_exercises SET published = ? WHERE category = ? AND COALESCE(parent,'') = ?" + gW, [body.published ? 1 : 0, cat0, body.parent || '', ...gA]);
+      return {ok:true};
+    }
+    if (ep === '/api/parents/rename' && method === 'PUT') {
+      await db.q("UPDATE ac_exercises SET parent = ? WHERE category = ? AND COALESCE(parent,'') = ?" + gW, [(body.to || '').trim(), cat0, body.from || '', ...gA]);
+      return {ok:true};
+    }
+    if ((m = ep.match(/^\/api\/exercises\/(\d+)\/publish$/)) && method === 'PUT') {
+      await db.q('UPDATE ac_exercises SET published = ? WHERE id = ?', [body.published ? 1 : 0, +m[1]]);
+      return {ok:true};
+    }
+    if (ep === '/api/users' && method === 'GET') return db.q('SELECT id, username, role, created_at, COALESCE(grp,1) AS grp FROM ac_users ORDER BY id');
+    if ((m = ep.match(/^\/api\/users\/(\d+)\/group$/)) && method === 'PUT') {
+      await db.q('UPDATE ac_users SET grp = ? WHERE id = ?', [gOf(body.grp), +m[1]]);
+      return {ok:true};
+    }
+    if ((m = ep.match(/^\/api\/users\/(\d+)\/progress$/))) return {exercises: await this.userExercises(+m[1], 'report')};
+    if ((m = ep.match(/^\/api\/users\/(\d+)\/role$/)) && method === 'PUT') {
+      if (+m[1] === me.id) throw fail('No puedes cambiar tu propio rol');
+      await db.q('UPDATE ac_users SET role = ? WHERE id = ?', [body.role === 'admin' ? 'admin' : 'user', +m[1]]);
+      return {ok:true};
+    }
+    if ((m = ep.match(/^\/api\/users\/(\d+)$/)) && method === 'DELETE') {
+      if (+m[1] === me.id) throw fail('No puedes eliminarte a ti mismo');
+      await db.run([['DELETE FROM ac_progress WHERE user_id = ?', [+m[1]]], ['DELETE FROM ac_sessions WHERE user_id = ?', [+m[1]]], ['DELETE FROM ac_users WHERE id = ?', [+m[1]]]]);
+      return {ok:true};
+    }
+    if (ep === '/api/exercises/bulk' && method === 'POST') {
+      const key = e => [e.category, e.theme || '', e.title || '', e.moves || '', gOf(e.grp)].join('|');
+      const have = new Set((await db.q('SELECT category, theme, title, moves, grp FROM ac_exercises')).map(key));
+      const all = (body.exercises || []).map(e => ({...e, category: body.category || e.category || 'sub12', parent: body.parent || '', grp: gOf(body.grp)}));
+      const list = all.filter(e => { const k = key(e); if (have.has(k)) return false; have.add(k); return true; });
+      for (let k = 0; k < list.length; k += 200) await db.run(list.slice(k, k + 200).map(e => [ins, exArgs(e)]));
+      return {added:list.length, skipped:all.length - list.length};
+    }
+    if (ep === '/api/exercises' && method === 'POST') { await db.q(ins, exArgs(body)); return {ok:true}; }
+    if ((m = ep.match(/^\/api\/exercises\/(\d+)$/))) {
+      if (method === 'PUT') { await db.q('UPDATE ac_exercises SET category=?, title=?, theme=?, description=?, fen=?, color=?, moves=?, parent=?, grp=? WHERE id=?', [...exArgs(body), +m[1]]); return {ok:true}; }
+      if (method === 'DELETE') { await db.run([['DELETE FROM ac_progress WHERE exercise_id = ?', [+m[1]]], ['DELETE FROM ac_exercises WHERE id = ?', [+m[1]]]]); return {ok:true}; }
+    }
+    if (ep === '/api/clear-all' && method === 'POST') { await db.run([['DELETE FROM ac_progress'], ['DELETE FROM ac_exercises']]); return {ok:true}; }
+    throw fail('Ruta no encontrada: ' + ep, 404);
+  }
+};
+
+class ChessApp {
+  constructor() {
+    this.chess = new Chess();
+    this.currentExercise = null;
+    this.currentTheme = null;
+    this.currentThemeExercises = [];
+    this.currentCategory = 'sub12';
+    this.adminGroup = 0; // filtro de grupo del administrador (0 = todos)
+    this.themeIndex = 0;
+    this.currentMoveIndex = 0;
+    this.exerciseMoves = [];
+    this.playerColor = 'w';
+    this.correctMoves = 0;
+    this.incorrectMoves = 0;
+    this.selectedSquare = null;
+    this.lastError = false;
+    this.busy = false;          // true mientras el tablero responde con la jugada del rival
+    this.lastMove = null;       // [from, to] de la última jugada realizada
+    this.exerciseToken = 0;
+    this.engine = null;          // Web Worker de Stockfish (se carga solo cuando hace falta)
+    this.engineReady = null;     // promesa que resuelve cuando el motor está listo
+    this.engineSearching = false;
+    this.engineIgnore = 0;       // cantidad de 'bestmove' viejos que hay que descartar
+    this.engineResolve = null;   // callback del 'bestmove' en curso
+    this.engineMode = false;     // true en ejercicios 'jugar contra el tablero hasta el mate'
+    this.engineMaxMoves = 30;
+    this.engineLevel = 20;       // Skill Level de Stockfish (0 = muy débil, 20 = máximo)
+    this.engineMoveCount = 0;     // invalida respuestas automáticas pendientes al cambiar de ejercicio
+    this.selectedUserForProgress = null;
+    this.user = null;
+    this.token = localStorage.getItem('token') || null;
+    this.allExercises = [];
+    this.allUsers = [];
+    this.init();
+  }
+
+  // Helper para hacer peticiones autenticadas
+  async apiRequest(endpoint, options = {}) {
+    try {
+      return await Api.handle(endpoint, (options.method || 'GET').toUpperCase(), options.body ? JSON.parse(options.body) : null, this.token);
+    } catch (err) {
+      if (err.status === 401) { this.logout(); }
+      console.error('API', endpoint, err);
+      throw err;
+    }
+  }
+
+  isAdmin() {
+    return this.user && this.user.role === 'admin';
+  }
+
+  logout() {
+    this.token = null;
+    this.user = null;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    location.reload();
+  }
+
+  async init() {
+    this.setupEventListeners();
+    
+    // Si hay token guardado, intentar restaurar sesión
+    if (this.token) {
+      try {
+        const userData = JSON.parse(localStorage.getItem('user') || 'null');
+        if (userData) {
+          this.user = userData;
+          this.showMainContent();
+          await this.loadExercises();
+          await this.loadStats();
+          return;
+        }
+      } catch (e) {
+        console.error('Error restaurando sesión:', e);
+      }
+    }
+    
+    this.showAuthSection();
+  }
+
+  showAuthSection() {
+    document.getElementById('auth-section').style.display = 'flex';
+    document.getElementById('main-content').style.display = 'none';
+    document.getElementById('user-info').style.display = 'none';
+  }
+
+  showMainContent() {
+    document.getElementById('auth-section').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    document.getElementById('user-info').style.display = 'flex';
+    document.getElementById('username-display').textContent = this.user.username + (this.isAdmin() ? ' 👑' : '');
+    
+    // ✅ OCULTAR panel admin por defecto - solo mostrar si es admin
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('change-pass-btn').style.display = 'none';
+    
+    if (this.isAdmin()) {
+      document.getElementById('admin-panel').style.display = 'block';
+      document.getElementById('change-pass-btn').style.display = 'inline-block';
+      document.getElementById('group-filter').style.display = 'flex';
+    }
+    
+    this.renderBoard();
+  }
+
+  setupEventListeners() {
+    // ===== LOGIN =====
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errorEl = document.getElementById('login-error');
+      errorEl.textContent = '';
+      
+      try {
+        const data = await this.apiRequest('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        
+        this.token = data.token;
+        this.user = data.user;
+        localStorage.setItem('token', this.token);
+        localStorage.setItem('user', JSON.stringify(this.user));
+        
+        this.showMainContent();
+        await this.loadExercises();
+        await this.loadStats();
+      } catch (err) {
+        errorEl.textContent = err.message || 'Error al iniciar sesión';
+      }
+    });
+
+    // ===== REGISTRO =====
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('register-username').value.trim();
+      const password = document.getElementById('register-password').value;
+      const errorEl = document.getElementById('register-error');
+      const successEl = document.getElementById('register-success');
+      errorEl.textContent = '';
+      successEl.textContent = '';
+      
+      try {
+        const data = await this.apiRequest('/api/register', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        
+        this.token = data.token;
+        this.user = data.user;
+        localStorage.setItem('token', this.token);
+        localStorage.setItem('user', JSON.stringify(this.user));
+        
+        successEl.textContent = '✅ Registro exitoso. Iniciando sesión...';
+        setTimeout(async () => {
+          this.showMainContent();
+          await this.loadExercises();
+          await this.loadStats();
+        }, 1500);
+      } catch (err) {
+        errorEl.textContent = err.message || 'Error al registrarse';
+      }
+    });
+
+    // ===== CAMBIAR CONTRASEÑA =====
+    document.getElementById('change-pass-btn').addEventListener('click', () => {
+      document.getElementById('password-modal').style.display = 'block';
+      document.getElementById('change-password-form').reset();
+      document.getElementById('password-error').textContent = '';
+      document.getElementById('password-success').textContent = '';
+    });
+
+    document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const currentPassword = document.getElementById('current-password').value;
+      const newPassword = document.getElementById('new-password').value;
+      const errorEl = document.getElementById('password-error');
+      const successEl = document.getElementById('password-success');
+      errorEl.textContent = '';
+      successEl.textContent = '';
+      
+      try {
+        await this.apiRequest('/api/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        successEl.textContent = '✅ Contraseña actualizada';
+        setTimeout(() => { document.getElementById('password-modal').style.display = 'none'; }, 1500);
+      } catch (err) {
+        errorEl.textContent = err.message;
+      }
+    });
+
+    // ===== LOGOUT =====
+    document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+
+    // ===== TABS LOGIN/REGISTER =====
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        const tab = e.target.dataset.tab;
+        document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+        document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+      });
+    });
+
+    // ===== ADMIN: USUARIOS =====
+    document.getElementById('users-btn').addEventListener('click', () => this.showUsersList());
+    document.getElementById('search-users').addEventListener('input', () => this.filterUsersList());
+    document.getElementById('copy-user-progress-btn').addEventListener('click', () => this.copyUserProgressReport());
+
+    // ===== ADMIN: PGN =====
+    document.getElementById('upload-pgn-btn').addEventListener('click', () => {
+      document.getElementById('pgn-modal').style.display = 'block';
+      document.getElementById('pgn-group').value = this.adminGroup || 1;
+      document.getElementById('pgn-file-input').value = '';
+      document.getElementById('pgn-preview').style.display = 'none';
+      document.getElementById('pgn-preview').innerHTML = '';
+      document.getElementById('confirm-pgn-btn').style.display = 'none';
+    });
+
+    // ===== ADMIN: EJERCICIO MANUAL =====
+    document.getElementById('manual-exercise-btn').addEventListener('click', () => {
+      document.getElementById('manual-modal-title').textContent = '➕ Crear ejercicio manual';
+      document.getElementById('edit-exercise-id').value = '';
+      document.getElementById('manual-form').reset();
+      document.getElementById('m-category').value = this.currentCategory;
+      document.getElementById('m-group').value = this.adminGroup || 1;
+      document.getElementById('m-parent').value = '';
+      document.getElementById('manual-modal').style.display = 'block';
+    });
+
+    // ===== ADMIN: REPORTES =====
+    document.getElementById('reports-btn').addEventListener('click', () => this.showReports());
+    document.getElementById('copy-report-btn').addEventListener('click', () => this.copyReport());
+    document.getElementById('user-select').addEventListener('change', e => this.loadUserReport(e.target.value));
+    document.getElementById('theme-select').addEventListener('change', () => {
+      const userId = document.getElementById('user-select').value;
+      if (userId) this.loadUserReport(userId);
+    });
+
+    document.getElementById('publish-all-btn').addEventListener('click', () => this.publishAll());
+    document.getElementById('dedupe-btn').addEventListener('click', () => this.removeDuplicates());
+    // ===== ADMIN: BORRAR DATOS =====
+    document.getElementById('clear-data-btn').addEventListener('click', async () => {
+      if (confirm('¿Seguro que quieres borrar TODOS los ejercicios y progreso de la base de datos?')) {
+        try {
+          await this.apiRequest('/api/clear-all', { method: 'POST' });
+          await this.loadExercises();
+          await this.loadStats();
+          alert('Datos borrados correctamente.');
+        } catch (err) {
+          alert('Error: ' + err.message);
+        }
+      }
+    });
+
+    // ===== PGN FILE =====
+    document.getElementById('pgn-file-input').addEventListener('change', e => this.handlePgnFile(e));
+    document.getElementById('confirm-pgn-btn').addEventListener('click', () => this.confirmPgnImport());
+    document.getElementById('manual-form').addEventListener('submit', e => { e.preventDefault(); this.saveManualExercise(); });
+
+    // ===== MODALES =====
+    document.querySelectorAll('.close').forEach(btn => {
+      btn.addEventListener('click', () => { document.getElementById(btn.dataset.modal).style.display = 'none'; });
+    });
+
+    // ===== TABLERO =====
+    document.getElementById('reset-btn').addEventListener('click', () => this.resetExercise());
+    document.getElementById('retry-btn').addEventListener('click', () => this.retryExercise());
+    document.getElementById('next-btn').addEventListener('click', () => this.nextExercise());
+
+    // ===== GRUPOS (filtro del administrador) =====
+    document.querySelectorAll('.group-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.group-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.adminGroup = +btn.dataset.group;
+        this.openParent = null; this.openTheme = null;
+        this.renderExercises();
+      });
+    });
+
+    // ===== CATEGORÍAS =====
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        this.currentCategory = e.target.dataset.category;
+        this.renderExercises();
+      });
+    });
+
+    // Cerrar modal al hacer clic fuera
+    window.addEventListener('click', e => {
+      if (e.target.classList.contains('modal')) { e.target.style.display = 'none'; }
+    });
+  }
+
+  // ============================================
+  // CARGAR EJERCICIOS DESDE BACKEND
+  // ============================================
+  async loadExercises() {
+    const status = document.getElementById('sync-status');
+    status.className = 'sync-status loading';
+    status.textContent = '⏳ Cargando...';
+    
+    try {
+      const exercises = await this.apiRequest('/api/exercises');
+      this.allExercises = exercises || [];
+      this.renderExercises();
+      status.className = 'sync-status ok';
+      status.textContent = `✅ ${this.allExercises.length} ejercicios cargados`;
+    } catch (err) {
+      status.className = 'sync-status error';
+      status.textContent = '❌ Error al cargar';
+      console.error(err);
+    }
+  }
+
+  // ============================================
+  // CARGAR ESTADÍSTICAS
+  // ============================================
+  async loadStats() {
+    try {
+      const stats = await this.apiRequest('/api/stats');
+      document.getElementById('completed-count').textContent = stats.completed_exercises || 0;
+      document.getElementById('accuracy-percent').textContent = (stats.accuracy || 0) + '%';
+      document.getElementById('themes-count').textContent = stats.themes_completed || 0;
+      const pct = stats.total_exercises > 0 ? ((stats.completed_exercises || 0) / stats.total_exercises * 100) : 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    } catch (err) {
+      console.error('Error cargando stats:', err);
+    }
+  }
+
+  // ============================================
+  // CARGAR USUARIOS (solo admin)
+  // ============================================
+  async loadUsers() {
+    try {
+      const users = await this.apiRequest('/api/users');
+      this.allUsers = users || [];
+    } catch (err) {
+      console.error('Error cargando usuarios:', err);
+      this.allUsers = [];
+    }
+  }
+
+  // ============================================
+  // GESTIÓN DE USUARIOS
+  // ============================================
+  async showUsersList() {
+    if (!this.isAdmin()) { alert('Acceso denegado'); return; }
+    await this.loadUsers();
+    
+    const adminCount = this.allUsers.filter(u => u.role === 'admin').length;
+    const userCount = this.allUsers.filter(u => u.role === 'user').length;
+    document.getElementById('users-summary').innerHTML = `
+      <strong>${this.allUsers.length}</strong> usuarios registrados<br>
+      <small>👑 ${adminCount} admin | 👤 ${userCount} usuarios | 📚 ${this.allExercises.length} ejercicios</small>
+    `;
+    document.getElementById('search-users').value = '';
+    this.renderUsersList(this.allUsers);
+    document.getElementById('users-modal').style.display = 'block';
+  }
+
+  renderUsersList(users) {
+    const container = document.getElementById('users-list');
+    container.innerHTML = '';
+    if (users.length === 0) {
+      container.innerHTML = '<p style="color:#999;text-align:center;padding:2rem">No hay usuarios registrados.</p>';
+      return;
+    }
+    users.forEach(u => {
+      const row = document.createElement('div');
+      row.className = 'user-row' + (u.role === 'admin' ? ' admin' : '');
+      const createdAt = u.created_at ? new Date(u.created_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Fecha desconocida';
+      const isAdmin = u.role === 'admin';
+      const isSelf = u.id === this.user.id;
+      row.innerHTML = `
+        <div class="user-info-box">
+          <div class="user-name">${isAdmin ? '👑' : '👤'} ${u.username}${isSelf ? ' (Tú)' : ''}</div>
+          <div class="user-role"><span class="${isAdmin ? 'admin-badge' : 'user-badge'}">${isAdmin ? 'Administrador' : 'Usuario'}</span></div>
+          <div class="user-date">📅 Registrado: ${createdAt}</div>
+          ${!isAdmin ? `<div style="margin-top:6px">👥 Grupo: <select class="user-group-sel" onchange="app.setUserGroup(${u.id}, this.value)">${[1, 2, 3].map(g => `<option value="${g}"${(u.grp || 1) === g ? ' selected' : ''}>Grupo ${g}</option>`).join('')}</select></div>` : ''}
+        </div>
+        <div class="user-actions">
+          <button class="btn-view-progress" onclick="app.viewUserProgress(${u.id})">📊 Ver progreso</button>
+          ${!isSelf ? `<button class="btn-toggle-role" onclick="app.toggleUserRole(${u.id})">${isAdmin ? '⬇️ Quitar admin' : '⬆️ Hacer admin'}</button>` : ''}
+          ${!isSelf ? `<button class="btn-delete-user" onclick="app.deleteUser(${u.id})">🗑️ Eliminar</button>` : ''}
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  filterUsersList() {
+    const search = document.getElementById('search-users').value.toLowerCase().trim();
+    const filtered = search === '' ? this.allUsers : this.allUsers.filter(u => u.username.toLowerCase().includes(search));
+    this.renderUsersList(filtered);
+  }
+
+  async toggleUserRole(userId) {
+    if (!this.isAdmin()) return;
+    const user = this.allUsers.find(u => u.id === userId);
+    if (!user) return;
+    const newRole = user.role === 'admin' ? 'user' : 'admin';
+    if (confirm(`¿Seguro que quieres ${newRole === 'admin' ? 'promover a administrador' : 'quitar privilegios'} a "${user.username}"?`)) {
+      try {
+        await this.apiRequest(`/api/users/${userId}/role`, {
+          method: 'PUT',
+          body: JSON.stringify({ role: newRole })
+        });
+        user.role = newRole;
+        this.showUsersList();
+        alert(`✅ ${user.username} ahora es ${newRole}.`);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+  }
+
+  async deleteUser(userId) {
+    if (!this.isAdmin()) return;
+    const user = this.allUsers.find(u => u.id === userId);
+    if (!user) return;
+    if (confirm(`¿Seguro que quieres eliminar al usuario "${user.username}"?`)) {
+      try {
+        await this.apiRequest(`/api/users/${userId}`, { method: 'DELETE' });
+        this.allUsers = this.allUsers.filter(u => u.id !== userId);
+        this.showUsersList();
+        alert(`✅ Usuario "${user.username}" eliminado.`);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+  }
+
+  async viewUserProgress(userId) {
+    if (!this.isAdmin()) return;
+    const user = this.allUsers.find(u => u.id === userId);
+    if (!user) return;
+    
+    this.selectedUserForProgress = user;
+    document.getElementById('user-progress-title').textContent = `📊 Progreso de: ${user.username}`;
+    
+    try {
+      const progress = await this.apiRequest(`/api/users/${userId}/progress`);
+      this.renderUserProgress(user, progress);
+      document.getElementById('user-progress-modal').style.display = 'block';
+    } catch (err) {
+      alert('Error cargando progreso: ' + err.message);
+    }
+  }
+
+  renderUserProgress(user, progress) {
+    const themes = {};
+    (progress.exercises || []).forEach(ex => {
+      const theme = ex.theme || 'Sin tema';
+      if (!themes[theme]) themes[theme] = [];
+      themes[theme].push(ex);
+    });
+    
+    let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Progreso de: ${user.username} ${user.role === 'admin' ? '👑' : ''}</h3>`;
+    let grandTotalCorrect = 0, grandTotalIncorrect = 0, grandSolvedThemes = 0, grandThemes = 0;
+    const themeNames = Object.keys(themes).sort();
+    
+    themeNames.forEach(theme => {
+      const themeExercises = themes[theme];
+      let themeCorrect = 0, themeIncorrect = 0, themeCompleted = 0;
+      themeExercises.forEach(ex => {
+        if (ex.completed) themeCompleted++;
+        themeCorrect += ex.correct_moves || 0;
+        themeIncorrect += ex.incorrect_moves || 0;
+      });
+      const themeTotal = themeCorrect + themeIncorrect;
+      const themeAcc = themeTotal > 0 ? ((themeCorrect / themeTotal) * 100).toFixed(1) : 0;
+      const themeStatus = themeCompleted === themeExercises.length ? '✅ Completado' : (themeCompleted > 0 ? '🔄 En progreso' : '⏳ No iniciado');
+      grandThemes++;
+      if (themeCompleted === themeExercises.length) {
+        grandSolvedThemes++;
+        grandTotalCorrect += themeCorrect;
+        grandTotalIncorrect += themeIncorrect;
+      }
+      html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${themeStatus}</div><div class="report-stats"><span>✅ ${themeCompleted}/${themeExercises.length}</span><span>🎯 ${themeCorrect}</span><span>❌ ${themeIncorrect}</span><span>📊 ${themeAcc}%</span></div></div>`;
+    });
+    
+    const g = this.gradeSummary(grandSolvedThemes, grandThemes, grandTotalCorrect, grandTotalIncorrect);
+    html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen (solo temas resueltos):</strong> ${grandSolvedThemes}/${grandThemes} temas resueltos | 🎯 ${grandTotalCorrect} aciertos | ❌ ${grandTotalIncorrect} desaciertos | Nota: ${g.nota}/100 | ${g.label}</div>`;
+    document.getElementById('user-progress-content').innerHTML = html;
+  }
+
+  copyUserProgressReport() {
+    if (!this.selectedUserForProgress) return;
+    const user = this.selectedUserForProgress;
+    const content = document.getElementById('user-progress-content').innerText;
+    const text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n${content}`;
+    navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
+    });
+  }
+
+  // ============================================
+  // REPORTES (admin)
+  // ============================================
+  async showReports() {
+    if (!this.isAdmin()) { alert('Acceso denegado'); return; }
+    await this.loadUsers();
+    
+    const select = document.getElementById('user-select');
+    select.innerHTML = '<option value="">-- Seleccionar usuario --</option>';
+    this.allUsers.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.id;
+      opt.textContent = u.username + (u.role === 'admin' ? ' (Admin)' : '');
+      select.appendChild(opt);
+    });
+    
+    const themeSelect = document.getElementById('theme-select');
+    themeSelect.innerHTML = '<option value="all">📁 Todos los temas</option>';
+    const themes = {};
+    this.allExercises.forEach(ex => { if (ex.theme) themes[ex.theme] = true; });
+    Object.keys(themes).sort().forEach(theme => {
+      const opt = document.createElement('option');
+      opt.value = theme;
+      opt.textContent = '📁 ' + theme;
+      themeSelect.appendChild(opt);
+    });
+    
+    document.getElementById('report-content').innerHTML = '<p style="color:#999">Selecciona un usuario.</p>';
+    document.getElementById('copy-report-btn').style.display = 'none';
+    document.getElementById('reports-modal').style.display = 'block';
+  }
+
+  async loadUserReport(userId) {
+    const container = document.getElementById('report-content');
+    const selectedTheme = document.getElementById('theme-select').value;
+    if (!userId) { container.innerHTML = '<p style="color:#999">Selecciona un usuario.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return; }
+    
+    const user = this.allUsers.find(u => u.id == userId);
+    if (!user) { container.innerHTML = '<p style="color:#e74c3c">Usuario no encontrado.</p>'; return; }
+    
+    try {
+      const progress = await this.apiRequest(`/api/users/${userId}/progress`);
+      let exercises = progress.exercises || [];
+      if (selectedTheme !== 'all') {
+        exercises = exercises.filter(e => e.theme === selectedTheme);
+      }
+      
+      const themes = {};
+      exercises.forEach(ex => { if (!themes[ex.theme]) themes[ex.theme] = []; themes[ex.theme].push(ex); });
+      const themeNames = Object.keys(themes);
+      
+      if (themeNames.length === 0) { container.innerHTML = '<p style="color:#999">Sin ejercicios.</p>'; document.getElementById('copy-report-btn').style.display = 'none'; return; }
+      
+      let html = `<h3 style="color:#4a2c6e;margin-bottom:1rem">📊 Reporte: ${user.username}</h3>`;
+      if (selectedTheme !== 'all') html += `<p style="color:#764ba2;margin-bottom:1rem">Filtrado: <strong>${selectedTheme}</strong></p>`;
+      let gC = 0, gI = 0, gSolved = 0, gThemes = 0;
+      themeNames.forEach(theme => {
+        const tEx = themes[theme];
+        let tC = 0, tI = 0, tComp = 0;
+        tEx.forEach(ex => { if (ex.completed) tComp++; tC += ex.correct_moves || 0; tI += ex.incorrect_moves || 0; });
+        const tTot = tC + tI;
+        const tAcc = tTot > 0 ? ((tC / tTot) * 100).toFixed(1) : 0;
+        const tStatus = tComp === tEx.length ? '✅ Completado' : (tComp > 0 ? '🔄 En progreso' : '⏳ No iniciado');
+        gThemes++;
+        if (tComp === tEx.length) { gSolved++; gC += tC; gI += tI; }
+        html += `<div class="report-theme"><div class="report-theme-name">📁 ${theme} - ${tStatus}</div><div class="report-stats"><span>✅ ${tComp}/${tEx.length}</span><span>🎯 ${tC}</span><span>❌ ${tI}</span><span>📊 ${tAcc}%</span></div></div>`;
+      });
+      const g = this.gradeSummary(gSolved, gThemes, gC, gI);
+      html += `<div style="margin-top:1rem;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:8px"><strong>Resumen (solo temas resueltos):</strong> ${gSolved}/${gThemes} temas resueltos | 🎯 ${gC} aciertos | ❌ ${gI} desaciertos | Nota: ${g.nota}/100 | ${g.label}</div>`;
+      container.innerHTML = html;
+      document.getElementById('copy-report-btn').style.display = 'inline-block';
+    } catch (err) {
+      container.innerHTML = '<p style="color:#e74c3c">Error: ' + err.message + '</p>';
+    }
+  }
+
+  copyReport() {
+    const userId = document.getElementById('user-select').value;
+    const user = this.allUsers.find(u => u.id == userId);
+    if (!user) return;
+    const content = document.getElementById('report-content').innerText;
+    const text = `ACADEMIA 19 y 66 - Lic. Cultura Física y Deportes\nExperto Provincial: Luis Leonel Rosabales González\n========================================\nREPORTE: ${user.username}\nFecha: ${new Date().toLocaleDateString()}\n========================================\n\n${content}`;
+    navigator.clipboard.writeText(text).then(() => alert('✅ Copiado.')).catch(() => {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiado.');
+    });
+  }
+
+  // ============================================
+  // TABLERO
+  // ============================================
+  renderBoard() {
+    const boardEl = document.getElementById('chess-board');
+    boardEl.innerHTML = '';
+    const board = this.chess.board();
+    const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
+    const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    // Si juegan las negras, el tablero se muestra desde su punto de vista
+    const flipped = this.playerColor === 'b';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const row = flipped ? 7 - r : r;
+        const col = flipped ? 7 - c : c;
+        const sq = document.createElement('div');
+        sq.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
+        sq.dataset.row = row;
+        sq.dataset.col = col;
+        if (this.lastMove && (this.lastMove[0] === this.coordsToSquare(row, col) || this.lastMove[1] === this.coordsToSquare(row, col))) sq.classList.add('last-move');
+        if (c === 0) { const rank = document.createElement('span'); rank.className = 'coord coord-rank'; rank.textContent = ranks[row]; sq.appendChild(rank); }
+        if (r === 7) { const file = document.createElement('span'); file.className = 'coord coord-file'; file.textContent = files[col]; sq.appendChild(file); }
+        const piece = board[row][col];
+        if (piece) {
+          const img = document.createElement('img');
+          img.src = PIECE_IMAGES[piece.color][piece.type];
+          img.alt = PIECE_EMOJIS[piece.color][piece.type];
+          img.onerror = function() {
+            this.style.display = 'none';
+            const emoji = document.createElement('span');
+            emoji.className = 'piece-emoji';
+            emoji.textContent = PIECE_EMOJIS[piece.color][piece.type];
+            this.parentNode.appendChild(emoji);
+          };
+          sq.appendChild(img);
+        }
+        sq.addEventListener('click', () => this.handleSquareClick(row, col));
+        boardEl.appendChild(sq);
+      }
+    }
+  }
+
+  coordsToSquare(row, col) { return String.fromCharCode(97 + col) + (8 - row); }
+  squareToCoords(sq) { return { row: 8 - parseInt(sq[1]), col: sq.charCodeAt(0) - 97 }; }
+
+  playMove(moveObj) {
+    try {
+      const result = this.chess.move(moveObj);
+      if (result) { this.checkMove(result); }
+    } catch (e) {}
+    this.selectedSquare = null;
+    this.renderBoard();
+  }
+
+  // Selector de pieza para coronar
+  askPromotion(color, cb) {
+    const old = document.getElementById('promo-modal'); if (old) old.remove();
+    const modal = document.createElement('div');
+    modal.id = 'promo-modal';
+    modal.innerHTML = '<div class="promo-box"><div class="promo-title">Corona la pieza</div><div class="promo-options"></div></div>';
+    const opts = modal.querySelector('.promo-options');
+    const close = () => modal.remove();
+    ['q', 'r', 'b', 'n'].forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const img = document.createElement('img');
+      img.src = PIECE_IMAGES[color][t];
+      img.alt = PIECE_EMOJIS[color][t];
+      img.onerror = function() { this.remove(); btn.textContent = PIECE_EMOJIS[color][t]; };
+      btn.appendChild(img);
+      btn.addEventListener('click', e => { e.stopPropagation(); close(); cb(t); });
+      opts.appendChild(btn);
+    });
+    modal.addEventListener('click', e => { if (e.target === modal) { close(); this.selectedSquare = null; this.renderBoard(); } });
+    document.body.appendChild(modal);
+  }
+
+  handleSquareClick(row, col) {
+    if (!this.currentExercise) return;
+    if (this.lastError || this.busy) return;
+    const board = this.chess.board();
+    const piece = board[row][col];
+    const sqName = this.coordsToSquare(row, col);
+    if (this.selectedSquare) {
+      const fromSq = this.selectedSquare;
+      const moving = this.chess.get(fromSq);
+      const isPromo = moving && moving.type === 'p' && ((moving.color === 'w' && row === 0) || (moving.color === 'b' && row === 7));
+      if (isPromo) {
+        const legal = this.chess.moves({ square: fromSq, verbose: true }).some(m => m.to === sqName);
+        if (legal) { this.askPromotion(moving.color, p => this.playMove({ from: fromSq, to: sqName, promotion: p })); return; }
+      }
+      this.playMove({ from: fromSq, to: sqName });
+    } else if (piece && piece.color === this.chess.turn() && piece.color === this.playerColor) {
+      this.selectedSquare = sqName;
+      this.renderBoard();
+      document.querySelector(`.square[data-row="${row}"][data-col="${col}"]`).classList.add('selected');
+      const moves = this.chess.moves({ square: sqName, verbose: true });
+      moves.forEach(m => { const tc = this.squareToCoords(m.to); const targetSq = document.querySelector(`.square[data-row="${tc.row}"][data-col="${tc.col}"]`); targetSq.classList.add(m.captured ? 'valid-capture' : 'valid-move'); });
+    }
+  }
+
+  // Normaliza una jugada SAN para compararla (ignora +, #, !, ? y 0-0 vs O-O)
+  normSan(san) { return (san || '').replace(/0/g, 'O').replace(/[+#!?]/g, '').trim(); }
+
+  // La clave alterna: jugada del alumno, respuesta del rival, jugada del alumno, ...
+  updateMoveCounter() {
+    if (this.engineMode) {
+      document.getElementById('move-counter').textContent = `Jugadas: ${this.engineMoveCount} de ${this.engineMaxMoves} (máximo)`;
+      return;
+    }
+    const total = Math.max(1, Math.ceil(this.exerciseMoves.length / 2));
+    const cur = Math.min(Math.floor(this.currentMoveIndex / 2) + 1, total);
+    document.getElementById('move-counter').textContent = `Jugada ${cur} de ${total}`;
+  }
+
+  checkMove(move) {
+    if (this.engineMode) { this.checkEngineMove(move); return; }
+    if (this.currentMoveIndex >= this.exerciseMoves.length) return;
+    const expected = this.exerciseMoves[this.currentMoveIndex];
+    const feedback = document.getElementById('move-feedback');
+    const resetBtn = document.getElementById('reset-btn');
+    const retryBtn = document.getElementById('retry-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    if (this.normSan(move.san) === this.normSan(expected)) {
+      this.correctMoves++;
+      this.lastError = false;
+      this.currentMoveIndex++;
+      this.lastMove = [move.from, move.to];
+      retryBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+      resetBtn.style.display = 'inline-block';
+      if (this.currentMoveIndex >= this.exerciseMoves.length) { this.finishExercise(); return; }
+      // Hay respuesta del rival en la clave: el tablero la juega automáticamente
+      feedback.textContent = '✅ ¡Correcto! El rival responde...';
+      feedback.className = 'correct';
+      this.saveProgress(false).then(() => this.loadStats());
+      this.busy = true;
+      const token = this.exerciseToken;
+      setTimeout(() => { if (token === this.exerciseToken) this.playOpponentMove(); }, 700);
+    } else {
+      this.incorrectMoves++;
+      this.lastError = true;
+      this.chess.undo();
+      feedback.innerHTML = '❌ Incorrecto';
+      feedback.className = 'incorrect';
+      retryBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      resetBtn.style.display = 'none';
+      this.saveProgress(false).then(() => this.loadStats());
+    }
+  }
+
+  // ============================================
+  // MOTOR (Stockfish) - ejercicios "@MATE"
+  // La clave del ejercicio se escribe como:  @MATE   |   @MATE 25   |   @MATE 25 nivel 5   |   @MATE nivel 3
+  // (25 = máximo de jugadas del alumno; nivel = fuerza del motor de 0 a 20, sin nivel = 20)
+  // ============================================
+  parseEngineKey(moves) {
+    const t = (moves || '').trim();
+    if (!/^@MATE(?![A-Za-z])/i.test(t)) return null;
+    const lv = /(?:nivel|level)\s*[:=]?\s*(\d+)/i.exec(t);
+    const rest = t.replace(/^@MATE/i, '').replace(/(?:nivel|level)\s*[:=]?\s*\d+/ig, '');
+    const mx = /\d+/.exec(rest);
+    return {
+      maxMoves: mx ? Math.max(1, parseInt(mx[0], 10)) : 30,
+      level: lv ? Math.min(20, Math.max(0, parseInt(lv[1], 10))) : 20   // sin "nivel" = fuerza máxima
+    };
+  }
+
+  ensureEngine() {
+    if (this.engineReady) return this.engineReady;
+    this.engineReady = new Promise((resolve, reject) => {
+      let worker;
+      try { worker = new Worker(ENGINE_PATH); }
+      catch (e) { reject(new Error('No se pudo crear el motor: ' + e.message)); return; }
+      const timer = setTimeout(() => reject(new Error('El motor no respondió a tiempo.')), 20000);
+      let uciok = false;
+      worker.onerror = ev => { clearTimeout(timer); reject(new Error('Error cargando ' + ENGINE_PATH + ' (revisa que el .js y el .wasm estén en la carpeta engine/).')); };
+      worker.onmessage = ev => {
+        const line = typeof ev.data === 'string' ? ev.data : String(ev.data);
+        if (line === 'uciok' && !uciok) { uciok = true; worker.postMessage('isready'); return; }
+        if (line === 'readyok') { clearTimeout(timer); this.engine = worker; worker.onmessage = e => this.onEngineMessage(e); resolve(); return; }
+      };
+      worker.postMessage('uci');
+    });
+    // si falla, permitir reintentar en el próximo ejercicio
+    this.engineReady.catch(() => { this.engineReady = null; this.engine = null; });
+    return this.engineReady;
+  }
+
+  onEngineMessage(ev) {
+    const line = typeof ev.data === 'string' ? ev.data : String(ev.data);
+    const m = /^bestmove (\S+)/.exec(line);
+    if (!m) return;
+    this.engineSearching = false;
+    if (this.engineIgnore > 0) { this.engineIgnore--; return; } // respuesta de una búsqueda anterior
+    const cb = this.engineResolve; this.engineResolve = null;
+    if (cb) cb(m[1]);
+  }
+
+  // Detiene cualquier búsqueda en curso (por ejemplo al cambiar de ejercicio)
+  cancelEngineSearch() {
+    this.engineResolve = null;
+    if (this.engine && this.engineSearching) {
+      this.engine.postMessage('stop');
+      this.engineIgnore++;
+      this.engineSearching = false;
+    }
+  }
+
+  askEngine(fen, movetime) {
+    return new Promise(resolve => {
+      this.engineResolve = resolve;
+      this.engineSearching = true;
+      this.engine.postMessage('position fen ' + fen);
+      this.engine.postMessage('go movetime ' + (movetime || 300));
+    });
+  }
+
+  async prepareEngineExercise(token) {
+    const feedback = document.getElementById('move-feedback');
+    this.busy = true;
+    feedback.textContent = '⏳ Cargando el motor de ajedrez...';
+    feedback.className = 'info';
+    try {
+      await this.ensureEngine();
+    } catch (err) {
+      if (token !== this.exerciseToken) return;
+      feedback.textContent = '⚠️ ' + err.message;
+      feedback.className = 'incorrect';
+      return; // el tablero queda bloqueado; "Reiniciar" vuelve a intentar
+    }
+    if (token !== this.exerciseToken) return;
+    this.engine.postMessage('setoption name UCI_LimitStrength value false');
+    this.engine.postMessage('setoption name Skill Level value ' + this.engineLevel);
+    this.engine.postMessage('ucinewgame');
+    this.busy = false;
+    feedback.textContent = '♟️ Juegan ' + (this.playerColor === 'w' ? 'blancas' : 'negras') + '. Da jaque mate al tablero en máximo ' + this.engineMaxMoves + ' jugadas. (Nivel del motor: ' + this.engineLevel + '/20)';
+    feedback.className = 'info';
+  }
+
+  checkEngineMove(move) {
+    const feedback = document.getElementById('move-feedback');
+    this.lastMove = [move.from, move.to];
+    this.engineMoveCount++;
+    this.updateMoveCounter();
+    this.renderBoard();
+    if (this.chess.in_checkmate()) {
+      this.busy = true;
+      this.correctMoves++;
+      this.finishExercise();
+      feedback.textContent = '🏁 ¡Jaque mate en ' + this.engineMoveCount + ' jugadas! ¡Ejercicio completado!';
+      return;
+    }
+    if (this.chess.game_over()) { this.failEngineExercise(this.drawReason()); return; }
+    if (this.engineMoveCount >= this.engineMaxMoves) {
+      this.failEngineExercise('⏱️ Llegaste al máximo de ' + this.engineMaxMoves + ' jugadas sin dar jaque mate.');
+      return;
+    }
+    this.busy = true;
+    feedback.textContent = '🤔 El tablero está pensando...';
+    feedback.className = 'info';
+    const token = this.exerciseToken;
+    this.askEngine(this.chess.fen(), 300).then(best => {
+      if (token !== this.exerciseToken) return;
+      const mv = { from: best.slice(0, 2), to: best.slice(2, 4) };
+      if (best.length > 4) mv.promotion = best[4];
+      let res = null;
+      try { res = this.chess.move(mv); } catch (e) { res = null; }
+      if (!res) {
+        feedback.textContent = '⚠️ El motor devolvió una jugada inválida (' + best + '). Reinicia el ejercicio.';
+        feedback.className = 'incorrect';
+        return;
+      }
+      this.lastMove = [res.from, res.to];
+      this.renderBoard();
+      if (this.chess.in_checkmate()) { this.failEngineExercise('💥 El rival te dio jaque mate.'); return; }
+      if (this.chess.game_over()) { this.failEngineExercise(this.drawReason()); return; }
+      this.busy = false;
+      feedback.textContent = '💡 El rival jugó ' + res.san + '. Tu turno.';
+      feedback.className = 'info';
+    });
+  }
+
+  drawReason() {
+    if (this.chess.in_stalemate()) return '🟡 ¡Ahogado! El rey rival no tiene jugadas y no está en jaque: eso es tablas, no mate.';
+    if (this.chess.insufficient_material()) return '🟡 Tablas por material insuficiente (¿se perdió la dama?).';
+    if (this.chess.in_threefold_repetition()) return '🟡 Tablas por triple repetición.';
+    return '🟡 La partida terminó en tablas.';
+  }
+
+  failEngineExercise(msg) {
+    const feedback = document.getElementById('move-feedback');
+    this.busy = true;
+    this.lastError = true;
+    this.incorrectMoves++;
+    feedback.textContent = msg + ' Pulsa "Reintentar" para empezar de nuevo.';
+    feedback.className = 'incorrect';
+    document.getElementById('retry-btn').style.display = 'inline-block';
+    document.getElementById('next-btn').style.display = 'inline-block';
+    document.getElementById('reset-btn').style.display = 'none';
+    this.saveProgress(false).then(() => this.loadStats());
+  }
+
+  playOpponentMove() {
+    const feedback = document.getElementById('move-feedback');
+    const san = this.exerciseMoves[this.currentMoveIndex];
+    let res = null;
+    try { res = this.chess.move(san) || this.chess.move(san, { sloppy: true }); } catch (e) { res = null; }
+    this.busy = false;
+    if (!res) {
+      feedback.textContent = '⚠️ La clave de este ejercicio tiene una jugada inválida del rival: "' + san + '". Avisa al profesor.';
+      feedback.className = 'incorrect';
+      document.getElementById('reset-btn').style.display = 'none';
+      document.getElementById('next-btn').style.display = 'inline-block';
+      return;
+    }
+    this.currentMoveIndex++;
+    this.lastMove = [res.from, res.to];
+    this.renderBoard();
+    if (this.currentMoveIndex >= this.exerciseMoves.length) { this.finishExercise(); return; }
+    this.updateMoveCounter();
+    feedback.textContent = '💡 El rival jugó ' + res.san + '. ¡Tu turno! Busca la siguiente jugada.';
+    feedback.className = 'info';
+  }
+
+  finishExercise() {
+    const feedback = document.getElementById('move-feedback');
+    this.updateMoveCounter();
+    feedback.textContent = '🎉 ¡Ejercicio completado!';
+    feedback.className = 'correct';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('retry-btn').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'inline-block';
+    this.saveProgress(true).then(() => { this.loadStats(); this.renderExercises(); });
+  }
+
+  retryExercise() {
+    if (!this.currentExercise) return;
+    if (this.engineMode) { this.loadExercise(this.currentExercise, true); return; }
+    // checkMove ya deshizo la jugada incorrecta; aquí solo se libera el tablero
+    this.lastError = false;
+    const feedback = document.getElementById('move-feedback');
+    feedback.textContent = '💡 Inténtalo de nuevo.';
+    feedback.className = 'info';
+    document.getElementById('retry-btn').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-block';
+    this.renderBoard();
+  }
+
+  resetExercise() { if (this.currentExercise) this.loadExercise(this.currentExercise, false); }
+
+  nextExercise() {
+    if (this.themeIndex < this.currentThemeExercises.length - 1) {
+      this.themeIndex++;
+      this.loadExercise(this.currentThemeExercises[this.themeIndex], true);
+    } else {
+      this.showThemeComplete();
+    }
+  }
+
+  showThemeComplete() {
+    const feedback = document.getElementById('move-feedback');
+    const exercises = this.currentThemeExercises;
+    let totalCorrect = 0, totalIncorrect = 0, completed = 0;
+    exercises.forEach(ex => {
+      if (ex.completed) completed++;
+      totalCorrect += ex.correct_moves || 0;
+      totalIncorrect += ex.incorrect_moves || 0;
+    });
+    const total = totalCorrect + totalIncorrect;
+    const accuracy = total > 0 ? ((totalCorrect / total) * 100).toFixed(1) : 0;
+    feedback.innerHTML = `🏆 ¡Tema "${this.currentTheme}" completado!<br>✅ ${completed}/${exercises.length} resueltos<br>📊 Precisión: ${accuracy}%`;
+    feedback.className = 'theme-complete';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('retry-btn').style.display = 'none';
+    this.loadStats();
+    this.renderExercises();
+  }
+
+  async saveProgress(completed) {
+    if (!this.currentExercise) return;
+    const ex = this.currentExercise;
+    try {
+      await this.apiRequest(`/api/progress/${ex.id}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          correct_moves: this.correctMoves,
+          incorrect_moves: this.incorrectMoves,
+          total_moves: this.correctMoves + this.incorrectMoves,
+          completed: completed
+        })
+      });
+      ex.correct_moves = this.correctMoves;
+      ex.incorrect_moves = this.incorrectMoves;
+      if (completed) ex.completed = 1;
+    } catch (err) {
+      console.error('Error guardando progreso:', err);
+      alert('⚠️ No se pudo guardar tu progreso: ' + err.message);
+    }
+  }
+
+  getThemeDescription(theme, category) {
+    const themeExercises = this.allExercises.filter(e => e.theme === theme && e.category === category);
+    if (themeExercises.length === 0) return 'Practica los ejercicios de este tema.';
+    return themeExercises[0].description || 'Practica los ejercicios de este tema.';
+  }
+
+  gradeSummary(comp, tot, c, i) {
+    const acc = c + i > 0 ? Math.round(c / (c + i) * 1000) / 10 : 0;
+    const pct = tot > 0 ? Math.round(comp / tot * 1000) / 10 : 0;
+    // La nota depende solo de aciertos vs desaciertos (c e i vienen únicamente de temas resueltos)
+    const nota = Math.round(acc);
+    const label = (comp === 0 || c + i === 0) ? '⏳ Sin temas resueltos' : nota >= 90 ? '🏆 Excelente' : nota >= 70 ? '✅ Bueno' : nota >= 50 ? '⚠️ Regular' : '❌ Necesita mejorar';
+    return { acc, pct, nota, label };
+  }
+
+  themeKey(ex) {
+    const t = (ex.theme || '').trim();
+    return (!t || t === '?' || t === '%') ? 'Sin tema' : t;
+  }
+
+  async removeDuplicates() {
+    if (!confirm('¿Quitar los ejercicios repetidos? Se conserva una copia de cada uno.')) return;
+    try {
+      const r = await this.apiRequest('/api/exercises/dedupe', { method: 'POST' });
+      await this.loadExercises();
+      await this.loadStats();
+      alert(`✅ Se quitaron ${r.removed} ejercicios duplicados. Quedan ${r.left}.`);
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async renameTheme(theme, list, raw) {
+    const to = (prompt(`Nuevo nombre para el tema "${theme}":`, theme === 'Sin tema' ? '' : theme) || '').trim();
+    if (!to || to === theme) return;
+    try {
+      await this.apiRequest('/api/themes/rename', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, parent: raw, from: theme, to }) });
+      list.forEach(e => { e.theme = to; });
+      if (this.openTheme === theme) this.openTheme = to;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  parentKey(ex) { return (ex.parent || '').trim() || 'Sin categoría madre'; }
+
+  async moveTheme(theme, list, raw) {
+    const to = prompt(`Mover el tema "${theme}" a la categoría madre (déjalo vacío para quitarlo de su madre):`, raw);
+    if (to === null) return;
+    const dest = to.trim();
+    try {
+      await this.apiRequest('/api/themes/parent', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, parent: raw, theme, to: dest }) });
+      list.forEach(e => { e.parent = dest; });
+      this.openParent = dest || 'Sin categoría madre';
+      this.openTheme = theme;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  askGroup(label, current) {
+    const v = prompt(`Mover ${label} a qué grupo (1, 2 o 3):`, current || 1);
+    if (v === null) return null;
+    const g = parseInt(v, 10);
+    if (![1, 2, 3].includes(g)) { alert('Escribe 1, 2 o 3.'); return null; }
+    return g;
+  }
+
+  groupsOf(list) { return [...new Set(list.map(e => e.grp || 1))].sort().join('+'); }
+
+  async moveThemeGroup(theme, list, raw) {
+    const g = this.askGroup(`el tema "${theme}"`, this.adminGroup || (list[0] && list[0].grp));
+    if (!g) return;
+    try {
+      await this.apiRequest('/api/themes/group', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, parent: raw, theme, to: g }) });
+      list.forEach(e => { e.grp = g; });
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async moveParentGroup(pk, raw, list) {
+    const g = this.askGroup(`la categoría madre "${pk}" (con todos sus temas)`, this.adminGroup || (list[0] && list[0].grp));
+    if (!g) return;
+    try {
+      await this.apiRequest('/api/parents/group', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, parent: raw, to: g }) });
+      list.forEach(e => { e.grp = g; });
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async setUserGroup(userId, value) {
+    if (!this.isAdmin()) return;
+    const g = parseInt(value, 10);
+    try {
+      await this.apiRequest(`/api/users/${userId}/group`, { method: 'PUT', body: JSON.stringify({ grp: g }) });
+      const u = this.allUsers.find(x => x.id === userId); if (u) u.grp = g;
+    } catch (err) { alert('Error: ' + err.message); this.filterUsersList(); }
+  }
+
+  async setParentPublished(raw, list, value) {
+    try {
+      await this.apiRequest('/api/parents/publish', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, parent: raw, published: value }) });
+      list.forEach(e => { e.published = value ? 1 : 0; });
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async renameParent(pk, raw, list) {
+    const to = prompt(`Nuevo nombre para la categoría madre "${pk}" (vacío = quitar la madre):`, raw);
+    if (to === null) return;
+    const dest = to.trim();
+    try {
+      await this.apiRequest('/api/parents/rename', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, from: raw, to: dest }) });
+      list.forEach(e => { e.parent = dest; });
+      if (this.openParent === pk) this.openParent = dest || 'Sin categoría madre';
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async publishAll() {
+    if (!confirm('¿Publicar TODOS los ejercicios cargados para que los vean los usuarios?')) return;
+    try {
+      await this.apiRequest('/api/exercises/publish-all', { method: 'POST' });
+      this.allExercises.forEach(e => { e.published = 1; });
+      this.renderExercises();
+      alert('✅ Todos los ejercicios están publicados.');
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async setPublished(ex, value) {
+    try {
+      await this.apiRequest(`/api/exercises/${ex.id}/publish`, { method: 'PUT', body: JSON.stringify({ published: value }) });
+      ex.published = value ? 1 : 0;
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  async setThemePublished(theme, list, value, raw) {
+    try {
+      await this.apiRequest('/api/themes/publish', { method: 'PUT', body: JSON.stringify({ category: this.currentCategory, grp: this.adminGroup || undefined, parent: raw, theme, published: value }) });
+      list.forEach(e => { e.published = value ? 1 : 0; });
+      this.renderExercises();
+    } catch (err) { alert('Error: ' + err.message); }
+  }
+
+  renderExercises() {
+    const inGroup = e => !this.isAdmin() || !this.adminGroup || (e.grp || 1) === this.adminGroup;
+    document.querySelectorAll('.category-btn').forEach(b => {
+      const n = this.allExercises.filter(e => inGroup(e) && (e.category || 'sub12') === b.dataset.category).length;
+      b.textContent = CATEGORY_LABELS[b.dataset.category] + (this.isAdmin() ? ` (${n})` : '');
+    });
+    const exercises = this.allExercises.filter(e => inGroup(e) && (e.category || 'sub12') === this.currentCategory && (this.isAdmin() || this.themeKey(e) !== 'Sin tema'));
+    const parents = {};
+    exercises.forEach(ex => { const pk = this.parentKey(ex), tk = this.themeKey(ex); ((parents[pk] ||= {})[tk] ||= []).push(ex); });
+    document.getElementById('parent-list').innerHTML = [...new Set(this.allExercises.map(e => (e.parent || '').trim()).filter(Boolean))].sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+    this.renderThemes(parents);
+  }
+
+  renderThemes(parents) {
+    const c = document.getElementById('exercises-container');
+    c.innerHTML = '';
+    const NOP = 'Sin categoría madre';
+    const names = Object.keys(parents).sort((x, y) => x === NOP ? 1 : y === NOP ? -1 : x.localeCompare(y));
+    if (names.length === 0) {
+      c.innerHTML = `<p style="color:#999;text-align:center;padding:1rem">No hay ejercicios en ${CATEGORY_LABELS[this.currentCategory]}.</p>`;
+      return;
+    }
+    names.forEach(pk => {
+      const themes = parents[pk];
+      if (pk === NOP && !this.isAdmin()) { this.renderThemeList(c, themes, pk); return; }
+      const all = Object.values(themes).flat();
+      const raw = pk === NOP ? '' : pk;
+      const done = all.filter(e => e.completed).length;
+      const section = document.createElement('div');
+      section.className = 'parent-section';
+      const title = document.createElement('div');
+      title.className = 'parent-title';
+      title.innerHTML = `<span>📂 ${pk}</span><span style="font-size:0.8rem">${done}/${all.length}</span>`;
+      if (this.isAdmin()) {
+        const pubCount = all.filter(e => e.published).length;
+        const allPub = pubCount === all.length;
+        const mkBtn = (text, bg, fn) => {
+          const bt = document.createElement('button');
+          bt.textContent = text;
+          bt.style.cssText = 'padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:' + bg;
+          bt.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+          title.appendChild(bt);
+        };
+        mkBtn(allPub ? '🟢 Publicada · Ocultar' : (pubCount ? `🟡 ${pubCount}/${all.length} · Publicar` : '⚪ Borrador · Publicar'), allPub ? '#7f8c8d' : '#27ae60', () => this.setParentPublished(raw, all, !allPub));
+        mkBtn('✏️ Madre', '#f39c12', () => this.renameParent(pk, raw, all));
+        mkBtn('👥 Grupo ' + this.groupsOf(all), '#16a085', () => this.moveParentGroup(pk, raw, all));
+      }
+      const body = document.createElement('div');
+      body.className = 'parent-body';
+      body.style.display = this.openParent === pk ? 'block' : 'none';
+      this.renderThemeList(body, themes, pk);
+      title.addEventListener('click', () => {
+        const wasOpen = body.style.display !== 'none';
+        c.querySelectorAll(':scope > .parent-section > .parent-body').forEach(x => { x.style.display = 'none'; });
+        body.querySelectorAll('.theme-exercises').forEach(x => { x.style.display = 'none'; });
+        this.openTheme = null;
+        if (wasOpen) { this.openParent = null; } else { body.style.display = 'block'; this.openParent = pk; }
+      });
+      section.appendChild(title);
+      section.appendChild(body);
+      c.appendChild(section);
+    });
+  }
+
+  renderThemeList(c, themes, pk) {
+    const raw = pk === 'Sin categoría madre' ? '' : pk;
+    const themeNames = Object.keys(themes).sort();
+    themeNames.forEach(theme => {
+      const section = document.createElement('div');
+      section.className = 'theme-section';
+      const title = document.createElement('div');
+      title.className = 'theme-title';
+      const completedCount = themes[theme].filter(ex => ex.completed).length;
+      const pendingCount = themes[theme].length - completedCount;
+      title.innerHTML = `<span>📁 ${theme}</span><span class="theme-progress">${completedCount}/${themes[theme].length}${pendingCount > 0 ? ' (' + pendingCount + ' pend.)' : ''}</span>`;
+      if (this.isAdmin()) {
+        const pubCount = themes[theme].filter(ex => ex.published).length;
+        const allPub = pubCount === themes[theme].length;
+        const tb = document.createElement('button');
+        tb.textContent = allPub ? '🟢 Publicado · Ocultar' : (pubCount ? `🟡 ${pubCount}/${themes[theme].length} · Publicar tema` : '⚪ Borrador · Publicar tema');
+        tb.style.cssText = 'margin-left:8px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:' + (allPub ? '#7f8c8d' : '#27ae60');
+        tb.addEventListener('click', (e) => { e.stopPropagation(); this.setThemePublished(theme, themes[theme], !allPub, raw); });
+        title.appendChild(tb);
+        const rb = document.createElement('button');
+        rb.textContent = '✏️ Tema';
+        rb.style.cssText = 'margin-left:6px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:#f39c12';
+        rb.addEventListener('click', (e) => { e.stopPropagation(); this.renameTheme(theme, themes[theme], raw); });
+        title.appendChild(rb);
+        const mv = document.createElement('button');
+        mv.textContent = '📂 Mover';
+        mv.style.cssText = 'margin-left:6px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:#8e44ad';
+        mv.addEventListener('click', (e) => { e.stopPropagation(); this.moveTheme(theme, themes[theme], raw); });
+        title.appendChild(mv);
+        const gb = document.createElement('button');
+        gb.textContent = '👥 Grupo ' + this.groupsOf(themes[theme]);
+        gb.style.cssText = 'margin-left:6px;padding:3px 8px;font-size:0.7rem;border:none;border-radius:4px;cursor:pointer;color:white;background:#16a085';
+        gb.addEventListener('click', (e) => { e.stopPropagation(); this.moveThemeGroup(theme, themes[theme], raw); });
+        title.appendChild(gb);
+      }
+      const exercisesDiv = document.createElement('div');
+      exercisesDiv.className = 'theme-exercises';
+      exercisesDiv.style.display = (this.openParent === pk && this.openTheme === theme) ? 'block' : 'none';
+      themes[theme].forEach((ex) => {
+        const item = document.createElement('div');
+        item.className = 'exercise-item';
+        if (ex.completed) item.classList.add('completed');
+        else if ((ex.incorrect_moves || 0) > 0 && !ex.completed) item.classList.add('failed');
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'exercise-item-info';
+        infoDiv.innerHTML = `<div class="exercise-item-title">${ex.title}</div><div class="exercise-item-status">${ex.completed ? '✅ Completado' : ((ex.incorrect_moves || 0) > 0 ? '❌ Fallido' : '⏳ Pendiente')}${this.isAdmin() ? (ex.published ? ' · 🟢 Publicado' : ' · ⚪ Borrador') + ' · 👥 G' + (ex.grp || 1) : ''}</div>`;
+        infoDiv.addEventListener('click', () => {
+          this.currentTheme = theme;
+          this.currentThemeExercises = themes[theme];
+          this.themeIndex = this.currentThemeExercises.findIndex(e => e.id === ex.id);
+          this.loadExercise(ex, true);
+          document.querySelectorAll('.exercise-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+        });
+        item.appendChild(infoDiv);
+        if (this.isAdmin()) {
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'exercise-item-actions';
+          const editBtn = document.createElement('button');
+          editBtn.className = 'btn-edit-ex';
+          editBtn.textContent = '✏️';
+          editBtn.title = 'Editar';
+          editBtn.addEventListener('click', (e) => { e.stopPropagation(); this.openEditExercise(ex); });
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn-delete-ex';
+          delBtn.textContent = '🗑️';
+          delBtn.title = 'Eliminar';
+          delBtn.addEventListener('click', (e) => { e.stopPropagation(); this.deleteExercise(ex.id); });
+          const pubBtn = document.createElement('button');
+          pubBtn.className = ex.published ? 'btn-unpub-ex' : 'btn-pub-ex';
+          pubBtn.textContent = ex.published ? '🙈' : '📢';
+          pubBtn.title = ex.published ? 'Ocultar a los usuarios' : 'Publicar';
+          pubBtn.addEventListener('click', (e) => { e.stopPropagation(); this.setPublished(ex, !ex.published); });
+          actionsDiv.appendChild(pubBtn);
+          actionsDiv.appendChild(editBtn);
+          actionsDiv.appendChild(delBtn);
+          item.appendChild(actionsDiv);
+        }
+        exercisesDiv.appendChild(item);
+      });
+      title.addEventListener('click', () => {
+        const isOpen = exercisesDiv.style.display !== 'none';
+        c.querySelectorAll(':scope > .theme-section > .theme-exercises').forEach(d => { d.style.display = 'none'; });
+        if (isOpen) { this.openTheme = null; return; }
+        this.currentTheme = theme;
+        this.currentThemeExercises = themes[theme];
+        const firstPending = this.currentThemeExercises.findIndex(ex => !ex.completed);
+        const targetIndex = firstPending >= 0 ? firstPending : 0;
+        this.themeIndex = targetIndex;
+        this.loadExercise(this.currentThemeExercises[targetIndex], true);
+        document.querySelectorAll('.exercise-item').forEach(i => i.classList.remove('active'));
+        const items = exercisesDiv.querySelectorAll('.exercise-item');
+        if (items[targetIndex]) items[targetIndex].classList.add('active');
+        exercisesDiv.style.display = 'block';
+        this.openParent = pk;
+        this.openTheme = theme;
+        if (!this.isAdmin()) {
+          setTimeout(() => { document.getElementById('board-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
+        }
+      });
+      section.appendChild(title);
+      section.appendChild(exercisesDiv);
+      c.appendChild(section);
+    });
+  }
+
+  loadExercise(ex, autoStart) {
+    this.currentExercise = ex;
+    this.currentMoveIndex = 0;
+    this.correctMoves = ex.correct_moves || 0;
+    this.incorrectMoves = ex.incorrect_moves || 0;
+    this.selectedSquare = null;
+    this.lastError = false;
+    this.busy = false;
+    this.lastMove = null;
+    this.exerciseToken++;
+    this.cancelEngineSearch();
+    const engineKey = this.parseEngineKey(ex.moves);
+    this.engineMode = !!engineKey;
+    this.engineMaxMoves = engineKey ? engineKey.maxMoves : 30;
+    this.engineLevel = engineKey ? engineKey.level : 20;
+    this.engineMoveCount = 0;
+    document.getElementById('exercise-title').textContent = ex.title;
+    document.getElementById('exercise-theme').textContent = `📁 Tema: ${ex.theme} | ${CATEGORY_LABELS[ex.category] || 'Sin categoría'}`;
+    document.getElementById('exercise-description').textContent = this.getThemeDescription(ex.theme, ex.category);
+    this.exerciseMoves = this.engineMode ? [] : (ex.moves || '').trim().split(/\s+/).filter(m => m);
+    if (ex.fen && ex.fen.trim()) {
+      try { this.chess.load(ex.fen.trim()); this.playerColor = this.chess.turn(); }
+      catch (e) { this.chess.reset(); this.playerColor = ex.color || 'w'; }
+    } else { this.chess.reset(); this.playerColor = ex.color || 'w'; }
+    this.renderBoard();
+    document.getElementById('move-feedback').textContent = '';
+    document.getElementById('move-feedback').className = '';
+    this.updateMoveCounter();
+    document.getElementById('reset-btn').style.display = 'inline-block';
+    document.getElementById('retry-btn').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+    if (autoStart) { 
+      const feedback = document.getElementById('move-feedback'); 
+      feedback.textContent = '💡 Juegan ' + (this.playerColor === 'w' ? 'blancas' : 'negras') + '. Haz tu primera jugada.'; 
+      feedback.className = 'info';
+    }
+    if (this.engineMode) this.prepareEngineExercise(this.exerciseToken);
+    if (!this.isAdmin()) {
+      setTimeout(() => { document.getElementById('board-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+    }
+  }
+
+  // ============================================
+  // PGN
+  // ============================================
+  handlePgnFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const exercises = this.parsePgn(ev.target.result);
+        if (exercises.length === 0) {
+          document.getElementById('pgn-preview').style.display = 'block';
+          document.getElementById('pgn-preview').innerHTML = '<div class="pgn-error">❌ No se encontraron ejercicios válidos.</div>';
+          return;
+        }
+        const category = document.getElementById('pgn-category').value;
+        exercises.forEach(ex => { ex.category = category; });
+        document.getElementById('pgn-preview').style.display = 'block';
+        document.getElementById('pgn-preview').innerHTML = '<strong style="color:#27ae60">✅ ' + exercises.length + ' ejercicios</strong> | ' + CATEGORY_LABELS[category] + '<br><br>' +
+          exercises.map((ex, i) => `<div class="pgn-exercise-item"><strong>${i + 1}. ${ex.title}</strong><br>📁 ${ex.theme}<br>🎯 ${ex.moves}</div>`).join('');
+        document.getElementById('confirm-pgn-btn').style.display = 'block';
+        document.getElementById('confirm-pgn-btn').dataset.exercises = JSON.stringify(exercises);
+      } catch (err) {
+        document.getElementById('pgn-preview').style.display = 'block';
+        document.getElementById('pgn-preview').innerHTML = '<div class="pgn-error">❌ ' + err.message + '</div>';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  parsePgn(content) {
+    const exercises = [];
+    const lines = content.split('\n');
+    let currentHeaders = {};
+    let currentMoveLines = [];
+    let exerciseCounter = 0;
+    const saveCurrentGame = () => {
+      if (Object.keys(currentHeaders).length === 0) return;
+      const moveText = currentMoveLines.join(' ');
+      const cleaned = moveText.replace(/\{[^}]*\}/g, '').replace(/\([^)]*\)/g, '').replace(/\d+\.\.\./g, '').replace(/\d+\./g, '').replace(/\s+/g, ' ').replace(/\$\d+/g, '').replace(/[!?]+/g, '').replace(/\*\s*$/g, '').replace(/\s*1-0\s*$/g, '').replace(/\s*0-1\s*$/g, '').replace(/\s*1\/2-1\/2\s*$/g, '').trim();
+      const moves = cleaned.split(/\s+/).filter(m => m && m.length > 0 && m !== '*' && m !== '1-0' && m !== '0-1' && m !== '1/2-1/2' && !m.match(/^\d+$/));
+      if (moves.length === 0 && currentHeaders.Motor) moves.push('@MATE' + (/^\d+$/.test(currentHeaders.MaxJugadas || '') ? ' ' + currentHeaders.MaxJugadas : '') + (/^\d+$/.test(currentHeaders.Nivel || '') ? ' nivel ' + currentHeaders.Nivel : ''));
+      if (moves.length === 0) { currentHeaders = {}; currentMoveLines = []; return; }
+      exerciseCounter++;
+      let title = currentHeaders.Event || '';
+      if (!title || title === '?' || title === '%') title = 'Ejercicio ' + exerciseCounter;
+      let theme = currentHeaders.Site || '';
+      if (!theme || theme === '?' || theme === '%') theme = '';
+      const fen = currentHeaders.FEN || '';
+      let color = 'w';
+      if (fen) { const fenParts = fen.split(' '); color = fenParts[1] || 'w'; }
+      exercises.push({ title, theme, description: currentHeaders.Comment || '', fen, color, moves: moves.join(' ') });
+      currentHeaders = {};
+      currentMoveLines = [];
+    };
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      const headerMatch = line.match(/^\[(\w+)\s+"([^"]*)"\]/);
+      if (headerMatch) {
+        if (headerMatch[1] === 'Event' && Object.keys(currentHeaders).length > 0) saveCurrentGame();
+        currentHeaders[headerMatch[1]] = headerMatch[2];
+        continue;
+      }
+      if (line === '') continue;
+      if (Object.keys(currentHeaders).length > 0) currentMoveLines.push(line);
+    }
+    if (Object.keys(currentHeaders).length > 0) saveCurrentGame();
+    return exercises;
+  }
+
+  async confirmPgnImport() {
+    const exercises = JSON.parse(document.getElementById('confirm-pgn-btn').dataset.exercises);
+    const category = document.getElementById('pgn-category').value;
+    try {
+      const result = await this.apiRequest('/api/exercises/bulk', {
+        method: 'POST',
+        body: JSON.stringify({ exercises, category, grp: +document.getElementById('pgn-group').value, parent: document.getElementById('pgn-parent').value.trim() })
+      });
+      document.getElementById('pgn-modal').style.display = 'none';
+      alert(`✅ ${result.added} ejercicios agregados.` + (result.skipped ? ` ${result.skipped} ya existían y se omitieron.` : ''));
+      await this.loadExercises();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  openEditExercise(ex) {
+    document.getElementById('manual-modal-title').textContent = '✏️ Editar ejercicio';
+    document.getElementById('edit-exercise-id').value = ex.id;
+    document.getElementById('m-category').value = ex.category || 'sub12';
+    document.getElementById('m-group').value = ex.grp || 1;
+    document.getElementById('m-parent').value = ex.parent || '';
+    document.getElementById('m-title').value = ex.title;
+    document.getElementById('m-theme').value = ex.theme || '';
+    document.getElementById('m-description').value = ex.description || '';
+    document.getElementById('m-fen').value = ex.fen || '';
+    document.getElementById('m-color').value = ex.color || 'w';
+    document.getElementById('m-moves').value = ex.moves || '';
+    document.getElementById('manual-modal').style.display = 'block';
+  }
+
+  async deleteExercise(id) {
+    if (!confirm('¿Eliminar este ejercicio?')) return;
+    try {
+      await this.apiRequest(`/api/exercises/${id}`, { method: 'DELETE' });
+      this.allExercises = this.allExercises.filter(e => e.id !== id);
+      this.renderExercises();
+      alert('✅ Ejercicio eliminado.');
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async saveManualExercise() {
+    const editId = document.getElementById('edit-exercise-id').value;
+    const exerciseData = {
+      category: document.getElementById('m-category').value,
+      grp: +document.getElementById('m-group').value,
+      title: document.getElementById('m-title').value.trim(),
+      theme: document.getElementById('m-theme').value.trim(),
+      description: document.getElementById('m-description').value.trim(),
+      fen: document.getElementById('m-fen').value.trim(),
+      color: document.getElementById('m-color').value,
+      moves: document.getElementById('m-moves').value.trim(),
+      parent: document.getElementById('m-parent').value.trim()
+    };
+    if (!exerciseData.theme || exerciseData.theme === 'Sin tema') { alert('❌ El tema no puede estar vacío.'); return; }
+    
+    try {
+      if (editId) {
+        await this.apiRequest(`/api/exercises/${editId}`, {
+          method: 'PUT',
+          body: JSON.stringify(exerciseData)
+        });
+        alert('✅ Ejercicio actualizado.');
+      } else {
+        await this.apiRequest('/api/exercises', {
+          method: 'POST',
+          body: JSON.stringify(exerciseData)
+        });
+        alert('✅ Ejercicio creado.');
+      }
+      document.getElementById('manual-modal').style.display = 'none';
+      await this.loadExercises();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+}
+
+let app;
+document.addEventListener('DOMContentLoaded', () => { app = new ChessApp(); });
+</script>
+</body>
+</html>
